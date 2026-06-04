@@ -1,0 +1,3 @@
+*.txt
+/imgs
+.ipynb_checkpoints/
