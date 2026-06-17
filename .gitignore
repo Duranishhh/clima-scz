@@ -1,0 +1,18 @@
+# Virtual environment
+.climate_project/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Data — regenerated via scripts/extraction, not versioned in git
+data/*.csv
+
+# Raw reference dumps (df.info() output) — local only, superseded by docs/extraction.md
+docs/*.txt
+
+# Local machine-specific command reference, not project-relevant
+commands.md
+
+# Editor / OS
+.vscode/
+.DS_Store
