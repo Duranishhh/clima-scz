@@ -1,5 +1,7 @@
 from datetime import datetime
+from pathlib import Path
 import meteostat as ms
+import numpy as np
 import pandas as pd
 
 # ============================================
@@ -17,6 +19,26 @@ LON = -63.1833
 START_DATE = datetime(2000, 1, 1)
 END_DATE = datetime(2026, 6, 30)
 
+# Resolve output relative to the repo root, so the script runs from any cwd
+ROOT = Path(__file__).resolve().parents[2]
+OUTPUT_PATH = ROOT / "data" / "raw" / "noaa_2000_2026.csv"
+
+
+def circular_mean_deg(values):
+    """
+    Mean of a set of compass bearings.
+
+    Wind direction is circular: averaging 350° and 10° arithmetically gives
+    180° (due south) when the real answer is 0° (due north). Averaging the
+    unit vectors instead and converting back avoids that.
+    """
+    values = values.dropna()
+    if values.empty:
+        return np.nan
+    radians = np.deg2rad(values.astype("float64"))
+    mean_angle = np.arctan2(np.sin(radians).mean(), np.cos(radians).mean())
+    return np.rad2deg(mean_angle) % 360
+
 print("Looking for the nearest physical station in Santa Cruz...")
 sitio = ms.Point(LAT, LON)
 
@@ -26,7 +48,7 @@ stations = ms.stations.nearby(sitio).head(5)
 # Select the main station
 id_station = stations.index[0]
 name_station = stations.loc[id_station, 'name']
-print(f"✅ Using station: {id_station} ({name_station})")
+print(f"[OK] Using station: {id_station} ({name_station})")
 
 # ============================================
 # 1. DAILY DATA (Meteostat Daily)
@@ -41,9 +63,9 @@ if df_daily is not None and not df_daily.empty:
     df_daily = df_daily.reset_index()
 else:
     df_daily = pd.DataFrame()
-    print("⚠️ No daily data was obtained.")
+    print("[WARN] No daily data was obtained.")
 
-print(f"✅ Daily logs downloaded: {len(df_daily)}")
+print(f"[OK] Daily logs downloaded: {len(df_daily)}")
 
 if not df_daily.empty:
     df_daily.rename(columns={
@@ -80,9 +102,9 @@ if df_hourly is not None and not df_hourly.empty:
     df_hourly["date"] = pd.to_datetime(df_hourly["time"].dt.date)
 else:
     df_hourly = pd.DataFrame()
-    print("⚠️ No hourly data was obtained.")
+    print("[WARN] No hourly data was obtained.")
 
-print(f"✅ Registros horarios descargados: {len(df_hourly)}")
+print(f"[OK] Hourly records downloaded: {len(df_hourly)}")
 print(df_hourly.info())
 print(df_hourly)
 
@@ -92,9 +114,10 @@ print(df_hourly)
 if not df_hourly.empty:
     print("Processing and aggregating hourly metrics...")
     
-    # Identificar métricas presentes en la respuesta horaria
+    # Identify metrics present in the hourly response.
+    # wdir uses a circular mean; a plain mean is invalid for compass bearings.
     cols_aggregation = {}
-    for col, agg_func in [("dwpt", "mean"), ("rhum", "mean"), ("wdir", "mean"), 
+    for col, agg_func in [("dwpt", "mean"), ("rhum", "mean"), ("wdir", circular_mean_deg),
                           ("wpgt", "max"), ("pres", "mean"), ("coco", "max")]:
         if col in df_hourly.columns:
             cols_aggregation[col] = agg_func
@@ -127,17 +150,11 @@ elif not df_daily.empty:
 else:
     df_noaa_final = df_hourly_daily.copy()
 
-# Fill missing moisture ensuring explicit conversion to float64
-if "noaa_rhum_mean" in df_noaa_final.columns and "noaa_rhum_from_hourly" in df_noaa_final.columns:
-    df_noaa_final["noaa_rhum_mean"] = df_noaa_final["noaa_rhum_mean"].astype("float64")
-    df_noaa_final["noaa_rhum_from_hourly"] = df_noaa_final["noaa_rhum_from_hourly"].astype("float64")
-    df_noaa_final["noaa_rhum_mean"] = df_noaa_final["noaa_rhum_mean"].fillna(df_noaa_final["noaa_rhum_from_hourly"])
-
-# Remove empty/inapplicable columns (snow and sun that came in at 0)
-cols_to_remove = ["noaa_snow", "snwd", "noaa_tsun_min", "tsun"]
-for col in cols_to_remove:
-    if col in df_noaa_final.columns:
-        df_noaa_final.drop(columns=[col], inplace=True)
+# NOTE: no imputation or column dropping happens here. Earlier versions filled
+# noaa_rhum_mean from the hourly aggregate and dropped all-empty columns at this
+# point, which made the raw table look more complete than the station actually
+# was. Both decisions now live in scripts/cleaning/, so the raw table stays an
+# honest record of what the source returned.
 
 if not df_noaa_final.empty and "date" in df_noaa_final.columns:
     df_noaa_final.sort_values(by="date", inplace=True)
@@ -147,5 +164,6 @@ print("\n--- NOAA/METEOSTAT CONSOLIDATED TABLE ---")
 print(df_noaa_final.head())
 df_noaa_final.info()
 
-df_noaa_final.to_csv("../../data/noaa_consolidated_2000_2026.csv", index=False)
-print("\n✅ File 'noaa_consolidated_2000_2026.csv' successfully saved.")
+OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+df_noaa_final.to_csv(OUTPUT_PATH, index=False)
+print(f"\n[OK] Saved to {OUTPUT_PATH.relative_to(ROOT)}")

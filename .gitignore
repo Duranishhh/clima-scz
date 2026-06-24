@@ -4,8 +4,8 @@
 # Jupyter
 .ipynb_checkpoints/
 
-# Data — regenerated via scripts/extraction, not versioned in git
-data/*.csv
+# Data — regenerated via the pipeline, not versioned in git
+data/**/*.csv
 
 # Raw reference dumps (df.info() output) — local only, superseded by docs/extraction.md
 docs/*.txt

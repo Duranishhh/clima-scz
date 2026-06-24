@@ -29,23 +29,26 @@ This repo (`ClimateProject`) owns the **data pipeline, analysis, and article**. 
 ## Repository structure
 
 ```
-data/                   Consolidated CSVs per source (output of scripts/extraction) — not tracked in git, regenerate locally
-docs/                   Design-decision notes and column/dtype info (df.info() dumps)
+data/
+  raw/                  Untouched extraction output, one CSV per source
+  interim/              Per-source cleaned tables
+  processed/            The master table
+docs/                   Data-source rationale, column dictionaries, cleaning decisions
 scripts/
   extraction/           Download raw data from Open-Meteo and NOAA/Meteostat
-  cleaning/             Per-source cleaning (missing data strategy, dtype fixes, outliers)
+  cleaning/             Per-source cleaning (missing data strategy, dtypes, outliers)
   integration/          Merge of both cleaned sources into the master table
   analysis/             Exploratory analysis feeding the article
 ```
 
-Data files are gitignored deliberately: they're fully reproducible from `scripts/extraction/`, so versioning them would just bloat the repo. The master table produced at the end of the pipeline will be published as a release artifact once it stabilizes.
+Data flows strictly one way (`raw → interim → processed`) and each stage is written by exactly one script, so any value in the master table can be traced back to the step that produced it. Data files themselves are gitignored: they're fully reproducible from the pipeline, so versioning them would just bloat the repo. The master table will be published as a release artifact once it stabilizes.
 
 ## Data
 
-- Open-Meteo consolidated: ~9,679 daily records, 31 columns, no nulls (`om_` prefix).
-- NOAA consolidated: ~9,651 daily records, 15 columns, with significant nulls in wind, pressure, and cloud-cover variables (`noaa_` prefix).
+- Open-Meteo: 9,678 daily records, 31 columns, no nulls (`om_` prefix).
+- NOAA/Meteostat: 9,651 daily records, 17 columns, missingness ranging from 0% to 100% depending on the variable (`noaa_` prefix).
 
-Column/dtype detail in `docs/*_infos.txt`.
+Full column dictionaries in [`docs/extraction.md`](docs/extraction.md); cleaning decisions in [`docs/cleaning.md`](docs/cleaning.md).
 
 ## Reproducing the extraction
 

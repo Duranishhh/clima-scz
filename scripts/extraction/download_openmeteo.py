@@ -1,6 +1,6 @@
 import requests
 import pandas as pd
-from datetime import datetime
+from pathlib import Path
 import time
 
 # ============================================
@@ -13,6 +13,10 @@ START_DATE = "2000-01-01"
 END_DATE = "2026-06-30"
 TIMEZONE = "America/La_Paz"
 URL = "https://archive-api.open-meteo.com/v1/archive"
+
+# Resolve output relative to the repo root, so the script runs from any cwd
+ROOT = Path(__file__).resolve().parents[2]
+OUTPUT_PATH = ROOT / "data" / "raw" / "openmeteo_2000_2026.csv"
 
 # ============================================
 # QUERY FUNCTION WITH AUTO-RETRY
@@ -29,7 +33,7 @@ def download_openmeteo_data(url, params, max_retries=3):
         if "error" in data:
             reason = data.get("reason", "")
             if "Minutely API request limit exceeded" in reason or "Limit Exceeded" in reason:
-                print(f"⚠️ API limit reached. Waiting 65 seconds... (retry {retry + 1} de {max_retries})")
+                print(f"[WARN] API limit reached. Waiting 65 seconds... (retry {retry + 1} of {max_retries})")
                 time.sleep(65)
                 continue
             else:
@@ -106,7 +110,7 @@ df_daily.rename(columns={
     "weather_code": "om_weather_code",
 }, inplace=True)
 
-print(f"✅ Daily downloaded: {len(df_daily)} records\n")
+print(f"[OK] Daily downloaded: {len(df_daily)} records\n")
 print(df_daily.info())
 print(df_daily)
 
@@ -148,7 +152,7 @@ df_hourly["time"] = pd.to_datetime(df_hourly["time"])
 df_hourly["date"] = df_hourly["time"].dt.date
 df_hourly["date"] = pd.to_datetime(df_hourly["date"])
 
-print(f"✅ Hourly descargado: {len(df_hourly)} registros\n")
+print(f"[OK] Hourly downloaded: {len(df_hourly)} records\n")
 print(df_hourly.info())
 print(df_hourly)
 
@@ -191,6 +195,10 @@ df_hourly_daily.rename(columns={
 # Round floating-point values
 df_hourly_daily = df_hourly_daily.round(3)
 
+# NOTE: no imputation, column dropping or outlier handling happens here.
+# Extraction only extracts — every such decision belongs to scripts/cleaning/,
+# so that the raw table stays an honest record of what the source returned.
+
 # ============================================
 # 4. FINAL TABLE MERGE (CONSOLIDATED OPEN-METEO)
 # ============================================
@@ -202,5 +210,6 @@ print(df_openmeteo_final.head())
 df_openmeteo_final.info()
 
 # Save consolidated Open-Meteo result
-df_openmeteo_final.to_csv("../../data/openmeteo_consolidated_2000_2026.csv", index=False)
-print("\n✅ File 'openmeteo_consolidated_2000_2026.csv' successfully saved.")
+OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+df_openmeteo_final.to_csv(OUTPUT_PATH, index=False)
+print(f"\n[OK] Saved to {OUTPUT_PATH.relative_to(ROOT)}")
