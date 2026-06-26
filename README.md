@@ -16,7 +16,7 @@ This lets the project (a) have a gap-free series for long-term trend analysis, a
 ## Roadmap
 
 1. **Extraction** — independent download from each source (`scripts/extraction/`). ✅ Done.
-2. **Cleaning** — each source cleaned separately before merging, so any error can be traced to Open-Meteo, NOAA, or the merge step itself (`scripts/cleaning/`). 🟡 In progress.
+2. **Cleaning** — each source cleaned separately before merging, so any error can be traced to Open-Meteo, NOAA, or the merge step itself (`scripts/cleaning/`). ✅ Done — see [`docs/cleaning.md`](docs/cleaning.md).
 3. **Integration** — merge of both cleaned tables into the master table (`scripts/integration/`). ⬜ Not started.
 4. **Analysis** — exploratory and statistical analysis of the master table, answering the questions the article will cover. ⬜ Not started.
 5. **Article** — write-up of methodology and findings, published on LinkedIn/Medium. ⬜ Not started.
