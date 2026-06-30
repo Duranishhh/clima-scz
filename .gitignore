@@ -1,6 +1,10 @@
 # Virtual environment
 .climate_project/
 
+# Python bytecode
+__pycache__/
+*.py[cod]
+
 # Jupyter
 .ipynb_checkpoints/
 
