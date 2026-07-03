@@ -1,3 +1,5 @@
+**English** · [Español](../es/data_sources.md)
+
 # Data Sources & Design Decisions
 
 ## Why two sources

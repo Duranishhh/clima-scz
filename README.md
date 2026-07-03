@@ -1,56 +1,59 @@
-# Santa Cruz de la Sierra Climate Study (2000–2026)
+**Español** · [English](README.en.md)
 
-A data analysis project studying the climate of Santa Cruz de la Sierra, Bolivia, over 26 years (January 1, 2000 – June 30, 2026). It builds a clean, documented **master table** from two independent sources, then publishes the findings as a **technical article**, followed by an **interactive web dashboard** built on the article's analysis.
+# Estudio del clima de Santa Cruz de la Sierra (2000–2026)
 
-## Why two data sources
+Proyecto de análisis de datos sobre el clima de Santa Cruz de la Sierra, Bolivia, a lo largo de 26 años (1 de enero de 2000 – 30 de junio de 2026). Construye una **tabla maestra** limpia y documentada a partir de dos fuentes independientes, para luego publicar los hallazgos como un **artículo técnico** y, después, como un **dashboard web interactivo** apoyado en el análisis del artículo.
 
-The project deliberately combines two very different kinds of data, to contrast a climate model against a real-world measurement:
+## Por qué dos fuentes de datos
 
-| Source | What it actually is | Coverage | Accuracy |
+El proyecto combina deliberadamente dos tipos de datos muy distintos, para contrastar un modelo climático contra una medición real:
+
+| Fuente | Qué es en realidad | Cobertura | Precisión |
 |---|---|---|---|
-| **Open-Meteo** (`archive-api.open-meteo.com`) | **ERA5 / ERA5-Land reanalysis** (ECMWF) — a gridded climate model, not a physical station | 100% continuous, no gaps | Modeled/estimated, not directly observed |
-| **NOAA / Meteostat** (`meteostat` library, GHCN data) | A real physical weather station near Santa Cruz | Gapped, inconsistent | Direct observation, but incomplete |
+| **Open-Meteo** (`archive-api.open-meteo.com`) | **Reanálisis ERA5 / ERA5-Land** (ECMWF) — un modelo climático en grilla, no una estación física | 100% continua, sin vacíos | Modelada/estimada, no observada directamente |
+| **NOAA / Meteostat** (librería `meteostat`, datos GHCN) | Una estación meteorológica física real cerca de Santa Cruz | Con vacíos, inconsistente | Observación directa, pero incompleta |
 
-This lets the project (a) have a gap-free series for long-term trend analysis, and (b) validate/correct that series against real observations instead of trusting a model blindly.
+Esto permite (a) tener una serie sin vacíos para el análisis de tendencias de largo plazo, y (b) validar y corregir esa serie contra observaciones reales, en lugar de confiar ciegamente en un modelo.
 
-## Roadmap
+## Hoja de ruta
 
-1. **Extraction** — independent download from each source (`scripts/extraction/`). ✅ Done.
-2. **Cleaning** — each source cleaned separately before merging, so any error can be traced to Open-Meteo, NOAA, or the merge step itself (`scripts/cleaning/`). ✅ Done — see [`docs/cleaning.md`](docs/cleaning.md).
-3. **Integration** — merge of both cleaned tables into the master table (`scripts/integration/`). ⬜ Not started.
-4. **Analysis** — exploratory and statistical analysis of the master table, answering the questions the article will cover. ⬜ Not started.
-5. **Article** — write-up of methodology and findings, published on LinkedIn/Medium. ⬜ Not started.
-6. **Web dashboard** — interactive companion site presenting the article's findings, built as a separate project consuming the released master table (see [Repository split](#repository-split)). ⬜ Not started.
+1. **Extracción** — descarga independiente de cada fuente (`scripts/extraction/`). ✅ Hecho.
+2. **Limpieza** — cada fuente se limpia por separado antes de fusionar, para que cualquier error sea rastreable a Open-Meteo, a NOAA o al propio paso de fusión (`scripts/cleaning/`). ✅ Hecho — ver [`docs/es/cleaning.md`](docs/es/cleaning.md).
+3. **Integración** — fusión de ambas tablas limpias en la tabla maestra (`scripts/integration/`). ⬜ Sin empezar.
+4. **Análisis** — análisis exploratorio y estadístico de la tabla maestra, respondiendo las preguntas que cubrirá el artículo. ⬜ Sin empezar.
+5. **Artículo** — redacción de metodología y hallazgos, publicado en LinkedIn/Medium. ⬜ Sin empezar.
+6. **Dashboard web** — sitio interactivo complementario que presenta los hallazgos del artículo, construido como proyecto separado que consume la tabla maestra publicada (ver [División de repositorios](#división-de-repositorios)). ⬜ Sin empezar.
 
-## Repository split
+## División de repositorios
 
-This repo (`ClimateProject`) owns the **data pipeline, analysis, and article**. The **web dashboard is a separate repository** that consumes the finished master table as input rather than the whole pipeline (different tooling — Python here, a JS/TS web stack there — and a different deploy target). The dashboard repo will read the master table from a versioned release/export of this project, not from a live dependency on it.
+Este repositorio (`ClimateProject`) es dueño del **pipeline de datos, el análisis y el artículo**. El **dashboard web es un repositorio aparte** que consume la tabla maestra terminada como insumo, en vez de arrastrar el pipeline completo (herramientas distintas — Python acá, un stack web JS/TS allá — y un destino de despliegue distinto). El repositorio del dashboard leerá la tabla maestra desde un *release*/exportación versionada de este proyecto, no desde una dependencia viva.
 
-## Repository structure
+## Estructura del repositorio
 
 ```
 data/
-  raw/                  Untouched extraction output, one CSV per source
-  interim/              Per-source cleaned tables
-  processed/            The master table
-docs/                   Data-source rationale, column dictionaries, cleaning decisions
+  raw/                  Salida de extracción sin tocar, un CSV por fuente
+  interim/              Tablas limpias por fuente
+  processed/            La tabla maestra
+docs/
+  en/ , es/             Los mismos documentos en inglés y español (nombres de archivo idénticos)
 scripts/
-  extraction/           Download raw data from Open-Meteo and NOAA/Meteostat
-  cleaning/             Per-source cleaning (missing data strategy, dtypes, outliers)
-  integration/          Merge of both cleaned sources into the master table
-  analysis/             Exploratory analysis feeding the article
+  extraction/           Descarga de datos crudos de Open-Meteo y NOAA/Meteostat
+  cleaning/             Limpieza por fuente (estrategia de faltantes, dtypes, atípicos)
+  integration/          Fusión de ambas fuentes limpias en la tabla maestra
+  analysis/             Análisis exploratorio que alimenta el artículo
 ```
 
-Data flows strictly one way (`raw → interim → processed`) and each stage is written by exactly one script, so any value in the master table can be traced back to the step that produced it. Data files themselves are gitignored: they're fully reproducible from the pipeline, so versioning them would just bloat the repo. The master table will be published as a release artifact once it stabilizes.
+Los datos fluyen estrictamente en una dirección (`raw → interim → processed`) y cada etapa la escribe exactamente un script, de modo que cualquier valor de la tabla maestra puede rastrearse hasta el paso que lo produjo. Los archivos de datos están en `.gitignore`: son totalmente reproducibles desde el pipeline, así que versionarlos solo inflaría el repositorio. La tabla maestra se publicará como artefacto de *release* una vez que se estabilice.
 
-## Data
+## Datos
 
-- Open-Meteo: 9,678 daily records, 31 columns, no nulls (`om_` prefix).
-- NOAA/Meteostat: 9,651 daily records, 17 columns, missingness ranging from 0% to 100% depending on the variable (`noaa_` prefix).
+- Open-Meteo: 9.678 registros diarios, 31 columnas, sin nulos (prefijo `om_`).
+- NOAA/Meteostat: 9.651 registros diarios, 17 columnas, con faltantes que van del 0% al 100% según la variable (prefijo `noaa_`).
 
-Full column dictionaries in [`docs/extraction.md`](docs/extraction.md); cleaning decisions in [`docs/cleaning.md`](docs/cleaning.md).
+Diccionarios de columnas completos en [`docs/es/extraction.md`](docs/es/extraction.md); decisiones de limpieza en [`docs/es/cleaning.md`](docs/es/cleaning.md).
 
-## Reproducing the extraction
+## Reproducir la extracción
 
 ```bash
 pip install -r requirements.txt
@@ -58,6 +61,17 @@ python scripts/extraction/download_openmeteo.py
 python scripts/extraction/download_noaa_meteostat.py
 ```
 
-## License
+## Convención de idiomas
 
-MIT — see [LICENSE](LICENSE).
+El proyecto es sobre Santa Cruz, así que **el español es el idioma principal de la documentación**. El inglés se mantiene como traducción completa para que el trabajo sea legible fuera de Bolivia.
+
+- **Prosa** (README, `docs/`) — español e inglés, en paralelo.
+- **Todo lo técnico** — solo inglés: nombres de variables y columnas, nombres de archivos y carpetas, comentarios y *docstrings* del código, salida de consola y mensajes de commit.
+
+Ambos idiomas usan **nombres de archivo idénticos** (`docs/es/cleaning.md` ↔ `docs/en/cleaning.md`), que es la convención que asumen las herramientas de i18n (Docusaurus, MkDocs, Hugo) para emparejar traducciones. Cada documento enlaza a su equivalente en la cabecera.
+
+> Regla de mantenimiento: **las dos versiones se actualizan en el mismo commit.** Documentación bilingüe duplica el trabajo de edición y, si se permite que una versión se adelante a la otra, las traducciones se desincronizan en silencio y dejan de ser confiables.
+
+## Licencia
+
+MIT — ver [LICENSE](LICENSE).

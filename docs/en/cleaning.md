@@ -1,3 +1,5 @@
+**English** · [Español](../es/cleaning.md)
+
 # Cleaning
 
 Each source is cleaned by its own script, independently, before anything is merged. If a value in the master table later looks wrong, it has to be attributable to Open-Meteo, to NOAA, or to the merge — cleaning both at once would make that undiagnosable.

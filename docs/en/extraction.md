@@ -1,3 +1,5 @@
+**English** · [Español](../es/extraction.md)
+
 # Extraction
 
 Two independent scripts in `scripts/extraction/`, one per source. Both target Santa Cruz de la Sierra (`-17.7833, -63.1833`) for 2000-01-01 to 2026-06-30 and write a consolidated daily CSV to `data/raw/`.
@@ -24,7 +26,7 @@ The earlier arithmetic version produced a visible artifact — only 4 days lande
 
 ## Open-Meteo (`data/raw/openmeteo_2000_2026.csv`)
 
-Source: Open-Meteo Archive API (`archive-api.open-meteo.com`) — ERA5/ERA5-Land reanalysis. 9,679 daily records, 31 columns, no nulls.
+Source: Open-Meteo Archive API (`archive-api.open-meteo.com`) — ERA5/ERA5-Land reanalysis. 9,678 daily records, 31 columns, no nulls.
 
 | Column | Description | Origin |
 |---|---|---|
