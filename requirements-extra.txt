@@ -1,0 +1,6 @@
+# Only needed to rebuild from scratch, redraw the figures or rerun the station
+# validation. The daily update does not use any of these.
+-r requirements.txt
+pyarrow==26.0.1      # raw hourly files (pipeline.backfill / pipeline.build_daily)
+matplotlib==3.11.2   # static figures (analysis.figures)
+meteostat==2.1.4     # station data for analysis.validation

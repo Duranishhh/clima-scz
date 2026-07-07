@@ -1,0 +1,209 @@
+"""
+The variable catalog: the single source of truth for every daily variable.
+
+Each entry says how the variable is built from the hourly data, how it is
+shown (Spanish name, unit, decimals, category, plain-language description) and
+how it is resampled to weeks, months or years in the portal. The pipeline and
+the web portal both read it, so adding a variable here is all it takes to
+publish it.
+
+Aggregation rules (from hourly, local time):
+    mean / min / max   of the hourly values of the day
+    sum                of hourly amounts (precipitation, ET0)
+    kwh                hourly mean W/m2 summed over the day / 1000 -> kWh/m2
+    hours              hourly seconds summed / 3600 -> hours
+    wet_hours          count of hours with precipitation >= 0.1 mm
+    vector_dir         speed-weighted vector mean of the direction
+    derived            computed from other daily variables (see `formula`)
+
+Resample rules (daily -> week/month/year in the portal):
+    mean       average of the daily values
+    sum        total over the period
+    circular   vector mean of directions
+"""
+
+CATEGORIES = [
+    {"id": "temperatura", "name": "Temperatura"},
+    {"id": "humedad", "name": "Humedad"},
+    {"id": "lluvia", "name": "Lluvia"},
+    {"id": "viento", "name": "Viento"},
+    {"id": "presion", "name": "Presión"},
+    {"id": "nubes", "name": "Nubes"},
+    {"id": "sol", "name": "Sol y radiación"},
+    {"id": "suelo", "name": "Suelo"},
+    {"id": "agro", "name": "Agua y agro"},
+    {"id": "atmosfera", "name": "Atmósfera"},
+]
+
+
+def v(id, name, unit, category, source, agg, decimals, bounds, desc,
+      resample="mean", formula=None, kind="numeric"):
+    return dict(id=id, name=name, unit=unit, category=category, source=source,
+                agg=agg, decimals=decimals, bounds=bounds, desc=desc,
+                resample=resample, formula=formula, kind=kind)
+
+
+VARIABLES = [
+    # ---------------------------------------------------------------- temperatura
+    v("t_mean", "Temperatura media", "°C", "temperatura", "temperature_2m", "mean", 1, (-5, 45),
+      "Promedio de las 24 temperaturas horarias del aire a 2 m del suelo."),
+    v("t_max", "Temperatura máxima", "°C", "temperatura", "temperature_2m", "max", 1, (-5, 48),
+      "La temperatura horaria más alta del día."),
+    v("t_min", "Temperatura mínima", "°C", "temperatura", "temperature_2m", "min", 1, (-8, 40),
+      "La temperatura horaria más baja del día, normalmente al amanecer."),
+    v("t_range", "Amplitud térmica", "°C", "temperatura", None, "derived", 1, (0, 30),
+      "Diferencia entre la máxima y la mínima del día. Es alta en días secos y despejados, y baja en días nublados o lluviosos.",
+      formula="t_max - t_min"),
+    v("at_mean", "Sensación térmica media", "°C", "temperatura", "apparent_temperature", "mean", 1, (-12, 50),
+      "Temperatura aparente: combina temperatura, humedad, viento y radiación para estimar cómo se siente el aire en el cuerpo."),
+    v("at_max", "Sensación térmica máxima", "°C", "temperatura", "apparent_temperature", "max", 1, (-12, 55),
+      "El valor horario más alto de la sensación térmica en el día."),
+    v("at_min", "Sensación térmica mínima", "°C", "temperatura", "apparent_temperature", "min", 1, (-15, 45),
+      "El valor horario más bajo de la sensación térmica en el día."),
+    v("wb_mean", "Temperatura de bulbo húmedo media", "°C", "temperatura", "wet_bulb_temperature_2m", "mean", 1, (-10, 35),
+      "La temperatura más baja a la que el aire puede enfriarse evaporando agua. Mide el estrés por calor húmedo: por encima de ~28 °C el cuerpo transpira con dificultad."),
+    v("wb_max", "Temperatura de bulbo húmedo máxima", "°C", "temperatura", "wet_bulb_temperature_2m", "max", 1, (-10, 36),
+      "El valor horario más alto de la temperatura de bulbo húmedo."),
+
+    # ---------------------------------------------------------------- humedad
+    v("rh_mean", "Humedad relativa media", "%", "humedad", "relative_humidity_2m", "mean", 1, (0, 100),
+      "Cuánto vapor de agua tiene el aire respecto del máximo que podría tener a esa temperatura."),
+    v("rh_max", "Humedad relativa máxima", "%", "humedad", "relative_humidity_2m", "max", 0, (0, 100),
+      "La humedad horaria más alta del día, normalmente de madrugada."),
+    v("rh_min", "Humedad relativa mínima", "%", "humedad", "relative_humidity_2m", "min", 0, (0, 100),
+      "La humedad horaria más baja del día, normalmente a media tarde."),
+    v("dp_mean", "Punto de rocío medio", "°C", "humedad", "dew_point_2m", "mean", 1, (-25, 30),
+      "Temperatura a la que el aire se satura y aparece el rocío. A diferencia de la humedad relativa, mide la cantidad real de vapor: por encima de ~20 °C el aire se siente bochornoso."),
+    v("dp_max", "Punto de rocío máximo", "°C", "humedad", "dew_point_2m", "max", 1, (-25, 32),
+      "El punto de rocío horario más alto del día."),
+    v("dp_min", "Punto de rocío mínimo", "°C", "humedad", "dew_point_2m", "min", 1, (-30, 30),
+      "El punto de rocío horario más bajo del día. Cae bruscamente con la llegada de aire seco del sur."),
+    v("vpd_mean", "Déficit de presión de vapor medio", "kPa", "humedad", "vapour_pressure_deficit", "mean", 2, (0, 8),
+      "Cuánta 'sed' tiene el aire: la diferencia entre el vapor que podría contener y el que contiene. Valores altos secan cultivos y suelos."),
+    v("vpd_max", "Déficit de presión de vapor máximo", "kPa", "humedad", "vapour_pressure_deficit", "max", 2, (0, 10),
+      "El déficit de presión de vapor horario más alto del día."),
+    v("tcwv_mean", "Agua precipitable", "mm", "humedad", "total_column_integrated_water_vapour", "mean", 1, (0, 80),
+      "Todo el vapor de agua de la columna de aire sobre la ciudad, expresado como la lámina de agua que formaría si se condensara. Sin datos de enero a junio de 2024: Open-Meteo no tiene esta variable para ese período."),
+
+    # ---------------------------------------------------------------- lluvia
+    v("p_sum", "Precipitación", "mm", "lluvia", "precipitation", "sum", 1, (0, 400),
+      "Lluvia total del día. 1 mm equivale a 1 litro por metro cuadrado.", resample="sum"),
+    v("p_hours", "Horas con lluvia", "h", "lluvia", "precipitation", "wet_hours", 0, (0, 24),
+      "Número de horas del día con al menos 0,1 mm de lluvia.", resample="sum"),
+    v("p_max_1h", "Intensidad máxima de lluvia", "mm/h", "lluvia", "precipitation", "max", 1, (0, 150),
+      "La mayor cantidad de lluvia caída en una sola hora del día. Separa los chaparrones de las lloviznas largas."),
+
+    # ---------------------------------------------------------------- viento
+    v("ws_mean", "Viento medio", "km/h", "viento", "wind_speed_10m", "mean", 1, (0, 120),
+      "Velocidad promedio del viento a 10 m de altura."),
+    v("ws_max", "Viento máximo", "km/h", "viento", "wind_speed_10m", "max", 1, (0, 150),
+      "La mayor velocidad horaria del viento sostenido a 10 m."),
+    v("wg_max", "Ráfaga máxima", "km/h", "viento", "wind_gusts_10m", "max", 1, (0, 200),
+      "La ráfaga más fuerte del día a 10 m."),
+    v("wd_dom", "Dirección dominante del viento", "°", "viento", "wind_direction_10m", "vector_dir", 0, (0, 360),
+      "De dónde sopla el viento en promedio (0° = norte, 90° = este, 180° = sur, 270° = oeste), ponderado por su velocidad.",
+      resample="circular", kind="direction"),
+    v("ws100_mean", "Viento medio a 100 m", "km/h", "viento", "wind_speed_100m", "mean", 1, (0, 150),
+      "Velocidad promedio del viento a 100 m, la altura de un aerogenerador."),
+    v("ws100_max", "Viento máximo a 100 m", "km/h", "viento", "wind_speed_100m", "max", 1, (0, 200),
+      "La mayor velocidad horaria del viento a 100 m."),
+    v("wd100_dom", "Dirección dominante a 100 m", "°", "viento", "wind_direction_100m", "vector_dir", 0, (0, 360),
+      "De dónde sopla el viento a 100 m en promedio, ponderado por su velocidad.",
+      resample="circular", kind="direction"),
+
+    # ---------------------------------------------------------------- presion
+    v("pmsl_mean", "Presión a nivel del mar", "hPa", "presion", "pressure_msl", "mean", 1, (980, 1045),
+      "Presión atmosférica corregida al nivel del mar. Sube con la llegada de aire frío del sur y baja antes de las tormentas."),
+    v("pmsl_max", "Presión máxima a nivel del mar", "hPa", "presion", "pressure_msl", "max", 1, (980, 1050),
+      "La presión horaria más alta del día."),
+    v("pmsl_min", "Presión mínima a nivel del mar", "hPa", "presion", "pressure_msl", "min", 1, (975, 1045),
+      "La presión horaria más baja del día."),
+    v("psfc_mean", "Presión en superficie", "hPa", "presion", "surface_pressure", "mean", 1, (920, 1000),
+      "Presión real del aire a la altura de la ciudad (~420 m), sin corregir al nivel del mar."),
+
+    # ---------------------------------------------------------------- nubes
+    v("cc_mean", "Nubosidad total", "%", "nubes", "cloud_cover", "mean", 1, (0, 100),
+      "Porcentaje del cielo cubierto por nubes de cualquier altura, en promedio."),
+    v("ccl_mean", "Nubes bajas", "%", "nubes", "cloud_cover_low", "mean", 1, (0, 100),
+      "Nubes por debajo de ~2 km: niebla, estratos y la base de las nubes de lluvia."),
+    v("ccm_mean", "Nubes medias", "%", "nubes", "cloud_cover_mid", "mean", 1, (0, 100),
+      "Nubes entre ~2 y 6 km."),
+    v("cch_mean", "Nubes altas", "%", "nubes", "cloud_cover_high", "mean", 1, (0, 100),
+      "Nubes por encima de ~6 km, como los cirros."),
+
+    # ---------------------------------------------------------------- sol
+    v("sw_sum", "Radiación solar global", "kWh/m²", "sol", "shortwave_radiation", "kwh", 2, (0, 12),
+      "Toda la energía solar que llega al suelo en un día. Es la cifra clave para paneles solares."),
+    v("dir_sum", "Radiación directa", "kWh/m²", "sol", "direct_radiation", "kwh", 2, (0, 12),
+      "La parte de la radiación que llega en línea recta desde el sol, sin desviarse en nubes ni partículas."),
+    v("dif_sum", "Radiación difusa", "kWh/m²", "sol", "diffuse_radiation", "kwh", 2, (0, 12),
+      "La parte de la radiación que llega dispersada por nubes y partículas: la luz de un día nublado."),
+    v("dni_sum", "Irradiancia directa normal", "kWh/m²", "sol", "direct_normal_irradiance", "kwh", 2, (0, 16),
+      "Radiación directa medida sobre una superficie que sigue al sol. Relevante para paneles con seguimiento."),
+    v("toa_sum", "Radiación extraterrestre", "kWh/m²", "sol", "terrestrial_radiation", "kwh", 2, (0, 14),
+      "La radiación que llega al tope de la atmósfera. Depende solo de la astronomía (fecha y latitud), no del clima."),
+    v("kt", "Índice de claridad", "", "sol", None, "derived", 2, (0, 1),
+      "Fracción de la radiación extraterrestre que llega al suelo. Cerca de 0,7 es un día muy despejado; por debajo de 0,3, muy nublado.",
+      formula="sw_sum / toa_sum"),
+    v("sun_hours", "Horas de sol", "h", "sol", "sunshine_duration", "hours", 1, (0, 14),
+      "Horas en que el sol brilla con fuerza (radiación directa > 120 W/m²)."),
+    v("daylight_hours", "Duración del día", "h", "sol", None, "derived", 2, (10, 14),
+      "Horas entre la salida y la puesta del sol. Calculado astronómicamente."),
+
+    # ---------------------------------------------------------------- suelo
+    v("st_0_7", "Temperatura del suelo (0–7 cm)", "°C", "suelo", "soil_temperature_0_to_7cm", "mean", 1, (-5, 50),
+      "Temperatura media de la capa superficial del suelo."),
+    v("st_7_28", "Temperatura del suelo (7–28 cm)", "°C", "suelo", "soil_temperature_7_to_28cm", "mean", 1, (-5, 45),
+      "Temperatura media del suelo entre 7 y 28 cm."),
+    v("st_28_100", "Temperatura del suelo (28–100 cm)", "°C", "suelo", "soil_temperature_28_to_100cm", "mean", 1, (0, 40),
+      "Temperatura media del suelo entre 28 cm y 1 m."),
+    v("st_100_255", "Temperatura del suelo (1–2,5 m)", "°C", "suelo", "soil_temperature_100_to_255cm", "mean", 1, (0, 40),
+      "Temperatura media del suelo profundo, entre 1 y 2,55 m. Cambia muy lentamente."),
+    v("sm_0_7", "Humedad del suelo (0–7 cm)", "m³/m³", "suelo", "soil_moisture_0_to_7cm", "mean", 3, (0, 0.8),
+      "Fracción del volumen del suelo ocupada por agua en la capa superficial."),
+    v("sm_7_28", "Humedad del suelo (7–28 cm)", "m³/m³", "suelo", "soil_moisture_7_to_28cm", "mean", 3, (0, 0.8),
+      "Fracción de agua en el suelo entre 7 y 28 cm: la zona de raíces de muchos cultivos."),
+    v("sm_28_100", "Humedad del suelo (28–100 cm)", "m³/m³", "suelo", "soil_moisture_28_to_100cm", "mean", 3, (0, 0.8),
+      "Fracción de agua en el suelo entre 28 cm y 1 m."),
+    v("sm_100_255", "Humedad del suelo (1–2,5 m)", "m³/m³", "suelo", "soil_moisture_100_to_255cm", "mean", 3, (0, 0.8),
+      "Fracción de agua en el suelo profundo. Refleja sequías largas, de meses."),
+
+    # ---------------------------------------------------------------- agro
+    v("et0_sum", "Evapotranspiración de referencia", "mm", "agro", "et0_fao_evapotranspiration", "sum", 2, (0, 15),
+      "Agua que evaporaría y transpiraría un pasto bien regado (método FAO-56). Es la demanda de agua de la atmósfera.",
+      resample="sum"),
+    v("wbal", "Balance hídrico", "mm", "agro", None, "derived", 1, (-20, 400),
+      "Lluvia menos evapotranspiración de referencia. Positivo: sobra agua. Negativo: la atmósfera pide más agua de la que llueve.",
+      resample="sum", formula="p_sum - et0_sum"),
+    v("lw_mean", "Probabilidad de mojado foliar", "%", "agro", "leaf_wetness_probability", "mean", 0, (0, 100),
+      "Probabilidad de que las hojas estén mojadas por lluvia o rocío. Se usa para anticipar enfermedades de cultivos."),
+
+    # ---------------------------------------------------------------- atmosfera
+    v("blh_mean", "Altura de la capa límite media", "m", "atmosfera", "boundary_layer_height", "mean", 0, (0, 6000),
+      "Espesor de la capa de aire en contacto con el suelo, donde se mezclan el calor y la contaminación. Una capa baja atrapa el humo. Sin datos de enero a junio de 2024: Open-Meteo no tiene esta variable para ese período."),
+    v("blh_max", "Altura de la capa límite máxima", "m", "atmosfera", "boundary_layer_height", "max", 0, (0, 7000),
+      "La altura máxima de la capa límite, normalmente a media tarde. Sin datos de enero a junio de 2024: Open-Meteo no tiene esta variable para ese período."),
+]
+
+BY_ID = {var["id"]: var for var in VARIABLES}
+
+# Hourly variables offered in the "daily cycle" tool, with display names.
+DIURNAL = {
+    "temperature_2m": ("Temperatura", "°C", 1),
+    "apparent_temperature": ("Sensación térmica", "°C", 1),
+    "relative_humidity_2m": ("Humedad relativa", "%", 0),
+    "dew_point_2m": ("Punto de rocío", "°C", 1),
+    "vapour_pressure_deficit": ("Déficit de presión de vapor", "kPa", 2),
+    "precipitation": ("Precipitación", "mm/h", 2),
+    "wind_speed_10m": ("Viento a 10 m", "km/h", 1),
+    "wind_gusts_10m": ("Ráfagas", "km/h", 1),
+    "wind_speed_100m": ("Viento a 100 m", "km/h", 1),
+    "pressure_msl": ("Presión a nivel del mar", "hPa", 1),
+    "cloud_cover": ("Nubosidad total", "%", 0),
+    "cloud_cover_low": ("Nubes bajas", "%", 0),
+    "shortwave_radiation": ("Radiación solar", "W/m²", 0),
+    "sunshine_duration": ("Sol (minutos por hora)", "min", 0),
+    "soil_temperature_0_to_7cm": ("Temperatura del suelo (0–7 cm)", "°C", 1),
+    "boundary_layer_height": ("Altura de la capa límite", "m", 0),
+    "leaf_wetness_probability": ("Probabilidad de mojado foliar", "%", 0),
+}
