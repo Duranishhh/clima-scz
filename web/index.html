@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Clima SCZ · El clima de Santa Cruz de la Sierra desde 1979</title>
+  <meta name="description" content="Portal abierto con 57 variables climáticas diarias de Santa Cruz de la Sierra, Bolivia, desde 1979 hasta hoy. Explora, compara y analiza el clima. Se actualiza cada día.">
+  <meta property="og:title" content="Clima SCZ · El clima de Santa Cruz de la Sierra desde 1979">
+  <meta property="og:description" content="57 variables climáticas diarias desde 1979, actualizadas cada día. Explora, compara y analiza.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://duranzzz.github.io/clima-scz/">
+  <meta property="og:image" content="https://duranzzz.github.io/clima-scz/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="es_BO">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#f9f9f9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <script>
+    // Apply the saved theme before first paint to avoid a flash.
+    (function () {
+      var t = localStorage.getItem("theme");
+      if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+    })();
+  </script>
+  <script src="vendor/echarts-6.1.0.min.js" defer></script>
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#app">Saltar al contenido</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#/" aria-label="Clima SCZ, inicio">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><use href="assets/favicon.svg#mark"/></svg>
+        <span>Clima <strong>SCZ</strong></span>
+      </a>
+      <nav class="site-nav" aria-label="Secciones">
+        <a href="#/" data-route="inicio">Inicio</a>
+        <a href="#/explorar" data-route="explorar">Explorar</a>
+        <a href="#/laboratorio" data-route="laboratorio">Laboratorio</a>
+        <a href="#/analisis" data-route="analisis">Análisis</a>
+        <a href="#/datos" data-route="datos">Datos</a>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Cambiar tema claro u oscuro" title="Cambiar tema">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="app" class="wrap" tabindex="-1">
+    <p class="loading">Cargando…</p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p>
+        Datos meteorológicos: <a href="https://open-meteo.com/" rel="noopener">Weather data by Open-Meteo.com</a>
+        (<a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>),
+        a partir del reanálisis ERA5 y ERA5-Land del
+        <a href="https://climate.copernicus.eu/" rel="noopener">Copernicus Climate Change Service</a>.
+        Los valores horarios se agregaron a escala diaria; ver <a href="#/datos">Datos y metodología</a>.
+      </p>
+      <p class="footer-meta">
+        <span id="footer-updated"></span>
+        <a href="https://github.com/Duranzzz/clima-scz" rel="noopener">Código abierto en GitHub</a>
+      </p>
+    </div>
+  </footer>
+</body>
+</html>
