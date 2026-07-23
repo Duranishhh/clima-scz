@@ -1,77 +1,114 @@
-**English** · [Español](README.md)
+[Español](README.md) · **English**
 
-# Santa Cruz de la Sierra Climate Study (2000–2026)
+# Clima SCZ — the climate of Santa Cruz de la Sierra since 1979
 
-A data analysis project studying the climate of Santa Cruz de la Sierra, Bolivia, over 26 years (January 1, 2000 – June 30, 2026). It builds a clean, documented **master table** from two independent sources, then publishes the findings as a **technical article**, followed by an **interactive web dashboard** built on the article's analysis.
+[![Update data and publish](https://github.com/Duranzzz/clima-scz/actions/workflows/update.yml/badge.svg)](https://github.com/Duranzzz/clima-scz/actions/workflows/update.yml)
+[![Data: CC BY 4.0](https://img.shields.io/badge/data-CC%20BY%204.0-blue)](https://creativecommons.org/licenses/by/4.0/)
+[![Code: MIT](https://img.shields.io/badge/code-MIT-lightgrey)](LICENSE)
 
-## Why two data sources
+**Portal: https://duranzzz.github.io/clima-scz/** (in Spanish)
 
-The project deliberately combines two very different kinds of data, to contrast a climate model against a real-world measurement:
+An open portal with **57 daily climate variables** for Santa Cruz de la Sierra, Bolivia, from 1979 to today: temperature, rain, wind, sun, humidity, pressure, clouds, soil and more. **It updates itself every morning**, and anyone can explore, compare and analyse the data without writing code.
 
-| Source | What it actually is | Coverage | Accuracy |
-|---|---|---|---|
-| **Open-Meteo** (`archive-api.open-meteo.com`) | **ERA5 / ERA5-Land reanalysis** (ECMWF) — a gridded climate model, not a physical station | 100% continuous, no gaps | Modeled/estimated, not directly observed |
-| **NOAA / Meteostat** (`meteostat` library, GHCN data) | A real physical weather station near Santa Cruz | Gapped, inconsistent | Direct observation, but incomplete |
+![Mean temperature of every year in Santa Cruz de la Sierra, 1979 to today, compared with 1991–2020](analysis/figures/calentamiento_barras.png)
 
-This lets the project (a) have a gap-free series for long-term trend analysis, and (b) validate/correct that series against real observations instead of trusting a model blindly.
+## What the data shows
 
-## Roadmap
+Figures for 1979 to 2025 (complete years), computed with data up to December 2026. On the portal they are recomputed every day.
 
-1. **Extraction** — independent download from each source (`scripts/extraction/`). ✅ Done.
-2. **Cleaning** — each source cleaned separately before merging, so any error can be traced to Open-Meteo, NOAA, or the merge step itself (`scripts/cleaning/`). ✅ Done — see [`docs/en/cleaning.md`](docs/en/cleaning.md).
-3. **Integration** — merge of both cleaned tables into the master table (`scripts/integration/`). ⬜ Not started.
-4. **Analysis** — exploratory and statistical analysis of the master table, answering the questions the article will cover. ⬜ Not started.
-5. **Article** — write-up of methodology and findings, published on LinkedIn/Medium. ⬜ Not started.
-6. **Web dashboard** — interactive companion site presenting the article's findings, built as a separate project consuming the released master table (see [Repository split](#repository-split)). ⬜ Not started.
+- **Santa Cruz warmed 1.5 °C** in mean temperature: +0.33 °C per decade, a significant trend (p < 0.001). The El Trompillo airport thermometer measures almost the same: +0.31 °C per decade. Every decade was warmer than the one before, and the three hottest years are 2020, 2024 and 2023.
+- **Warm nights tripled**: from 20 a year in 1979–1988 to 66 in 2016–2025 (minimums in the top 10% of normal for each date).
+- **Rain is concentrated and declining**: a normal year brings 1,131 mm, 63% of it between November and March. Annual rain drops about 46 mm per decade, the dry season keeps getting drier, and the regular rains start about 6 days later per decade. These trends are indicative: rain is the reanalysis' least precise variable.
+- **The atmosphere demands more water**: reference evapotranspiration rises 58 mm per decade and the water balance worsens by about 106 mm per decade. Four of the five years with the driest soil at the end of the dry season fall in the last decade.
+- **About 13 cold surges (surazos) a year**, mostly July to September, with no clear change in frequency. When one arrives, mean temperature drops 7 °C on average.
+- **How reliable is all this**: the reanalysis follows the airport thermometer day by day (0.93 correlation for the mean). Minimums agree, but the model's maximums are 1.9 °C lower and rise faster than at the station. That is why the analysis leans on the mean and the nights, and every threshold is relative.
 
-## Repository split
+<p>
+  <img src="analysis/figures/temperatura_anual.png" width="49%" alt="Mean annual temperature in Santa Cruz, 1979 to 2025, with its trend">
+  <img src="analysis/figures/validacion_estacion.png" width="49%" alt="Annual mean-temperature anomaly: ERA5 reanalysis versus the El Trompillo station">
+</p>
 
-This repo (`ClimateProject`) owns the **data pipeline, analysis, and article**. The **web dashboard is a separate repository** that consumes the finished master table as input rather than the whole pipeline (different tooling — Python here, a JS/TS web stack there — and a different deploy target). The dashboard repo will read the master table from a versioned release/export of this project, not from a live dependency on it.
+The full analysis, with interactive charts, is in the portal's [Análisis](https://duranzzz.github.io/clima-scz/#/analisis) section.
 
-## Repository structure
+## What the portal offers
+
+| Section | What it is for |
+|---|---|
+| **Inicio** (home) | The weather now and a 7-day forecast, key figures, one bar per year and how the current year compares with normal |
+| **Explorar** (explore) | Any of the 57 variables over time, several at once, daily/weekly/monthly/yearly, as values or as anomalies against 1991–2020 |
+| **Laboratorio** (lab) | Compare years, correlation matrix, scatter, distribution, thresholds and streaks, calendar, daily cycle and wind rose |
+| **Análisis** | Seven chapters: warming, rain, cold surges, wind, sun, soil, and a validation against the airport station |
+| **Datos** (data) | Source, decisions, limitations, how each variable is computed, and the full CSV download |
+
+Every chart has a table view and a download button, and every view can be shared by its link.
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[Open-Meteo<br/>ERA5 / ERA5-Land<br/>hourly data] -->|every morning,<br/>last 14 days| B[pipeline/update.py<br/>aggregates to daily<br/>and validates]
+    B --> C[(data/daily.csv<br/>versioned in git)]
+    C --> D[pipeline/build_web.py<br/>one JSON per variable]
+    C --> E[analysis/compute.py<br/>analysis figures]
+    D --> F[GitHub Pages<br/>static site]
+    E --> F
+    F --> G[The browser downloads only<br/>the variables it shows]
+```
+
+There is no server and no database. A GitHub Action downloads the new days, validates them and republishes the site. The browser does all the computation (aggregates, climatologies, correlations, thresholds) on files of ~25 KB per variable.
+
+### Decisions that matter
+
+- **One fixed model (ERA5-Seamless).** Open-Meteo's default switches model in 2017, and a change of model can look like a change of climate.
+- **From 1979**, the start of the satellite era: before it, reanalysis for this region rests on very few observations.
+- **Own hourly-to-daily aggregation**, with documented rules and Open-Meteo's hour-stamping convention corrected.
+- **Relative thresholds** (percentiles of each date) for heat and cold, because the reanalysis runs cooler than a thermometer in the city.
+- **No extreme value removed.** Only physically impossible values are rejected, and if one appears nothing is published.
+- **Validated against a real station** (El Trompillo, NOAA GHCN-Daily).
+
+Full details in the [methodology](docs/en/methodology.md).
+
+## Layout
 
 ```
-data/
-  raw/                  Untouched extraction output, one CSV per source
-  interim/              Per-source cleaned tables
-  processed/            The master table
-docs/
-  en/ , es/            Same documents in English and Spanish (identical filenames)
-scripts/
-  extraction/           Download raw data from Open-Meteo and NOAA/Meteostat
-  cleaning/             Per-source cleaning (missing data strategy, dtypes, outliers)
-  integration/          Merge of both cleaned sources into the master table
-  analysis/             Exploratory analysis feeding the article
+pipeline/            download, aggregation, validation and portal files (Python)
+  config.py          point, period, model, variables to download
+  catalog.py         the 57 variables: how they are computed and shown
+  backfill.py        full historical download (once)
+  update.py          daily incremental update
+  build_daily.py     hourly -> data/daily.csv
+  build_web.py       data/daily.csv -> web/data/*.json
+analysis/            the portal's analysis
+  compute.py         analysis figures (runs daily)
+  validation.py      station comparison (one-off study)
+  figures.py         static figures, social image and carousel
+data/                daily.csv and hourly climatologies (versioned)
+web/                 the portal: HTML, CSS and JavaScript with no build step
+docs/es, docs/en     methodology in Spanish and English
+.github/workflows/   daily update and deployment
 ```
 
-Data flows strictly one way (`raw → interim → processed`) and each stage is written by exactly one script, so any value in the master table can be traced back to the step that produced it. Data files themselves are gitignored: they're fully reproducible from the pipeline, so versioning them would just bloat the repo. The master table will be published as a release artifact once it stabilizes.
-
-## Data
-
-- Open-Meteo: 9,678 daily records, 31 columns, no nulls (`om_` prefix).
-- NOAA/Meteostat: 9,651 daily records, 17 columns, missingness ranging from 0% to 100% depending on the variable (`noaa_` prefix).
-
-Full column dictionaries in [`docs/en/extraction.md`](docs/en/extraction.md); cleaning decisions in [`docs/en/cleaning.md`](docs/en/cleaning.md).
-
-## Reproducing the extraction
+## Reproduce
 
 ```bash
-pip install -r requirements.txt
-python scripts/extraction/download_openmeteo.py
-python scripts/extraction/download_noaa_meteostat.py
+python -m venv .venv && source .venv/bin/activate     # on Windows: .venv\Scripts\activate
+pip install -r requirements-extra.txt
+
+python -m pipeline.backfill      # ~1 hour: stays within the free API limits
+python -m pipeline.build_daily   # hourly -> data/daily.csv
+python -m pipeline.build_web     # portal files
+python -m analysis.compute       # analysis
+python -m http.server -d web     # open http://localhost:8000
 ```
+
+Day to day, `pip install -r requirements.txt` and `python -m pipeline.update` are enough.
+
+## Sources and licence
+
+Weather data by [Open-Meteo.com](https://open-meteo.com/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), from the ERA5 and ERA5-Land reanalyses of the [Copernicus Climate Change Service](https://climate.copernicus.eu/). Hourly values were aggregated to daily. The validation uses El Trompillo station data from NOAA GHCN-Daily, fetched with [Meteostat](https://meteostat.net/); only derived statistics are published. The home page forecast is queried live from Open-Meteo's forecast API.
+
+The code is [MIT](LICENSE).
 
 ## Language convention
 
-The project is about Santa Cruz, so **Spanish is the primary documentation language**. English is kept as a full translation so the work stays readable outside Bolivia.
-
-- **Prose** (README, `docs/`) — Spanish and English, in parallel.
-- **Everything technical** — English only: variable and column names, file and folder names, code comments and docstrings, console output, and commit messages.
-
-Both languages use **identical filenames** (`docs/es/cleaning.md` ↔ `docs/en/cleaning.md`), the convention i18n tooling (Docusaurus, MkDocs, Hugo) assumes when pairing translations. Every document links to its counterpart in the header.
-
-> Maintenance rule: **both versions ship in the same commit.** Bilingual docs double the editing cost, and letting one version run ahead of the other lets translations drift out of sync silently, at which point they stop being trustworthy.
-
-## License
-
-MIT — see [LICENSE](LICENSE).
+The portal and documentation are in Spanish, because the project is about Santa Cruz. There is a full English translation ([README.en.md](README.en.md), [docs/en](docs/en/)). Code, file and variable names, and commit messages are in English. Both versions of each document are updated in the same commit.
