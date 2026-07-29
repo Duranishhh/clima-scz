@@ -334,6 +334,12 @@ def main():
         plt.close(fig)
     print(f"[OK] analysis/linkedin/: {k} slides")
 
+    # LinkedIn takes carousels as a PDF document, one slide per page.
+    from PIL import Image
+    pages = [Image.open(LI_DIR / f"{i:02d}.png").convert("RGB") for i in range(1, k + 1)]
+    pages[0].save(LI_DIR / "carrusel.pdf", save_all=True, append_images=pages[1:], resolution=100)
+    print("[OK] analysis/linkedin/carrusel.pdf")
+
 
 if __name__ == "__main__":
     main()
