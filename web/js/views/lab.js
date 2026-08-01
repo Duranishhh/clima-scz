@@ -610,7 +610,7 @@ async function thresholds(root, meta, state, save) {
     const cond = usePct ? `${v.name.toLowerCase()} ${state.op === ">" ? "por encima del percentil 90" : "por debajo del percentil 10"} de ${meta.baseline[0]}–${meta.baseline[1]} para esa fecha`
       : `${v.name.toLowerCase()} ${state.op === ">" ? "mayor que" : "menor que"} ${fmtNum(val, v.decimals)} ${v.unit}`;
     sub.textContent = `${state.metric === "days" ? "Días por año" : "Racha más larga de días seguidos, por año"} con ${cond}. Solo años completos.`;
-    if (usePct) { thr.value = ""; thr.placeholder = preset.pct === 0.9 ? "p90 de cada fecha" : "p10 de cada fecha"; } else thr.placeholder = "";
+    if (usePct) { thr.value = ""; thr.placeholder = preset.pct === 0.9 ? "p90 diario" : "p10 diario"; } else thr.placeholder = "";
 
     const decadeMean = (a, b) => mean(rows.filter((r) => r.year >= a && r.year <= b).map((r) => (state.metric === "days" ? r.days : r.longest)));
     const y0 = years[0], y1 = years[years.length - 1];

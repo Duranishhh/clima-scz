@@ -81,6 +81,7 @@ export async function render(root, meta) {
   const ex = W.extremes;
   // the station check decides how much weight the max-temperature trend can carry
   const txOverstated = val && val.t_max.trend.era5_trend.per_decade - val.t_max.trend.station_trend.per_decade > 0.15;
+  const surazoSeason = peakMonths(S.by_month);
   const art = el("article", { class: "article" });
   root.append(art);
 
@@ -94,7 +95,7 @@ export async function render(root, meta) {
     finding(`${fmtSigned(tm.total, 1)} °C`, `cambio de la temperatura media, ${tm.from}–${tm.to}`),
     finding(`${N(ex.first_decade.tn90p, 0)} → ${N(ex.last_decade.tn90p, 0)}`, `noches cálidas por año (${ex.first_label} frente a ${ex.last_label})`),
     finding(`${fmtSigned(R.trend.total, 0)} mm`, `cambio de la lluvia anual, ${R.trend.from}–${R.trend.to}${R.trend.significant ? "" : " (no significativo)"}`),
-    finding(`${N(S.mean_per_year, 0)} por año`, "surazos en promedio, sobre todo de julio a septiembre")),
+    finding(`${N(S.mean_per_year, 0)} por año`, `surazos en promedio, sobre todo ${surazoSeason}`)),
   el("nav", { class: "toc", "aria-label": "Capítulos" },
     ...[["calor", "1. Calentamiento"], ["lluvia", "2. Lluvia"], ["surazos", "3. Surazos"], ["viento", "4. Viento"], ["sol", "5. Sol"],
       ["suelo", "6. Agua y suelo"], ["validacion", "7. ¿Son confiables?"], ["resumen", "En resumen"]]
@@ -416,13 +417,20 @@ export async function render(root, meta) {
       `Las noches cálidas pasaron de ${N(ex.first_decade.tn90p, 0)} a ${N(ex.last_decade.tn90p, 0)} por año.`),
       el("li", {}, `Llueve ${N(R.normal_total, 0)} mm en un año normal, casi dos tercios entre noviembre y marzo. La lluvia anual ${trendText(R.trend, "mm", { up: "aumenta", down: "disminuye", decimals: 0 })}.`),
       el("li", {}, `La demanda de agua de la atmósfera ${trendText(L.trend.et0, "mm", { up: "aumenta", down: "disminuye", decimals: 0 })}, y los suelos terminan la época seca ${L.trend.sm_dry_season?.significant && L.trend.sm_dry_season.per_decade < 0 ? "cada vez más secos" : "sin una tendencia clara"}.`),
-      el("li", {}, `Llegan unos ${N(S.mean_per_year, 0)} surazos por año, sobre todo de julio a septiembre, y su frecuencia ${S.trend?.significant ? "cambió" : "no cambió de forma clara"}.`),
+      el("li", {}, `Llegan unos ${N(S.mean_per_year, 0)} surazos por año, sobre todo ${surazoSeason}, y su frecuencia ${S.trend?.significant ? "cambió" : "no cambió de forma clara"}.`),
       el("li", {}, `Hay sol de sobra: ${N(U.annual_sw, 1)} kWh/m² por día en promedio, con el máximo en pleno verano.`)),
     p("¿Quieres comprobarlo tú? Todo lo de esta página se puede reproducir en el ", el("a", { href: "#/laboratorio" }, "Laboratorio"),
       " o con los datos de la sección ", el("a", { href: "#/datos" }, "Datos"), "."),
     el("p", { class: "small muted" }, `Análisis calculado con datos hasta el ${a.data_end.split("-").reverse().join("/")}.`)));
 
   for (const draw of draws) draw();
+}
+
+/** The three busiest months, as "de julio a septiembre" when they are consecutive. */
+function peakMonths(byMonth) {
+  const top = byMonth.map((v, k) => [v, k]).sort((x, y) => y[0] - x[0]).slice(0, 3).map(([, k]) => k).sort((x, y) => x - y);
+  const consecutive = top[1] === top[0] + 1 && top[2] === top[1] + 1;
+  return consecutive ? `de ${MONTHS_LONG[top[0]]} a ${MONTHS_LONG[top[2]]}` : `en ${listJoin(top.map((k) => MONTHS_LONG[k]))}`;
 }
 
 /** "a, b y c" — joined by hand because Spanish decimals contain commas. */

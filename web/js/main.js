@@ -37,11 +37,19 @@ async function render({ force = false } = {}) {
     const [meta, mod] = await Promise.all([getMeta(), routes[key]()]);
     if (token !== renderToken) return;
     disposeAll();
+    // Re-rendering the same page (theme switch, shared link): hold its height
+    // and scroll position, so it never collapses and jumps while it rebuilds.
+    // Data and live weather come from caches, so the rebuild is immediate.
+    const keep = isNewRoute ? null : { y: window.scrollY, h: app.offsetHeight };
+    if (keep) app.style.minHeight = `${keep.h}px`;
     clear(app);
     await mod.render(app, meta);
     if (isNewRoute) {
       window.scrollTo(0, 0);
       app.focus({ preventScroll: true });
+    } else {
+      window.scrollTo(0, keep.y);
+      setTimeout(() => { if (token === renderToken) app.style.minHeight = ""; }, 600);
     }
   } catch (err) {
     console.error(err);

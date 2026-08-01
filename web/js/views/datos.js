@@ -30,6 +30,16 @@ export async function render(root, meta) {
       el("li", {}, el("strong", {}, "Período de referencia: "), `${meta.baseline[0]}–${meta.baseline[1]}, la normal climática estándar de la Organización Meteorológica Mundial. "Normal" y "anomalía" siempre se refieren a él.`),
       el("li", {}, el("strong", {}, "Actualización: "), "una tarea automática descarga cada mañana los últimos 14 días y agrega los que ya están completos. ERA5 se publica con unos 5 días de retraso.")),
 
+    el("h2", {}, "El tiempo ahora"),
+    el("p", {}, "La tarjeta \"Ahora en Santa Cruz\" de la página de inicio no usa el reanálisis: muestra lo que miden en ese momento los sensores de los aeropuertos. "
+      + "Son los reportes METAR horarios de El Trompillo (en la ciudad) y de Viru Viru (17 km al norte, abierto las 24 horas), obtenidos de la ",
+      el("a", { href: "https://mesonet.agron.iastate.edu/", rel: "noopener" }, "Iowa Environmental Mesonet"),
+      " de la Universidad Estatal de Iowa. Se usa El Trompillo si reportó en la última hora y cuarto; si no, el reporte más reciente de Viru Viru. "
+      + "Si ninguno reportó en 3 horas, se muestra la estimación del modelo de Open-Meteo y la tarjeta lo indica."),
+    el("p", {}, "El pronóstico de 24 horas y 7 días viene de la ",
+      el("a", { href: "https://open-meteo.com/en/docs", rel: "noopener" }, "API de pronóstico de Open-Meteo"),
+      ". Todo se consulta desde tu navegador, se guarda 10 minutos para no repetir consultas y se actualiza solo mientras la página está abierta."),
+
     el("h2", {}, "Por qué estas decisiones"),
     el("p", {}, el("strong", {}, "Por qué desde 1979. "), "Es el comienzo de la era satelital. Antes, el reanálisis sobre el interior de Sudamérica se apoya en muy pocas observaciones, "
       + "así que las primeras décadas son menos confiables y pueden inventar tendencias que no existieron."),
