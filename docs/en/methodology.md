@@ -102,7 +102,16 @@ It is a one-off study, not part of the daily update. Rain could not be validated
 - ERA5 uses an aerosol climatology: smoke from agricultural burning does not reduce radiation in this data.
 - The most recent days may be revised by ECMWF for a few weeks.
 
-## 10. Citations
+## 10. The weather now
+
+The home page's "Ahora en Santa Cruz" card does not use the reanalysis. It shows the airports' latest real observation: the hourly METAR reports of El Trompillo (SLET, in the city) and Viru Viru (SLVR, 17 km north, open 24 hours), from the [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/) API. It is the only free METAR source that allows browser requests (aviationweather.gov and NOAA's server do not), and the portal has no server of its own.
+
+- El Trompillo is used if it reported in the last 75 minutes; otherwise, Viru Viru's latest report.
+- If neither reported in 3 hours, the estimate from Open-Meteo's forecast API is shown, and the card says so.
+- The 24-hour and 7-day forecast always comes from Open-Meteo.
+- Each response is cached in the browser for 10 minutes. The card refreshes itself every 10 minutes while the page is open.
+
+## 11. Citations
 
 - Zippenfenig, P. (2023). *Open-Meteo.com Weather API* [Computer software]. Zenodo. https://doi.org/10.5281/ZENODO.7970649
 - Hersbach, H. et al. (2023). *ERA5 hourly data on single levels from 1940 to present*. ECMWF. https://doi.org/10.24381/cds.adbb2d47

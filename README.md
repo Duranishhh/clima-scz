@@ -12,30 +12,22 @@ Un portal abierto con **57 variables climáticas diarias** de Santa Cruz de la S
 
 ![Temperatura media de cada año en Santa Cruz de la Sierra, 1979 a hoy, comparada con 1991–2020](analysis/figures/calentamiento_barras.png)
 
-## Lo que muestran los datos
+## Qué se puede investigar
 
-Cifras de 1979 a 2025 (años completos), calculadas con datos hasta diciembre de 2026. En el portal se recalculan solas cada día.
+- **Calentamiento**: temperatura media, máximas y mínimas, días y noches extremos, siempre comparados con 1991–2020.
+- **Lluvia y agua**: cuánto y cuándo llueve, el inicio de la época de lluvias, las rachas secas, la demanda de agua de la atmósfera y la humedad del suelo.
+- **Surazos**: cada frente frío del registro, cuándo llegan y cómo cambian la temperatura y la presión.
+- **Viento y sol**: de dónde viene el viento en cada época y cuánta energía solar llega mes a mes.
+- **¿Qué tan confiable es?**: una comparación del reanálisis con el termómetro del aeropuerto El Trompillo.
 
-- **Santa Cruz se calentó 1,5 °C** en temperatura media: +0,33 °C por década, una tendencia significativa (p < 0,001). El termómetro del aeropuerto El Trompillo mide casi lo mismo: +0,31 °C por década. Cada década fue más cálida que la anterior, y los tres años más calurosos son 2020, 2024 y 2023.
-- **Las noches cálidas se triplicaron**: de 20 por año en 1979–1988 a 66 en 2016–2025 (mínimas entre el 10 % más alto de lo normal para cada fecha).
-- **La lluvia se concentra y disminuye**: un año normal trae 1.131 mm, el 63 % entre noviembre y marzo. La lluvia anual baja unos 46 mm por década, la época seca es cada vez más seca y las lluvias regulares empiezan unos 6 días más tarde por década. Son tendencias indicativas: la lluvia es lo menos preciso del reanálisis.
-- **La atmósfera pide más agua**: la evapotranspiración de referencia sube 58 mm por década y el balance hídrico empeora unos 106 mm por década. Cuatro de los cinco años con el suelo más seco al final de la época seca son de la última década.
-- **Unos 13 surazos por año**, sobre todo de julio a septiembre, sin un cambio claro en su frecuencia. Con su llegada, la temperatura media baja en promedio 7 °C.
-- **Qué tan confiable es todo esto**: el reanálisis sigue al termómetro del aeropuerto día a día (correlación de 0,93 en la media). Las mínimas coinciden, pero las máximas del modelo son 1,9 °C más bajas y suben más rápido que en la estación. Por eso el análisis se apoya en la media y en las noches, y todos los umbrales son relativos.
-
-<p>
-  <img src="analysis/figures/temperatura_anual.png" width="49%" alt="Temperatura media anual de Santa Cruz, 1979 a 2025, con su tendencia">
-  <img src="analysis/figures/validacion_estacion.png" width="49%" alt="Anomalía anual de la temperatura media: reanálisis ERA5 frente a la estación El Trompillo">
-</p>
-
-El análisis completo, con gráficos interactivos, está en la sección [Análisis](https://duranzzz.github.io/clima-scz/#/analisis) del portal.
+Las cifras de cada tema se recalculan solas con cada actualización y están en la sección [Análisis](https://duranzzz.github.io/clima-scz/#/analisis) del portal.
 
 ## Qué hay en el portal
 
 | Sección | Para qué |
 |---|---|
-| **Inicio** | El tiempo ahora y el pronóstico de 7 días, las cifras clave, un gráfico de barras por año y cómo viene el año frente a lo normal |
-| **Explorar** | Cualquiera de las 57 variables en el tiempo, varias a la vez, diaria, semanal, mensual o anual, como valores o como anomalías frente a 1991–2020 |
+| **Inicio** | El tiempo medido ahora en los aeropuertos y el pronóstico, las cifras clave, la curva histórica de cualquier variable, las barras del clima, la huella de cada día y el viento |
+| **Explorar** | Las 57 variables en un solo gráfico: varias a la vez, cada una dibujada como quieras (línea, área, barras, puntos, escalones), diaria, semanal, mensual o anual, como valores o como anomalías |
 | **Laboratorio** | Comparar años, matriz de correlación, dispersión, distribución, umbrales y rachas, calendario, ciclo diario y rosa de vientos |
 | **Análisis** | Siete capítulos: calentamiento, lluvia, surazos, viento, sol, suelo y una validación contra la estación del aeropuerto |
 | **Datos** | Fuente, decisiones, limitaciones, cómo se calcula cada variable y descarga completa en CSV |
@@ -105,7 +97,7 @@ Para el día a día basta con `pip install -r requirements.txt` y `python -m pip
 
 ## Fuentes y licencia
 
-Datos meteorológicos de [Open-Meteo.com](https://open-meteo.com/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), a partir del reanálisis ERA5 y ERA5-Land del [Copernicus Climate Change Service](https://climate.copernicus.eu/). Los valores horarios se agregaron a escala diaria. La validación usa datos de la estación El Trompillo de NOAA GHCN-Daily, obtenidos con [Meteostat](https://meteostat.net/); solo se publican estadísticas derivadas. El pronóstico de la página de inicio se consulta en vivo a la API de pronóstico de Open-Meteo.
+Datos meteorológicos de [Open-Meteo.com](https://open-meteo.com/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), a partir del reanálisis ERA5 y ERA5-Land del [Copernicus Climate Change Service](https://climate.copernicus.eu/). Los valores horarios se agregaron a escala diaria. La validación usa datos de la estación El Trompillo de NOAA GHCN-Daily, obtenidos con [Meteostat](https://meteostat.net/); solo se publican estadísticas derivadas. El tiempo actual de la página de inicio son los reportes METAR de los aeropuertos El Trompillo y Viru Viru, vía la [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/) (Universidad Estatal de Iowa), y el pronóstico viene de la API de pronóstico de Open-Meteo.
 
 El código es [MIT](LICENSE).
 

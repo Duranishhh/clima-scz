@@ -12,30 +12,22 @@ An open portal with **57 daily climate variables** for Santa Cruz de la Sierra, 
 
 ![Mean temperature of every year in Santa Cruz de la Sierra, 1979 to today, compared with 1991–2020](analysis/figures/calentamiento_barras.png)
 
-## What the data shows
+## What you can investigate
 
-Figures for 1979 to 2025 (complete years), computed with data up to December 2026. On the portal they are recomputed every day.
+- **Warming**: mean temperature, maximums and minimums, extreme days and nights, always compared with 1991–2020.
+- **Rain and water**: how much and when it rains, the start of the rainy season, dry spells, the atmosphere's water demand and soil moisture.
+- **Cold surges (surazos)**: every cold front in the record, when they arrive and how they change temperature and pressure.
+- **Wind and sun**: where the wind comes from in each season and how much solar energy arrives month by month.
+- **How reliable is it?**: a comparison of the reanalysis with the El Trompillo airport thermometer.
 
-- **Santa Cruz warmed 1.5 °C** in mean temperature: +0.33 °C per decade, a significant trend (p < 0.001). The El Trompillo airport thermometer measures almost the same: +0.31 °C per decade. Every decade was warmer than the one before, and the three hottest years are 2020, 2024 and 2023.
-- **Warm nights tripled**: from 20 a year in 1979–1988 to 66 in 2016–2025 (minimums in the top 10% of normal for each date).
-- **Rain is concentrated and declining**: a normal year brings 1,131 mm, 63% of it between November and March. Annual rain drops about 46 mm per decade, the dry season keeps getting drier, and the regular rains start about 6 days later per decade. These trends are indicative: rain is the reanalysis' least precise variable.
-- **The atmosphere demands more water**: reference evapotranspiration rises 58 mm per decade and the water balance worsens by about 106 mm per decade. Four of the five years with the driest soil at the end of the dry season fall in the last decade.
-- **About 13 cold surges (surazos) a year**, mostly July to September, with no clear change in frequency. When one arrives, mean temperature drops 7 °C on average.
-- **How reliable is all this**: the reanalysis follows the airport thermometer day by day (0.93 correlation for the mean). Minimums agree, but the model's maximums are 1.9 °C lower and rise faster than at the station. That is why the analysis leans on the mean and the nights, and every threshold is relative.
-
-<p>
-  <img src="analysis/figures/temperatura_anual.png" width="49%" alt="Mean annual temperature in Santa Cruz, 1979 to 2025, with its trend">
-  <img src="analysis/figures/validacion_estacion.png" width="49%" alt="Annual mean-temperature anomaly: ERA5 reanalysis versus the El Trompillo station">
-</p>
-
-The full analysis, with interactive charts, is in the portal's [Análisis](https://duranzzz.github.io/clima-scz/#/analisis) section.
+The figures for each topic are recomputed with every update and live in the portal's [Análisis](https://duranzzz.github.io/clima-scz/#/analisis) section.
 
 ## What the portal offers
 
 | Section | What it is for |
 |---|---|
-| **Inicio** (home) | The weather now and a 7-day forecast, key figures, one bar per year and how the current year compares with normal |
-| **Explorar** (explore) | Any of the 57 variables over time, several at once, daily/weekly/monthly/yearly, as values or as anomalies against 1991–2020 |
+| **Inicio** (home) | The weather measured right now at the airports plus the forecast, key figures, the historical curve of any variable, climate stripes, a day-by-day fingerprint and the wind |
+| **Explorar** (explore) | All 57 variables on a single chart: several at once, each drawn your way (line, area, bars, points, steps), daily/weekly/monthly/yearly, as values or anomalies |
 | **Laboratorio** (lab) | Compare years, correlation matrix, scatter, distribution, thresholds and streaks, calendar, daily cycle and wind rose |
 | **Análisis** | Seven chapters: warming, rain, cold surges, wind, sun, soil, and a validation against the airport station |
 | **Datos** (data) | Source, decisions, limitations, how each variable is computed, and the full CSV download |
@@ -105,7 +97,7 @@ Day to day, `pip install -r requirements.txt` and `python -m pipeline.update` ar
 
 ## Sources and licence
 
-Weather data by [Open-Meteo.com](https://open-meteo.com/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), from the ERA5 and ERA5-Land reanalyses of the [Copernicus Climate Change Service](https://climate.copernicus.eu/). Hourly values were aggregated to daily. The validation uses El Trompillo station data from NOAA GHCN-Daily, fetched with [Meteostat](https://meteostat.net/); only derived statistics are published. The home page forecast is queried live from Open-Meteo's forecast API.
+Weather data by [Open-Meteo.com](https://open-meteo.com/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), from the ERA5 and ERA5-Land reanalyses of the [Copernicus Climate Change Service](https://climate.copernicus.eu/). Hourly values were aggregated to daily. The validation uses El Trompillo station data from NOAA GHCN-Daily, fetched with [Meteostat](https://meteostat.net/); only derived statistics are published. The current weather on the home page comes from the METAR reports of the El Trompillo and Viru Viru airports, via the [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/) (Iowa State University), and the forecast from Open-Meteo's forecast API.
 
 The code is [MIT](LICENSE).
 
