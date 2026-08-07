@@ -26,7 +26,7 @@ Las cifras de cada tema se recalculan solas con cada actualización y están en 
 
 | Sección | Para qué |
 |---|---|
-| **Inicio** | El tiempo medido ahora en los aeropuertos y el pronóstico, las cifras clave, la curva histórica de cualquier variable, las barras del clima, la huella de cada día y el viento |
+| **Inicio** | Un mapa de la ciudad que muestra de dónde vienen los datos, el tiempo medido ahora en los aeropuertos y el pronóstico, las cifras clave, la curva histórica de cualquier variable, las barras del clima, la huella de cada día y el viento |
 | **Explorar** | Las 57 variables en un solo gráfico: varias a la vez, cada una dibujada como quieras (línea, área, barras, puntos, escalones), diaria, semanal, mensual o anual, como valores o como anomalías |
 | **Laboratorio** | Comparar años, matriz de correlación, dispersión, distribución, umbrales y rachas, calendario, ciclo diario y rosa de vientos |
 | **Análisis** | Siete capítulos: calentamiento, lluvia, surazos, viento, sol, suelo y una validación contra la estación del aeropuerto |
@@ -70,6 +70,7 @@ pipeline/            descarga, agregación, validación y archivos del portal (P
   update.py          actualización diaria incremental
   build_daily.py     horario -> data/daily.csv
   build_web.py       data/daily.csv -> web/data/*.json
+  build_map.py       mapa de la ciudad desde OpenStreetMap -> web/assets/scz-map.svg
 analysis/            el análisis del portal
   compute.py         cifras del análisis (corre cada día)
   validation.py      comparación con la estación (estudio único)
@@ -97,7 +98,7 @@ Para el día a día basta con `pip install -r requirements.txt` y `python -m pip
 
 ## Fuentes y licencia
 
-Datos meteorológicos de [Open-Meteo.com](https://open-meteo.com/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), a partir del reanálisis ERA5 y ERA5-Land del [Copernicus Climate Change Service](https://climate.copernicus.eu/). Los valores horarios se agregaron a escala diaria. La validación usa datos de la estación El Trompillo de NOAA GHCN-Daily, obtenidos con [Meteostat](https://meteostat.net/); solo se publican estadísticas derivadas. El tiempo actual de la página de inicio son los reportes METAR de los aeropuertos El Trompillo y Viru Viru, vía la [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/) (Universidad Estatal de Iowa), y el pronóstico viene de la API de pronóstico de Open-Meteo.
+Datos meteorológicos de [Open-Meteo.com](https://open-meteo.com/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), a partir del reanálisis ERA5 y ERA5-Land del [Copernicus Climate Change Service](https://climate.copernicus.eu/). Los valores horarios se agregaron a escala diaria. La validación usa datos de la estación El Trompillo de NOAA GHCN-Daily, obtenidos con [Meteostat](https://meteostat.net/); solo se publican estadísticas derivadas. El tiempo actual de la página de inicio son los reportes METAR de los aeropuertos El Trompillo y Viru Viru, vía la [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/) (Universidad Estatal de Iowa), y el pronóstico viene de la API de pronóstico de Open-Meteo. El mapa de la ciudad usa datos de © [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL).
 
 El código es [MIT](LICENSE).
 

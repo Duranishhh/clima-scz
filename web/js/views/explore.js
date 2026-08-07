@@ -98,8 +98,11 @@ export async function render(root, meta) {
   const help = el("p", { class: "card-sub" });
   const chartEl = el("div", { class: "chart chart-explore" });
   const footSlot = el("div");
-  root.append(el("section", { class: "card", style: "margin-top:16px" }, help, legend, chartEl, footSlot));
+  const resetBtn = el("button", { type: "button", class: "btn btn-ghost", hidden: true }, "Ver todo el período");
+  root.append(el("section", { class: "card", style: "margin-top:16px" },
+    el("div", { class: "chart-head" }, help, resetBtn), legend, chartEl, footSlot));
   const chart = createChart(chartEl);
+  enableDragZoom(chart, resetBtn);
 
   // ---------------------------------------------------------------- chips & editor
   function refreshChips() {
@@ -386,7 +389,9 @@ function draw(chart, legend, help, footSlot, state, meta, byId) {
   option.yAxis = yAxis;
   option.series = series;
   option.dataZoom = [
-    { type: "inside", filterMode: "none", zoomOnMouseWheel: "ctrl", moveOnMouseWheel: false, moveOnMouseMove: true },
+    // Plain drag is taken by enableDragZoom (select a period); Shift + drag pans.
+    // On touch screens the inside zoom stays off so a finger on the chart scrolls the page.
+    { type: "inside", filterMode: "none", disabled: COARSE, zoomOnMouseWheel: "ctrl", moveOnMouseWheel: false, moveOnMouseMove: "shift" },
     { type: "slider", height: 26, bottom: 10, filterMode: "none", borderColor: t.grid, backgroundColor: t.surface2,
       fillerColor: "rgba(127,127,127,.14)", dataBackground: { lineStyle: { color: t.axis }, areaStyle: { color: t.surface3 } },
       textStyle: { color: t.text2, fontSize: 11 }, labelFormatter: (ms) => fmtDate(ms, "month"),
@@ -417,8 +422,9 @@ function draw(chart, legend, help, footSlot, state, meta, byId) {
     ? [el("span", { class: "legend-item" }, el("i", { class: "key-band" }), `Rango normal: 8 de cada 10 ${state.res === "day" ? "días" : "meses"} de ${meta.baseline[0]}–${meta.baseline[1]}`)]
     : []));
   const what = `${[...notes].join(" · ")}${anom ? ` · diferencia con lo normal ${meta.baseline[0]}–${meta.baseline[1]}` : ""}`;
-  help.textContent = `${what[0].toUpperCase()}${what.slice(1)}. `
-    + "Cada unidad tiene su propio eje. Arrastra la barra inferior o usa Ctrl + rueda del mouse para acercar.";
+  help.textContent = `${what[0].toUpperCase()}${what.slice(1)}. Cada unidad tiene su propio eje. `
+    + (COARSE ? "Usa la barra de abajo para acercar un período."
+      : "Arrastra sobre el gráfico para acercar un período; con Shift, arrástralo para moverte. Doble clic para ver todo.");
 
   // table and CSV of exactly what is shown
   const xs = [...table.keys()].sort((a, b) => a - b);
@@ -435,6 +441,63 @@ function draw(chart, legend, help, footSlot, state, meta, byId) {
     onTable: () => tableView(cols, rows().map((r) => [fmtDate(Date.parse(r[0] + "T00:00:00Z"), state.res), ...r.slice(1).map(String)])),
     onCSV: () => downloadCSV(`clima-scz_${state.vars.map((sv) => sv.id).join("-")}_${state.res}.csv`, cols, rows()),
   }));
+}
+
+const COARSE = matchMedia("(pointer: coarse)").matches;
+
+/**
+ * Drag across the plot to zoom into that period (a shaded band follows the
+ * pointer), double-click to see everything again. The reset button shows
+ * only while zoomed. Skipped on touch screens, where dragging scrolls the page.
+ */
+function enableDragZoom(chart, resetBtn) {
+  const zr = chart.getZr();
+  let startX = null;
+  const gridRect = () => chart.getModel().getComponent("grid").coordinateSystem.getRect();
+  const band = (x0, x1) => {
+    const r = gridRect();
+    chart.setOption({ graphic: [{ id: "zoom-band", type: "rect", silent: true, z: 100,
+      shape: { x: Math.min(x0, x1), y: r.y, width: Math.abs(x1 - x0), height: r.height },
+      style: { fill: "rgba(127,127,127,0.16)", stroke: tokens().text2, lineWidth: 1 } }] });
+  };
+  // Removing a band that does not exist makes ECharts throw (a plain click, a
+  // double-click, or a redraw mid-drag), so check the live option first.
+  const clearBand = () => {
+    const exists = (chart.getOption().graphic || []).some((g) => (g.elements || []).some((e) => e.id === "zoom-band"));
+    if (exists) chart.setOption({ graphic: [{ id: "zoom-band", $action: "remove" }] });
+  };
+  const reset = () => chart.dispatchAction({ type: "dataZoom", dataZoomIndex: 0, start: 0, end: 100 });
+
+  resetBtn.addEventListener("click", reset);
+  chart.on("datazoom", () => {
+    const dz = chart.getOption().dataZoom?.[0];
+    resetBtn.hidden = !dz || (dz.start <= 0.01 && dz.end >= 99.99);
+  });
+  if (COARSE) return;
+
+  zr.on("mousedown", (e) => {
+    if (e.event.shiftKey || e.event.button !== 0) return;
+    if (!chart.containPixel({ gridIndex: 0 }, [e.offsetX, e.offsetY])) return;
+    startX = e.offsetX;
+  });
+  zr.on("mousemove", (e) => {
+    if (startX === null) return;
+    const r = gridRect();
+    band(startX, Math.max(r.x, Math.min(r.x + r.width, e.offsetX)));
+  });
+  const finish = (e) => {
+    if (startX === null) return;
+    const r = gridRect();
+    const x0 = startX, x1 = Math.max(r.x, Math.min(r.x + r.width, e.offsetX));
+    startX = null;
+    clearBand();
+    if (Math.abs(x1 - x0) < 6) return;
+    const [a, b] = [x0, x1].sort((p, q) => p - q).map((x) => chart.convertFromPixel({ xAxisIndex: 0 }, x));
+    chart.dispatchAction({ type: "dataZoom", dataZoomIndex: 0, startValue: a, endValue: b });
+  };
+  zr.on("mouseup", finish);
+  zr.on("globalout", (e) => { if (startX !== null) finish(e); });
+  zr.on("dblclick", reset);
 }
 
 function doyOf(ms) {

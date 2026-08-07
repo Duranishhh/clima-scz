@@ -26,7 +26,7 @@ The figures for each topic are recomputed with every update and live in the port
 
 | Section | What it is for |
 |---|---|
-| **Inicio** (home) | The weather measured right now at the airports plus the forecast, key figures, the historical curve of any variable, climate stripes, a day-by-day fingerprint and the wind |
+| **Inicio** (home) | A map of the city showing where the data comes from, the weather measured right now at the airports plus the forecast, key figures, the historical curve of any variable, climate stripes, a day-by-day fingerprint and the wind |
 | **Explorar** (explore) | All 57 variables on a single chart: several at once, each drawn your way (line, area, bars, points, steps), daily/weekly/monthly/yearly, as values or anomalies |
 | **Laboratorio** (lab) | Compare years, correlation matrix, scatter, distribution, thresholds and streaks, calendar, daily cycle and wind rose |
 | **Análisis** | Seven chapters: warming, rain, cold surges, wind, sun, soil, and a validation against the airport station |
@@ -70,6 +70,7 @@ pipeline/            download, aggregation, validation and portal files (Python)
   update.py          daily incremental update
   build_daily.py     hourly -> data/daily.csv
   build_web.py       data/daily.csv -> web/data/*.json
+  build_map.py       city map from OpenStreetMap -> web/assets/scz-map.svg
 analysis/            the portal's analysis
   compute.py         analysis figures (runs daily)
   validation.py      station comparison (one-off study)
@@ -97,7 +98,7 @@ Day to day, `pip install -r requirements.txt` and `python -m pipeline.update` ar
 
 ## Sources and licence
 
-Weather data by [Open-Meteo.com](https://open-meteo.com/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), from the ERA5 and ERA5-Land reanalyses of the [Copernicus Climate Change Service](https://climate.copernicus.eu/). Hourly values were aggregated to daily. The validation uses El Trompillo station data from NOAA GHCN-Daily, fetched with [Meteostat](https://meteostat.net/); only derived statistics are published. The current weather on the home page comes from the METAR reports of the El Trompillo and Viru Viru airports, via the [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/) (Iowa State University), and the forecast from Open-Meteo's forecast API.
+Weather data by [Open-Meteo.com](https://open-meteo.com/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), from the ERA5 and ERA5-Land reanalyses of the [Copernicus Climate Change Service](https://climate.copernicus.eu/). Hourly values were aggregated to daily. The validation uses El Trompillo station data from NOAA GHCN-Daily, fetched with [Meteostat](https://meteostat.net/); only derived statistics are published. The current weather on the home page comes from the METAR reports of the El Trompillo and Viru Viru airports, via the [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/) (Iowa State University), and the forecast from Open-Meteo's forecast API. The city map uses data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL).
 
 The code is [MIT](LICENSE).
 
