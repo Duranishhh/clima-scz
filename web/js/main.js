@@ -1,7 +1,9 @@
 // Entry point: theme toggle and a tiny hash router (#/route?state).
 
 import { disposeAll } from "./charts.js";
-import { getMeta } from "./data.js";
+import { fmtNum, getMeta } from "./data.js";
+import { icon } from "./icons.js";
+import { STATIONS, getObservation } from "./live.js";
 import { clear, el } from "./ui.js";
 
 const routes = {
@@ -73,24 +75,58 @@ function effectiveTheme() {
   if (set) return set;
   return matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
+function paintToggle() {
+  // show the theme you would switch to
+  toggle.replaceChildren(icon(effectiveTheme() === "dark" ? "sun" : "moon", { size: 17 }));
+}
 toggle.addEventListener("click", () => {
   const next = effectiveTheme() === "dark" ? "light" : "dark";
   document.documentElement.dataset.theme = next;
   localStorage.setItem("theme", next);
+  paintToggle();
   render({ force: true });
 });
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
-  if (!document.documentElement.dataset.theme) render({ force: true });
+  if (!document.documentElement.dataset.theme) { paintToggle(); render({ force: true }); }
 });
+
+// ------------------------------------------------------------------ chrome
+function decorate() {
+  document.querySelectorAll(".site-nav a[data-icon]").forEach((a) => a.prepend(icon(a.dataset.icon, { size: 17 })));
+  paintToggle();
+  // Background line art, loaded once; purely decorative.
+  fetch("assets/art.svg").then((r) => (r.ok ? r.text() : "")).then((text) => {
+    if (!text) return;
+    const svg = new DOMParser().parseFromString(text, "image/svg+xml").documentElement;
+    document.querySelector(".bg-art").append(document.importNode(svg, true));
+  }).catch(() => {});
+  livePill();
+  setInterval(() => { if (document.visibilityState === "visible") livePill(); }, 10 * 60 * 1000);
+}
+
+/** Header pill with the latest airport measurement, on every page. */
+async function livePill() {
+  const pill = document.querySelector(".live-pill");
+  try {
+    const obs = await getObservation();
+    if (!obs) return;
+    pill.replaceChildren(el("i", { class: "live-dot" }), el("b", {}, `${fmtNum(obs.temp, 0)}°`), "en Santa Cruz");
+    pill.title = `Medido en ${STATIONS[obs.station].name} hace ${Math.round(obs.ageMin)} min`;
+    pill.hidden = false;
+  } catch { /* the pill simply stays hidden */ }
+}
 
 // ------------------------------------------------------------------ boot
 function start() {
+  decorate();
   getMeta().then((meta) => {
     const d = new Date(meta.updated);
     document.getElementById("footer-updated").textContent =
       `Datos hasta el ${meta.end.split("-").reverse().join("/")} · actualizado el ${d.toLocaleDateString("es-BO")}`;
   }).catch(() => {});
-  render();
+  // Charts draw text on a canvas: wait (briefly) for the web fonts so the
+  // first render already uses them.
+  Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]).then(() => render());
 }
 
 if (window.echarts) start();

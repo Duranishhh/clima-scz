@@ -1,0 +1,148 @@
+"""
+Background line art in a tattoo-flash style: Santa Cruz motifs drawn as
+strokes (a toborochi tree in bloom, the sun, a storm, swallows, wind, the
+ring roads, sparkles). Colours are CSS classes, so the art follows the light
+and dark themes; the page shows it at very low opacity behind the content.
+
+    python tools/build_art.py   ->  web/assets/art.svg
+"""
+
+import math
+from pathlib import Path
+
+OUT = Path(__file__).resolve().parents[1] / "web" / "assets" / "art.svg"
+W, H = 1600, 1000
+
+
+def f(x):
+    return f"{x:.1f}".rstrip("0").rstrip(".")
+
+
+def flower(cx, cy, r):
+    """Five-petal toborochi flower."""
+    petals = []
+    for k in range(5):
+        a = math.radians(k * 72 - 90)
+        petals.append(f'<ellipse cx="{f(cx + math.cos(a) * r)}" cy="{f(cy + math.sin(a) * r)}" rx="{f(r * 0.62)}" '
+                      f'ry="{f(r * 0.42)}" transform="rotate({k * 72} {f(cx + math.cos(a) * r)} {f(cy + math.sin(a) * r)})"/>')
+    return "".join(petals) + f'<circle cx="{f(cx)}" cy="{f(cy)}" r="{f(r * 0.28)}"/>'
+
+
+def leaf(x, y, angle, size=14):
+    return (f'<path d="M0 0 C{f(size * .35)} {f(-size * .45)} {f(size * .8)} {f(-size * .35)} {f(size)} 0 '
+            f'C{f(size * .8)} {f(size * .35)} {f(size * .35)} {f(size * .45)} 0 0Z" transform="translate({f(x)} {f(y)}) rotate({angle})"/>')
+
+
+def toborochi():
+    ink = [
+        # bottle-shaped trunk, swollen low and thin at the neck
+        "M150 990C138 948 116 884 124 822C132 762 164 720 177 680C185 654 186 628 182 600",
+        "M270 990C282 948 304 884 296 822C288 762 256 720 243 680C235 654 234 628 238 600",
+        # bark
+        "M172 910q38 -15 76 0", "M160 850q50 -18 100 0", "M178 780q32 -12 64 0", "M190 712q20 -8 40 0",
+        # ground
+        "M60 992q40 -8 80 0t80 0t80 0t80 0",
+        # branches
+        "M182 600C170 560 140 540 100 520", "M142 546C126 525 116 505 110 478",
+        "M200 598C196 552 202 512 190 470", "M222 598C228 552 242 522 232 472",
+        "M238 600C256 566 290 546 332 532", "M290 548C304 530 314 512 320 488",
+        "M160 556C150 535 152 515 156 500",
+    ]
+    thorns = []
+    for x, y, side in [(124, 842, -1), (126, 802, -1), (134, 766, -1), (148, 730, -1),
+                       (296, 842, 1), (294, 802, 1), (286, 766, 1), (272, 730, 1), (138, 900, -1), (282, 900, 1)]:
+        thorns.append(f"M{x} {y}l{8 * side} -5l{-8 * side} -5")
+    flowers = []
+    for cx, cy in [(100, 512), (86, 530), (114, 498), (110, 470), (96, 482), (190, 462), (176, 450), (204, 448),
+                   (232, 462), (248, 452), (218, 448), (334, 522), (348, 538), (320, 486), (334, 474), (156, 492),
+                   (142, 482), (270, 506), (258, 490)]:
+        flowers.append(flower(cx, cy, 7))
+    leaves = [leaf(124, 520, -150), leaf(176, 480, -110), leaf(244, 482, -70), leaf(306, 520, -30), leaf(212, 440, -90, 12)]
+    return (f'<g class="art-ink">{"".join(f"<path d={chr(34)}{d}{chr(34)}/>" for d in ink + thorns)}{"".join(leaves)}</g>'
+            f'<g class="art-pink">{"".join(flowers)}</g>')
+
+
+def sun(cx, cy):
+    rays = []
+    for k in range(16):
+        a = math.radians(k * 22.5)
+        if k % 2 == 0:
+            x1, y1 = cx + math.cos(a) * 62, cy + math.sin(a) * 62
+            x2, y2 = cx + math.cos(a) * 104, cy + math.sin(a) * 104
+            rays.append(f"M{f(x1)} {f(y1)}L{f(x2)} {f(y2)}")
+        else:
+            pts = []
+            for i, r in enumerate(range(62, 90, 7)):
+                off = 5 if i % 2 else -5
+                b = a + math.radians(off / 2)
+                pts.append((cx + math.cos(b) * r, cy + math.sin(b) * r))
+            rays.append("M" + "L".join(f"{f(x)} {f(y)}" for x, y in pts))
+    body = (f'<circle cx="{cx}" cy="{cy}" r="48"/><circle cx="{cx}" cy="{cy}" r="34" stroke-dasharray="3 6"/>'
+            + "".join(f'<path d="{d}"/>' for d in rays))
+    return f'<g class="art-amber">{body}</g>'
+
+
+def storm(x, y):
+    cloud = (f"M{x - 80} {y + 30}a30 30 0 0 1 20 -52a42 42 0 0 1 78 -16a36 36 0 0 1 62 22"
+             f"a26 26 0 0 1 4 46Z")
+    bolt = f"M{x + 2} {y + 38}l-22 46h22l-14 44l42 -60h-22l16 -30Z"
+    rain = "".join(f'<path d="M{x - 60 + i * 26} {y + 48}l-8 18"/><path d="M{x - 52 + i * 26} {y + 78}l-8 18"/>'
+                   for i in range(5) if i != 2)
+    return (f'<g class="art-ink"><path d="{cloud}"/><path d="M{x - 50} {y + 6}q16 -18 36 -10"/></g>'
+            f'<g class="art-amber"><path d="{bolt}"/></g><g class="art-blue">{rain}</g>')
+
+
+SWALLOW = ("M38 30C44 24 58 24 70 30C62 36 46 38 38 30Z"
+           "M48 27C40 12 24 4 4 2C20 12 32 22 44 30"
+           "M56 33C50 46 36 56 16 60C32 48 44 40 52 32"
+           "M68 30L96 20L80 31L96 42L68 32"
+           "M31 28l-5 1.6l5 1")
+
+
+def swallow(x, y, scale, angle):
+    return (f'<g transform="translate({x} {y}) rotate({angle}) scale({scale})">'
+            f'<path d="{SWALLOW}"/><circle cx="36" cy="29" r="5"/></g>')
+
+
+def wind(x, y):
+    paths = [
+        f"M{x - 170} {y}C{x - 100} {y} {x - 60} {y - 30} {x - 20} {y - 30}C{x + 20} {y - 30} {x + 30} {y + 5} {x} {y + 10}"
+        f"C{x - 20} {y + 13} {x - 25} {y - 8} {x - 10} {y - 10}",
+        f"M{x - 210} {y + 35}C{x - 120} {y + 35} {x - 50} {y + 25} {x + 10} {y + 25}C{x + 70} {y + 25} {x + 90} {y + 55} {x + 55} {y + 65}",
+        f"M{x - 150} {y + 70}C{x - 90} {y + 70} {x - 50} {y + 75} {x - 10} {y + 75}",
+    ]
+    return '<g class="art-ink">' + "".join(f'<path d="{d}"/>' for d in paths) + "</g>"
+
+
+def rings(cx, cy):
+    out = []
+    for k, s in enumerate((26, 52, 80, 110)):
+        out.append(f'<rect x="{cx - s}" y="{cy - s}" width="{2 * s}" height="{2 * s}" rx="{f(s * .48)}" '
+                   f'transform="rotate({6 + k * 3} {cx} {cy})"/>')
+    return f'<g class="art-blue">{"".join(out)}<circle cx="{cx}" cy="{cy}" r="3"/></g>'
+
+
+def sparkle(x, y, s=1.0):
+    d = "M0 -12C2 -2 2 -2 12 0C2 2 2 2 0 12C-2 2 -2 2 -12 0C-2 -2 -2 -2 0 -12Z"
+    return f'<path class="art-spark" d="{d}" transform="translate({x} {y}) scale({s})"/>'
+
+
+def main():
+    parts = [
+        toborochi(),
+        sun(1430, 150),
+        storm(150, 300),
+        f'<g class="art-ink">{swallow(500, 60, 1.5, -8)}{swallow(640, 128, 1.05, 6)}</g>',
+        wind(1300, 880),
+        rings(1490, 600),
+        sparkle(900, 70), sparkle(1110, 300, 0.7), sparkle(430, 560, 0.8), sparkle(1330, 420, 0.6),
+        sparkle(760, 950, 0.9), sparkle(60, 640, 0.7), sparkle(1560, 900, 0.8),
+    ]
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid slice" '
+           f'aria-hidden="true" focusable="false">' + "".join(parts) + "</svg>")
+    OUT.write_text(svg, encoding="utf-8")
+    print(f"[OK] {OUT.name}: {len(svg) / 1024:.1f} KB")
+
+
+if __name__ == "__main__":
+    main()

@@ -14,9 +14,12 @@
   <meta property="og:image:height" content="630">
   <meta property="og:locale" content="es_BO">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#f9f9f9" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#edf0f5" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#06080b" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/unbounded-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/instrument-sans-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css">
   <script>
     // Apply the saved theme before first paint to avoid a flash.
@@ -30,22 +33,24 @@
 </head>
 <body>
   <a class="skip" href="#app">Saltar al contenido</a>
+  <div class="bg-art" aria-hidden="true"></div>
   <header class="site-header">
     <div class="wrap header-inner">
       <a class="brand" href="#/" aria-label="Clima SCZ, inicio">
         <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><use href="assets/favicon.svg#mark"/></svg>
-        <span>Clima <strong>SCZ</strong></span>
+        <span class="brand-word">Clima <b>SCZ</b></span>
       </a>
       <nav class="site-nav" aria-label="Secciones">
-        <a href="#/" data-route="inicio">Inicio</a>
-        <a href="#/explorar" data-route="explorar">Explorar</a>
-        <a href="#/laboratorio" data-route="laboratorio">Laboratorio</a>
-        <a href="#/analisis" data-route="analisis">Análisis</a>
-        <a href="#/datos" data-route="datos">Datos</a>
+        <a href="#/" data-route="inicio" data-icon="house">Inicio</a>
+        <a href="#/explorar" data-route="explorar" data-icon="chart-spline">Explorar</a>
+        <a href="#/laboratorio" data-route="laboratorio" data-icon="flask-conical">Laboratorio</a>
+        <a href="#/analisis" data-route="analisis" data-icon="book-open-text">Análisis</a>
+        <a href="#/datos" data-route="datos" data-icon="database">Datos</a>
       </nav>
-      <button class="theme-toggle" type="button" aria-label="Cambiar tema claro u oscuro" title="Cambiar tema">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
-      </button>
+      <div class="header-tools">
+        <a class="live-pill" href="#/" hidden aria-live="polite"></a>
+        <button class="theme-toggle" type="button" aria-label="Cambiar a tema claro u oscuro" title="Cambiar tema"></button>
+      </div>
     </div>
   </header>
 
@@ -65,6 +70,7 @@
       <p class="footer-meta">
         <span id="footer-updated"></span>
         <a href="https://github.com/Duranzzz/clima-scz" rel="noopener">Código abierto en GitHub</a>
+        <span>Íconos: <a href="https://lucide.dev" rel="noopener">Lucide</a>. Mapa: © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a>.</span>
       </p>
     </div>
   </footer>

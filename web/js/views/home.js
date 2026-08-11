@@ -5,7 +5,8 @@
 // Layout stability: every block is created at once with its final size, and
 // only its contents are filled in when data arrives, so nothing below moves.
 
-import { baseOption, categoryAxis, chartFooter, createChart, lineSeries, scaleLegend, tableView, tokens, valueAxis } from "../charts.js";
+import { baseOption, categoryAxis, chartFooter, createChart, fade, lineSeries, scaleLegend, tableView, tokens, valueAxis } from "../charts.js";
+import { icon } from "../icons.js";
 import { MONTHS, MONTHS_LONG, compass, fmtDate, fmtNum, fmtSigned, getTimeIndex, loadJSON, loadVar, loadVars } from "../data.js";
 import { STATIONS, getForecast, getObservation } from "../live.js";
 import { anomalies, mean, quantile, resample, sortedFinite } from "../stats.js";
@@ -19,27 +20,26 @@ export async function render(root, meta) {
   const years = Math.round(ti.n / 365.25);
 
   // ---------------------------------------------------------------- skeleton
+  // One bento grid: every block is created now, at its final size.
   const nowCard = el("section", { class: "card now-card", "aria-live": "polite", "aria-busy": "true" });
-  root.append(el("section", { class: "hero" },
-    el("div", { class: "hero-text" },
+  const tiles = Array.from({ length: 4 }, () => el("div", { class: "card tile tile-skeleton span-3" }));
+  const curve = section("Curva histórica", "Cada línea gris es un año. Elige una variable y un año para compararlo con los demás y con lo normal.", "span-8");
+  const stripes = section("Barras del clima", "Cada barra es un año, coloreada según cuánto se apartó de lo normal.", "span-4");
+  const print = section("Huella de cada día", "Cada fila es un año y cada columna un día: rojo si estuvo sobre lo normal para esa fecha, azul si estuvo debajo.", "span-7");
+  const wind = section("El viento y la temperatura", "Cada punto es un día: el ángulo dice de dónde vino el viento, la distancia al centro su velocidad, el color si fue cálido o frío para la fecha.", "span-5");
+  root.append(el("div", { class: "bento" },
+    el("section", { class: "hero hero-text" },
       el("h1", {}, "El clima de Santa Cruz de la Sierra, desde 1979"),
       el("p", { class: "lead" },
         `${years} años de datos horarios convertidos en ${meta.variables.length} variables diarias: temperatura, lluvia, viento, sol, humedad, suelo y más. `
         + "Explóralos, compáralos y saca tus propias conclusiones."),
       el("div", { class: "hero-actions" },
-        el("a", { class: "btn btn-primary", href: "#/explorar" }, "Explorar los datos"),
-        el("a", { class: "btn", href: "#/laboratorio" }, "Abrir el laboratorio")),
+        el("a", { class: "btn btn-primary", href: "#/explorar" }, icon("chart-spline", { size: 16 }), "Explorar los datos"),
+        el("a", { class: "btn", href: "#/laboratorio" }, icon("flask-conical", { size: 16 }), "Abrir el laboratorio")),
       cityMap()),
-    nowCard));
-
-  const tiles = el("div", { class: "grid grid-4" }, ...Array.from({ length: 4 }, () => el("div", { class: "card tile tile-skeleton" })));
-  root.append(el("section", { class: "section" }, tiles));
-
-  const curve = section("Curva histórica", "Cada línea gris es un año. Elige una variable y un año para compararlo con los demás y con lo normal.");
-  const stripes = section("Barras del clima", "Cada barra es un año, coloreada según cuánto se apartó de lo normal.");
-  const print = section("Huella de cada día", "Cada fila es un año y cada columna un día: rojo cuando estuvo por encima de lo normal para esa fecha, azul cuando estuvo por debajo.");
-  const wind = section("El viento y la temperatura", "Cada punto es un día: el ángulo dice de dónde vino el viento, la distancia al centro su velocidad, y el color si fue un día cálido o frío para la fecha.");
-  root.append(curve.node, stripes.node, print.node, wind.node);
+    nowCard,
+    ...tiles,
+    curve.node, stripes.node, print.node, wind.node));
 
   fillNow(nowCard);
   clearInterval(refreshTimer);
@@ -69,7 +69,8 @@ function cityMap() {
   mapSvg.then((svg) => holder.append(document.importNode(svg, true))).catch(() => holder.remove());
   return el("figure", { class: "city-map" }, holder,
     el("figcaption", {},
-      el("p", {}, "Santa Cruz y sus anillos. Así se ubican los datos de este portal:"),
+      el("p", { class: "map-title" }, "Santa Cruz y sus anillos"),
+      el("p", {}, "Así se ubican los datos de este portal:"),
       el("ul", { class: "map-key" },
         el("li", {}, el("i", { class: "map-key-cell" }), "El registro histórico describe esta celda de 11 km del modelo climático, centrada en la ciudad."),
         el("li", {}, el("i", { class: "map-key-station" }), "El tiempo de ahora se mide en el aeropuerto El Trompillo, o en Viru Viru, 17 km al norte, cuando El Trompillo no reporta.")),
@@ -77,14 +78,13 @@ function cityMap() {
         el("a", { href: "https://www.openstreetmap.org/copyright", rel: "noopener" }, "OpenStreetMap"), ".")));
 }
 
-function section(title, sub) {
+function section(title, sub, span) {
   const controls = el("div", { class: "controls" });
   const legend = el("div", { class: "legend" });
   const body = el("div", {});
-  const card = el("div", { class: "card" }, controls, legend, body);
-  const node = el("section", { class: "section" },
-    el("div", { class: "section-head" }, el("h2", {}, title)), el("p", { class: "muted section-sub" }, sub), card);
-  return { node, card, controls, legend, body };
+  const card = el("section", { class: `card ${span}` },
+    el("div", { class: "card-head" }, el("div", {}, el("h3", {}, title), el("p", {}, sub))), controls, legend, body);
+  return { node: card, card, controls, legend, body };
 }
 
 // ================================================================== now
@@ -106,8 +106,8 @@ const SKELETON = {
 function nowView(card, vm, fc) {
   card.querySelectorAll(".chart").forEach((c) => window.echarts.getInstanceByDom(c)?.dispose());
   // same text length as the loaded badge (drawn transparent), so it wraps the same way
-  const badge = vm.loading ? el("span", { class: "live-badge", "aria-label": "Cargando" }, el("i", { class: "live-dot" }), "Medido hace 30 min")
-    : vm.obs ? el("span", { class: "live-badge" }, el("i", { class: "live-dot" }), `Medido hace ${ageText(vm.obs.ageMin)}`)
+  const badge = vm.loading ? el("span", { class: "live-badge", "aria-label": "Cargando" }, el("i", { class: "live-dot" }), "hace 1 h 5 min")
+    : vm.obs ? el("span", { class: "live-badge", title: `Medido hace ${ageText(vm.obs.ageMin)}` }, el("i", { class: "live-dot" }), `hace ${ageText(vm.obs.ageMin)}`)
       : el("span", { class: "live-badge model" }, "Estimación del modelo");
   const chart24 = el("div", { class: "chart", style: "height:120px" });
   card.classList.toggle("is-loading", Boolean(vm.loading));
@@ -193,7 +193,7 @@ function draw24h(node, fc) {
   o.grid = { left: 4, right: 8, top: 18, bottom: 2, containLabel: true };
   o.xAxis = categoryAxis(t, h.time.map((x) => `${x.slice(11, 13)}h`), { boundaryGap: false, axisLabel: { color: t.text2, fontSize: 10, interval: 2 } });
   o.yAxis = valueAxis(t, { splitNumber: 2, axisLabel: { color: t.text2, fontSize: 10, formatter: "{value}°" } });
-  o.series = [lineSeries("Temperatura", h.temperature_2m, t.series[1], { smooth: true, areaStyle: { color: t.series[1], opacity: 0.08 } })];
+  o.series = [lineSeries("Temperatura", h.temperature_2m, t.series[1], { smooth: true, areaStyle: { color: fade(t.series[1], 0.35) } })];
   o.tooltip.formatter = (params) => {
     const k = params[0].dataIndex;
     return el("div", { class: "tt" }, el("div", { class: "tt-title" }, `${h.time[k].slice(11, 16)} h`),
@@ -204,33 +204,70 @@ function draw24h(node, fc) {
 }
 
 // ================================================================== tiles
-async function fillTiles(container, meta) {
-  const ti = getTimeIndex();
-  const [a, pSum] = await Promise.all([loadJSON("analysis.json"), loadVar("p_sum")]);
-  const w = a.warming;
-  const rain = resample(pSum, 0, ti.n - 1, "year", "sum");
-  const rainBase = mean(rain.y.filter((_, k) => {
-    const y = new Date(rain.x[k]).getUTCFullYear();
-    return y >= meta.baseline[0] && y <= meta.baseline[1];
-  }));
-  const ex = w.extremes;
-  const hottest = w.hottest_years[0];
-  const tr = w.trend.t_mean;
-  container.replaceChildren(
-    tile(`${fmtSigned(tr.total, 1)} °C`, `desde ${tr.from}`,
-      `Cambio de la temperatura media ${tr.from}–${tr.to} (${fmtSigned(tr.per_decade, 2)} °C por década).`),
-    tile(String(hottest.year), "el año más caluroso",
-      `Temperatura media de ${fmtNum(hottest.t_mean, 1)} °C, ${fmtSigned(hottest.anom, 1)} °C sobre lo normal.`),
-    tile(`${fmtNum(rainBase, 0)} mm`, "de lluvia en un año normal", `Promedio ${meta.baseline[0]}–${meta.baseline[1]}.`),
-    tile(`${fmtNum(ex.last_decade.tn90p, 0)} noches`, "cálidas por año",
-      `En ${ex.last_label}, frente a ${fmtNum(ex.first_decade.tn90p, 0)} en ${ex.first_label}. `
-      + `Noche cálida: mínima entre el 10 % más alto de ${meta.baseline[0]}–${meta.baseline[1]} para esa fecha.`),
-  );
+const SVGNS = "http://www.w3.org/2000/svg";
+function svgEl(tag, attrs = {}) {
+  const n = document.createElementNS(SVGNS, tag);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+  return n;
 }
 
-function tile(value, label, note) {
-  return el("div", { class: "card tile" },
-    el("div", { class: "tile-value" }, value), el("div", { class: "tile-label" }, label), el("div", { class: "tile-note" }, note));
+/** Tiny line chart with a fading area, drawn as plain SVG (no chart instance). */
+function sparkline(values, color, id) {
+  const ok = values.filter((v) => v !== null && !Number.isNaN(v));
+  const lo = Math.min(...ok), hi = Math.max(...ok), n = values.length;
+  const pts = values.map((v, k) => [(k / (n - 1)) * 100, 28 - ((v - lo) / (hi - lo || 1)) * 26]);
+  const line = pts.map(([x, y], k) => `${k ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`).join("");
+  const svg = svgEl("svg", { viewBox: "0 0 100 30", preserveAspectRatio: "none", "aria-hidden": "true" });
+  const grad = svgEl("linearGradient", { id, x1: 0, y1: 0, x2: 0, y2: 1 });
+  grad.append(svgEl("stop", { offset: 0, "stop-color": color, "stop-opacity": 0.35 }), svgEl("stop", { offset: 1, "stop-color": color, "stop-opacity": 0 }));
+  const defs = svgEl("defs"); defs.append(grad);
+  svg.append(defs, svgEl("path", { d: `${line}L100 30L0 30Z`, fill: `url(#${id})` }),
+    svgEl("path", { d: line, fill: "none", stroke: color, "stroke-width": 1.6, "vector-effect": "non-scaling-stroke", "stroke-linejoin": "round" }));
+  return svg;
+}
+
+/** Tiny bars; colors can be one colour or one per bar. Signed values grow from a middle line. */
+function minibars(values, colors) {
+  const signed = values.some((v) => v < 0);
+  const hi = Math.max(...values.map(Math.abs)), n = values.length, w = 100 / n;
+  const base = signed ? 15 : 30, room = signed ? 14 : 28;
+  const svg = svgEl("svg", { viewBox: "0 0 100 30", preserveAspectRatio: "none", "aria-hidden": "true" });
+  values.forEach((v, k) => {
+    const h = Math.max(1.2, (Math.abs(v) / (hi || 1)) * room);
+    svg.append(svgEl("rect", { x: (k * w + w * 0.14).toFixed(2), y: (v >= 0 ? base - h : base).toFixed(2), width: (w * 0.72).toFixed(2),
+      height: h.toFixed(2), rx: Math.min(1.2, w * 0.3), fill: Array.isArray(colors) ? colors[k] : colors }));
+  });
+  return svg;
+}
+
+async function fillTiles(tiles, meta) {
+  const a = await loadJSON("analysis.json");
+  const t = tokens();
+  const w = a.warming, r = a.rain, ex = w.extremes, tr = w.trend.t_mean, hottest = w.hottest_years[0];
+  const anom = w.annual.t_mean.map((v) => v - w.baseline_mean.t_mean);
+  const lim = Math.max(...anom.map(Math.abs));
+  const divColor = (x) => t.div[Math.max(0, Math.min(6, Math.round(3 + (x / lim) * 3)))];
+  const specs = [
+    { icon: "thermometer-sun", color: t.series[1], kicker: "Calentamiento", value: `${fmtSigned(tr.total, 1)} °C`, label: `desde ${tr.from}`,
+      note: `Temperatura media, ${fmtSigned(tr.per_decade, 2)} °C por década.`, viz: sparkline(w.annual.t_mean, t.series[1], "spark-temp") },
+    { icon: "sun", color: t.series[5], kicker: "Récord", value: String(hottest.year), label: "el año más caluroso",
+      note: `${fmtNum(hottest.t_mean, 1)} °C de media, ${fmtSigned(hottest.anom, 1)} °C sobre lo normal.`, viz: minibars(anom, anom.map(divColor)) },
+    { icon: "droplets", color: t.series[0], kicker: "Lluvia", value: `${fmtNum(r.normal_total, 0)} mm`, label: "en un año normal",
+      note: `Promedio ${meta.baseline[0]}–${meta.baseline[1]}, de enero a diciembre.`, viz: minibars(r.monthly_normal, t.series[0]) },
+    { icon: "moon", color: t.series[2], kicker: "Noches cálidas", value: `${fmtNum(ex.last_decade.tn90p, 0)}`, label: `por año en ${ex.last_label}`,
+      note: `Eran ${fmtNum(ex.first_decade.tn90p, 0)} en ${ex.first_label}.`, viz: sparkline(ex.tn90p, t.series[2], "spark-nights") },
+  ];
+  tiles.forEach((tile, k) => {
+    const sp = specs[k];
+    tile.classList.remove("tile-skeleton");
+    tile.style.setProperty("--tile-color", sp.color);
+    tile.replaceChildren(
+      el("div", { class: "tile-kicker" }, icon(sp.icon, { size: 16 }), sp.kicker),
+      el("div", { class: "tile-value" }, sp.value),
+      el("div", { class: "tile-label" }, sp.label),
+      el("div", { class: "tile-note" }, sp.note),
+      el("div", { class: "tile-viz" }, sp.viz));
+  });
 }
 
 // ================================================================== 1. historic curve
@@ -267,7 +304,7 @@ function historicCurve(sec, meta) {
   const years = [];
   for (let y = ti.year[0]; y <= ti.year[ti.n - 1]; y++) years.push(y);
   const state = { v: "t_max", year: ti.year[ti.n - 1], smooth: 15 };
-  const chartEl = el("div", { class: "chart", style: "height:480px" });
+  const chartEl = el("div", { class: "chart", style: "height:330px" });
   sec.body.append(chartEl);
 
   const yearSel = select(years.slice().reverse().map((y) => ({ value: String(y), label: String(y) })), String(state.year), (v) => { state.year = +v; draw(); });
@@ -382,7 +419,7 @@ const STRIPE_VARS = [
 
 function climateStripes(sec, meta) {
   const ti = getTimeIndex();
-  const chartEl = el("div", { class: "chart", style: "height:230px" });
+  const chartEl = el("div", { class: "chart", style: "height:250px" });
   const note = el("p", { class: "card-sub", style: "margin:8px 0 0" });
   sec.body.append(chartEl, note);
   let cur = STRIPE_VARS[0];
@@ -429,7 +466,7 @@ const PRINT_VARS = ["t_mean", "t_max", "t_min", "dp_mean", "rh_mean", "sw_sum", 
 
 function dayPrint(sec, meta) {
   const ti = getTimeIndex();
-  const chartEl = el("div", { class: "chart", style: "height:520px" });
+  const chartEl = el("div", { class: "chart", style: "height:360px" });
   sec.body.append(chartEl);
   const state = { v: "t_mean", smooth: true };
   sec.controls.append(
@@ -483,7 +520,7 @@ function dayPrint(sec, meta) {
 // ================================================================== 4. wind scatter
 function windScatter(sec, meta) {
   const ti = getTimeIndex();
-  const chartEl = el("div", { class: "chart", style: "height:560px" });
+  const chartEl = el("div", { class: "chart", style: "height:340px" });
   const note = el("p", { class: "card-sub", style: "margin:8px 0 0" });
   sec.body.append(chartEl, note);
   const lastYear = ti.year[ti.n - 1];

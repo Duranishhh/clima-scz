@@ -6,7 +6,7 @@
 // (variables, styles, period, resolution, mode) lives in the URL.
 
 import {
-  bandSeries, baseOption, chartFooter, createChart, downloadCSV, tableView, timeAxis, tokens, valueAxis,
+  bandSeries, baseOption, chartFooter, createChart, downloadCSV, fade, tableView, timeAxis, tokens, valueAxis,
 } from "../charts.js";
 import { DIRS, fmtDate, fmtNum, fmtSigned, getTimeIndex, indexOfDate, isoDate, loadVars } from "../data.js";
 import { anomalies, dailyClimatology, monthlyClimatology, resample } from "../stats.js";
@@ -35,7 +35,8 @@ const TYPES = [
   { value: "s", label: "Escalones" },
 ];
 // Preferred palette slot per category, so a new variable gets a sensible colour.
-const CAT_COLOR = { temperatura: 1, lluvia: 0, humedad: 2, viento: 6, presion: 4, nubes: 7, sol: 3, suelo: 5, agro: 5, atmosfera: 4 };
+// Slots: 0 Piraí blue, 1 sun amber, 2 toborochi pink, 3 yellow, 4 cyan, 5 red, 6 violet, 7 green.
+const CAT_COLOR = { temperatura: 1, lluvia: 0, humedad: 4, viento: 6, presion: 2, nubes: 7, sol: 3, suelo: 5, agro: 7, atmosfera: 2 };
 const AXIS_GAP = 58;
 
 export async function render(root, meta) {
@@ -50,7 +51,7 @@ export async function render(root, meta) {
     band: q.b !== "0",
     editing: null,
   };
-  if (!state.vars.length) state.vars = parseVars("t_max.l.1,t_min.l.0,p_sum.b.2", meta);
+  if (!state.vars.length) state.vars = parseVars("t_max.l.1,t_min.l.4,p_sum.b.0", meta);
 
   root.append(el("div", { class: "page-head" },
     el("h1", {}, "Explorar"),
@@ -370,7 +371,7 @@ function draw(chart, legend, help, footSlot, state, meta, byId) {
       series.push({ ...common, type: "line", showSymbol: false, sampling: "lttb", connectNulls: false,
         step: sv.type === "s" ? "middle" : false,
         lineStyle: { width: many ? 1.25 : 2, color }, itemStyle: { color },
-        areaStyle: sv.type === "a" ? { color, opacity: 0.15 } : undefined });
+        areaStyle: sv.type === "a" ? { color: fade(color, 0.32) } : undefined });
     }
   }
   if (anom) {
@@ -389,9 +390,9 @@ function draw(chart, legend, help, footSlot, state, meta, byId) {
   option.yAxis = yAxis;
   option.series = series;
   option.dataZoom = [
-    // Plain drag is taken by enableDragZoom (select a period); Shift + drag pans.
-    // On touch screens the inside zoom stays off so a finger on the chart scrolls the page.
-    { type: "inside", filterMode: "none", disabled: COARSE, zoomOnMouseWheel: "ctrl", moveOnMouseWheel: false, moveOnMouseMove: "shift" },
+    // No "inside" zoom: ECharts' version swallows every wheel event, so a
+    // two-finger scroll over the chart stopped scrolling the page. Drag, Shift
+    // + drag and pinch are handled by enableDragZoom instead.
     { type: "slider", height: 26, bottom: 10, filterMode: "none", borderColor: t.grid, backgroundColor: t.surface2,
       fillerColor: "rgba(127,127,127,.14)", dataBackground: { lineStyle: { color: t.axis }, areaStyle: { color: t.surface3 } },
       textStyle: { color: t.text2, fontSize: 11 }, labelFormatter: (ms) => fmtDate(ms, "month"),
@@ -446,14 +447,31 @@ function draw(chart, legend, help, footSlot, state, meta, byId) {
 const COARSE = matchMedia("(pointer: coarse)").matches;
 
 /**
- * Drag across the plot to zoom into that period (a shaded band follows the
- * pointer), double-click to see everything again. The reset button shows
- * only while zoomed. Skipped on touch screens, where dragging scrolls the page.
+ * Pointer gestures on the chart, without capturing the page's scrolling:
+ *   drag            select a period and zoom into it (a band follows the pointer)
+ *   Shift + drag    pan the zoomed window
+ *   pinch / Ctrl + wheel   zoom around the pointer (a touchpad pinch arrives as Ctrl + wheel)
+ *   plain wheel     scrolls the page, as anywhere else
+ *   double-click    show the whole period again
+ * On touch screens only the slider is used, so a finger always scrolls the page.
  */
 function enableDragZoom(chart, resetBtn) {
   const zr = chart.getZr();
-  let startX = null;
+  const dom = chart.getDom();
+  let drag = null; // { mode: "select" | "pan", x0, win }
   const gridRect = () => chart.getModel().getComponent("grid").coordinateSystem.getRect();
+  const clampX = (x) => { const r = gridRect(); return Math.max(r.x, Math.min(r.x + r.width, x)); };
+  const windowNow = () => {
+    const o = chart.getOption();
+    const min = o.xAxis[0].min, max = o.xAxis[0].max, dz = o.dataZoom?.[0] || { start: 0, end: 100 };
+    return { min, max, lo: min + (max - min) * dz.start / 100, hi: min + (max - min) * dz.end / 100 };
+  };
+  const setWindow = (lo, hi) => {
+    const { min, max } = windowNow();
+    const span = Math.min(hi - lo, max - min);
+    lo = Math.max(min, Math.min(lo, max - span));
+    chart.dispatchAction({ type: "dataZoom", dataZoomIndex: 0, startValue: lo, endValue: lo + span });
+  };
   const band = (x0, x1) => {
     const r = gridRect();
     chart.setOption({ graphic: [{ id: "zoom-band", type: "rect", silent: true, z: 100,
@@ -476,28 +494,48 @@ function enableDragZoom(chart, resetBtn) {
   if (COARSE) return;
 
   zr.on("mousedown", (e) => {
-    if (e.event.shiftKey || e.event.button !== 0) return;
-    if (!chart.containPixel({ gridIndex: 0 }, [e.offsetX, e.offsetY])) return;
-    startX = e.offsetX;
+    if (e.event.button !== 0 || !chart.containPixel({ gridIndex: 0 }, [e.offsetX, e.offsetY])) return;
+    drag = { mode: e.event.shiftKey ? "pan" : "select", x0: e.offsetX, win: windowNow() };
+    dom.style.cursor = drag.mode === "pan" ? "grabbing" : "col-resize";
   });
   zr.on("mousemove", (e) => {
-    if (startX === null) return;
-    const r = gridRect();
-    band(startX, Math.max(r.x, Math.min(r.x + r.width, e.offsetX)));
+    if (!drag) return;
+    if (drag.mode === "select") { band(drag.x0, clampX(e.offsetX)); return; }
+    const perPx = (drag.win.hi - drag.win.lo) / gridRect().width;
+    const dv = (e.offsetX - drag.x0) * perPx;
+    setWindow(drag.win.lo - dv, drag.win.hi - dv);
   });
   const finish = (e) => {
-    if (startX === null) return;
-    const r = gridRect();
-    const x0 = startX, x1 = Math.max(r.x, Math.min(r.x + r.width, e.offsetX));
-    startX = null;
+    if (!drag) return;
+    const d = drag;
+    drag = null;
+    dom.style.cursor = "";
+    if (d.mode !== "select") return;
     clearBand();
-    if (Math.abs(x1 - x0) < 6) return;
-    const [a, b] = [x0, x1].sort((p, q) => p - q).map((x) => chart.convertFromPixel({ xAxisIndex: 0 }, x));
-    chart.dispatchAction({ type: "dataZoom", dataZoomIndex: 0, startValue: a, endValue: b });
+    const x1 = clampX(e.offsetX);
+    if (Math.abs(x1 - d.x0) < 6) return;
+    const [a, b] = [d.x0, x1].sort((p, q) => p - q).map((x) => chart.convertFromPixel({ xAxisIndex: 0 }, x));
+    setWindow(a, b);
   };
   zr.on("mouseup", finish);
-  zr.on("globalout", (e) => { if (startX !== null) finish(e); });
+  zr.on("globalout", (e) => { if (drag) finish(e); });
   zr.on("dblclick", reset);
+
+  dom.addEventListener("wheel", (e) => {
+    if (!e.ctrlKey) return; // let the page scroll
+    const r = gridRect();
+    const rect = dom.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    if (x < r.x || x > r.x + r.width) return;
+    e.preventDefault();
+    const { min, max, lo, hi } = windowNow();
+    const at = chart.convertFromPixel({ xAxisIndex: 0 }, x);
+    const factor = Math.exp(e.deltaY * 0.01);
+    const minSpan = 14 * 86400000;
+    const span = Math.max(minSpan, Math.min(max - min, (hi - lo) * factor));
+    const t = (at - lo) / (hi - lo);
+    setWindow(at - span * t, at + span * (1 - t));
+  }, { passive: false });
 }
 
 function doyOf(ms) {

@@ -16,12 +16,26 @@ export function tokens() {
   return {
     surface: css("--surface"), surface2: css("--surface-2"), surface3: css("--surface-3"),
     text: css("--text"), text2: css("--text-2"), grid: css("--grid"), axis: css("--axis"),
-    accent: css("--accent"),
+    accent: css("--accent"), page: css("--page"),
+    ttBg: css("--tt-bg"), ttText: css("--tt-text"), ttText2: css("--tt-text-2"),
     series: [1, 2, 3, 4, 5, 6, 7, 8].map((k) => css(`--s${k}`)),
     seq: [1, 2, 3, 4, 5, 6, 7].map((k) => css(`--q${k}`)),
     div: [-3, -2, -1, 0, 1, 2, 3].map((k) => css(`--d${k}`)),
-    font: css("--font"),
+    font: css("--font"), display: css("--font-display"),
   };
+}
+
+/** "#rrggbb" -> "rgba(r,g,b,a)". */
+export function alpha(hex, a) {
+  const h = hex.replace("#", "");
+  const n = parseInt(h.length === 3 ? h.split("").map((c) => c + c).join("") : h, 16);
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+}
+
+/** Vertical fade under a line, as in a monitoring console. */
+export function fade(color, top = 0.28) {
+  return new window.echarts.graphic.LinearGradient(0, 0, 0, 1,
+    [{ offset: 0, color: alpha(color, top) }, { offset: 1, color: alpha(color, 0) }]);
 }
 
 export function createChart(container) {
@@ -54,13 +68,13 @@ export function baseOption(t = tokens()) {
     grid: { left: 8, right: 16, top: 16, bottom: 8, containLabel: true },
     tooltip: {
       trigger: "axis",
-      backgroundColor: t.surface,
-      borderColor: t.grid,
-      borderWidth: 1,
-      padding: [8, 10],
-      textStyle: { color: t.text, fontFamily: t.font, fontSize: 13 },
-      extraCssText: "box-shadow: 0 4px 14px rgba(0,0,0,.12); border-radius: 8px;",
-      axisPointer: { type: "line", lineStyle: { color: t.axis, width: 1 } },
+      backgroundColor: t.ttBg,
+      borderColor: "transparent",
+      borderWidth: 0,
+      padding: [9, 12],
+      textStyle: { color: t.ttText, fontFamily: t.font, fontSize: 13 },
+      extraCssText: "box-shadow: 0 14px 36px -12px rgba(0,0,0,.45); border-radius: 12px;",
+      axisPointer: { type: "line", lineStyle: { color: t.text2, width: 1 } },
       confine: true,
     },
   };

@@ -320,7 +320,11 @@ async function correlation(root, meta, state, save, open) {
       formatter: (s) => (s.length > 30 ? s.slice(0, 29) + "…" : s) } });
     option.visualMap = scaleLegend(t, -1, 1, t.div, { decimals: 0, signed: true, orient: "vertical" });
     const data = [];
-    for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) data.push([b, a, Number.isNaN(matrix[a][b]) ? "-" : +matrix[a][b].toFixed(2) || 0]);
+    // White numbers on strong cells (saturated ends of the scale), ink on weak ones.
+    for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) {
+      const r = Number.isNaN(matrix[a][b]) ? "-" : +matrix[a][b].toFixed(2) || 0;
+      data.push({ value: [b, a, r], label: { color: r !== "-" && Math.abs(r) >= 0.55 ? "#ffffff" : t.text } });
+    }
     option.series = [{ type: "heatmap", data, itemStyle: { borderColor: t.surface, borderWidth: n > 30 ? 0.5 : 2 },
       label: { show: showLabels, color: t.text, fontSize: 11, formatter: (pp) => (pp.value[2] === "-" ? "" : fmtNum(pp.value[2], 2)) },
       emphasis: { itemStyle: { borderColor: t.text, borderWidth: 1 } } }];
