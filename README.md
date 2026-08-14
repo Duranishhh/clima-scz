@@ -71,6 +71,7 @@ pipeline/            descarga, agregación, validación y archivos del portal (P
   build_daily.py     horario -> data/daily.csv
   build_web.py       data/daily.csv -> web/data/*.json
   build_map.py       mapa de la ciudad desde OpenStreetMap -> web/assets/scz-map.svg
+tools/build_art.py   ilustraciones de fondo (toborochi, sol, tormenta, golondrinas) -> web/assets/art.svg
 analysis/            el análisis del portal
   compute.py         cifras del análisis (corre cada día)
   validation.py      comparación con la estación (estudio único)
@@ -98,7 +99,7 @@ Para el día a día basta con `pip install -r requirements.txt` y `python -m pip
 
 ## Fuentes y licencia
 
-Datos meteorológicos de [Open-Meteo.com](https://open-meteo.com/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), a partir del reanálisis ERA5 y ERA5-Land del [Copernicus Climate Change Service](https://climate.copernicus.eu/). Los valores horarios se agregaron a escala diaria. La validación usa datos de la estación El Trompillo de NOAA GHCN-Daily, obtenidos con [Meteostat](https://meteostat.net/); solo se publican estadísticas derivadas. El tiempo actual de la página de inicio son los reportes METAR de los aeropuertos El Trompillo y Viru Viru, vía la [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/) (Universidad Estatal de Iowa), y el pronóstico viene de la API de pronóstico de Open-Meteo. El mapa de la ciudad usa datos de © [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL).
+Datos meteorológicos de [Open-Meteo.com](https://open-meteo.com/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), a partir del reanálisis ERA5 y ERA5-Land del [Copernicus Climate Change Service](https://climate.copernicus.eu/). Los valores horarios se agregaron a escala diaria. La validación usa datos de la estación El Trompillo de NOAA GHCN-Daily, obtenidos con [Meteostat](https://meteostat.net/); solo se publican estadísticas derivadas. El tiempo actual de la página de inicio son los reportes METAR de los aeropuertos El Trompillo y Viru Viru, vía la [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/) (Universidad Estatal de Iowa), y el pronóstico viene de la API de pronóstico de Open-Meteo. El mapa de la ciudad usa datos de © [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL). Tipografías Unbounded, Instrument Sans e Instrument Serif (SIL Open Font License, incluidas en `web/fonts`) e íconos de [Lucide](https://lucide.dev) (ISC).
 
 El código es [MIT](LICENSE).
 
