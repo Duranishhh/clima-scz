@@ -11,6 +11,8 @@
 // Every response is cached for 10 minutes in memory and in sessionStorage, so
 // switching theme or page never refetches or re-lays out the card.
 
+import { t as tr } from "./i18n.js";
+
 const TTL = 10 * 60 * 1000;
 const mem = new Map();
 
@@ -38,9 +40,10 @@ async function cachedJSON(key, url, ttl = TTL) {
 }
 
 // ------------------------------------------------------------------ observations
+// Display names and places come from the catalog (live.station.*, live.where.*).
 export const STATIONS = {
-  SLET: { name: "aeropuerto El Trompillo", short: "El Trompillo", where: "en la ciudad" },
-  SLVR: { name: "aeropuerto Viru Viru", short: "Viru Viru", where: "a 17 km al norte" },
+  SLET: { get name() { return tr("live.station.SLET"); }, get where() { return tr("live.where.SLET"); } },
+  SLVR: { get name() { return tr("live.station.SLVR"); }, get where() { return tr("live.where.SLVR"); } },
 };
 const MAX_AGE_MIN = 180;
 const PREFER_CITY_MIN = 75;
@@ -78,26 +81,25 @@ function gustFromRaw(raw) {
   return m ? Number(m[1]) * 1.852 : null;
 }
 
-const SKY = { FEW: "pocas nubes", SCT: "nubes dispersas", BKN: "mayormente nublado", OVC: "cubierto" };
 function skyText(raw) {
-  if (/\b(CAVOK|SKC|CLR|NSC|NCD)\b/.test(raw)) return "despejado";
+  if (/\b(CAVOK|SKC|CLR|NSC|NCD)\b/.test(raw)) return tr("live.sky.clear");
   const layers = [...raw.matchAll(/\b(FEW|SCT|BKN|OVC)(\d{3})(CB|TCU)?\b/g)];
   if (!layers.length) return null;
   const rank = ["FEW", "SCT", "BKN", "OVC"];
   const top = layers.reduce((a, b) => (rank.indexOf(b[1]) > rank.indexOf(a[1]) ? b : a));
   const convective = layers.some((l) => l[3]);
-  return SKY[top[1]] + (convective ? ", con nubes de tormenta" : "");
+  return tr(`live.sky.${top[1]}`) + (convective ? tr("live.sky.storms") : "");
 }
 
 const WX = [
-  [/\+?TSRA\b/, "tormenta con lluvia"], [/\bVCTS\b/, "tormenta en las cercanías"], [/\bTS\b/, "tormenta"],
-  [/\+SHRA\b/, "chubascos fuertes"], [/-?SHRA\b/, "chubascos"], [/\bVCSH\b/, "chubascos en las cercanías"],
-  [/\+RA\b/, "lluvia fuerte"], [/-RA\b/, "lluvia débil"], [/\bRA\b/, "lluvia"], [/\bDZ\b|-DZ\b/, "llovizna"],
-  [/\bFG\b/, "niebla"], [/\bBR\b/, "neblina"], [/\bFU\b/, "humo"], [/\bHZ\b/, "bruma"], [/\bDU\b|\bSA\b/, "polvo"],
+  [/\+?TSRA\b/, "tsra"], [/\bVCTS\b/, "vcts"], [/\bTS\b/, "ts"],
+  [/\+SHRA\b/, "shra_heavy"], [/-?SHRA\b/, "shra"], [/\bVCSH\b/, "vcsh"],
+  [/\+RA\b/, "ra_heavy"], [/-RA\b/, "ra_light"], [/\bRA\b/, "ra"], [/\bDZ\b|-DZ\b/, "dz"],
+  [/\bFG\b/, "fg"], [/\bBR\b/, "br"], [/\bFU\b/, "fu"], [/\bHZ\b/, "hz"], [/\bDU\b|\bSA\b/, "du"],
 ];
 function weatherText(raw) {
   const body = raw.split(" RMK")[0];
-  for (const [re, text] of WX) if (re.test(body)) return text;
+  for (const [re, key] of WX) if (re.test(body)) return tr(`live.wx.${key}`);
   return null;
 }
 

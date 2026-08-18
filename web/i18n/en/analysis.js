@@ -1,0 +1,263 @@
+// Analysis page. Sentences built from data are functions, so each language owns
+// its grammar; numbers and dates arrive already formatted.
+
+// Verbs for a trend that goes up / down / nowhere, chosen by the subject of the
+// sentence (singular or plural, past or present).
+const VERBS = {
+  rose: { up: "rose by", down: "fell by", flat: "showed no clear trend", nodata: "did not have enough data to estimate a trend" },
+  rise: { up: "are rising by", down: "are falling by", flat: "show no clear trend", nodata: "do not have enough data to estimate a trend" },
+  grow: { up: "is rising by", down: "is falling by" },
+  gain: { up: "is gaining", down: "is losing" },
+  onset: { up: "is shifting later by", down: "is shifting earlier by" },
+  spell: { up: "is getting longer by", down: "is getting shorter by" },
+  balance: { up: "is improving by", down: "is worsening by" },
+};
+
+export default {
+  // ---------------------------------------------------------------- shared
+  "an.pval": ({ p, small }) => (small ? "p < 0.001" : `p = ${p}`),
+  "an.pct": ({ v }) => `${v}%`,
+  "an.trend": ({ kind, dir, value, unit, p }) => {
+    const v = VERBS[kind];
+    const amount = unit ? `${value} ${unit}` : value;
+    if (dir === "nodata") return v.nodata ?? "does not have enough data to estimate a trend";
+    if (dir === "flat") return `${v.flat ?? "shows no clear trend"} (${amount} per decade, ${p}, not significant)`;
+    return `${dir === "up" ? v.up : v.down} ${amount} per decade (${p})`;
+  },
+  "an.unit.days": "days",
+  // "the number of surazos per year is rising by 0.50 per decade": the subject already says "per year"
+  "an.unit.perYear": "",
+  "an.months.range": ({ a, b }) => `from ${a} to ${b}`,
+  "an.months.list": ({ list }) => `in ${list}`,
+  "an.chapter": ({ n }) => `Chapter ${n}`,
+  "an.col.month": "Month",
+  "an.col.rainMm": "Rain (mm)",
+  "an.max": "Maximum",
+  "an.mean": "Mean",
+  "an.min": "Minimum",
+  "an.anomaly": ({ v }) => `anomaly ${v} °C`,
+
+  // ---------------------------------------------------------------- intro
+  "an.title": "What the data tell us",
+  "an.lead": ({ years, y0, y1 }) => `A journey through ${years} years of climate in Santa Cruz de la Sierra (${y0}–${y1}), using the data on this portal. `
+    + "Every figure is recalculated automatically as new data come in. Trends are estimated with the Theil–Sen slope and checked with the Mann–Kendall test; "
+    + "a trend is called \"statistically significant\" when p < 0.05.",
+  "an.find.temp": ({ a, b }) => `change in mean temperature, ${a}–${b}`,
+  "an.find.nights": ({ a, b }) => `warm nights per year (${a} vs. ${b})`,
+  "an.find.rain": ({ a, b, sig }) => `change in annual rainfall, ${a}–${b}${sig ? "" : " (not significant)"}`,
+  "an.find.surazos": ({ n }) => `${n} a year`,
+  "an.find.surazosLabel": ({ season }) => `surazos (cold southerly surges) on average, mostly ${season}`,
+  "an.toc": "Chapters",
+  "an.toc.calor": "1. Warming",
+  "an.toc.lluvia": "2. Rain",
+  "an.toc.surazos": "3. Surazos",
+  "an.toc.viento": "4. Wind",
+  "an.toc.sol": "5. Sun",
+  "an.toc.suelo": "6. Water and soil",
+  "an.toc.validacion": "7. How reliable?",
+  "an.toc.resumen": "In summary",
+
+  // ---------------------------------------------------------------- 1. warming
+  "an.ch1.title": ({ warming }) => (warming ? "Yes, Santa Cruz is getting warmer" : "Is Santa Cruz getting warmer?"),
+  "an.ch1.annualMean": "Mean annual temperature",
+  "an.ch1.c1.sub": ({ base, mean }) => `Each dot is a year. Dashed line: trend. Grey line: ${base} average (${mean} °C).`,
+  "an.ch1.c2.title": "Warm nights per year",
+  "an.ch1.c2.sub": ({ base }) => `Days whose minimum is above the 90th percentile for that date in ${base}. By definition, ${base} had about 36 a year.`,
+  "an.ch1.warmNights": "Warm nights",
+  "an.ch1.warmNightsLower": "warm nights",
+  "an.ch1.p1": ({ trend, from, to, sig, total, warmer, decades, top3 }) => `Mean annual temperature ${trend} between ${from} and ${to}`
+    + (sig ? `: ${total} °C in total. ` : ". ")
+    + `${warmer ? "Each decade has been warmer than the one before" : "Decade by decade, the mean temperature was"}: ${decades}. `
+    + `The three hottest years on record are ${top3}.`,
+  "an.ch1.decade": ({ value, decade }) => `${value} °C in ${decade.endsWith("s") ? `the ${decade}` : decade}`,
+  "an.ch1.p2": ({ tx, tn }) => `Daily highs ${tx} and daily lows ${tn}. `,
+  "an.ch1.seasons": ({ dryFaster, dry, wet }) => `Daily highs are warming faster in the ${dryFaster ? "dry season (May–September)" : "rainy season (November–March)"}: `
+    + `${dry} °C per decade in the dry season against ${wet} °C in the rainy season. `,
+  "an.ch1.txCaution": "A word of caution about the highs: the airport thermometer shows them rising much more slowly than the reanalysis does (chapter 7). "
+    + "The mean and the lows, on the other hand, match what the station measured.",
+  "an.ch1.p3": ({ base, first, last, warm0, warm1, cold0, cold1, hot0, hot1, overstated }) =>
+    `The change shows most clearly in the extremes. A "warm night" (TN90p) is one whose minimum falls in the top 10% of what was normal for that date in ${base}. `
+    + `In ${first} there were ${warm0} a year; in ${last}, ${warm1}. `
+    + `Cold nights dropped from ${cold0} to ${cold1} a year. `
+    + `By the same rule, very hot days went from ${hot0} to ${hot1} a year`
+    + (overstated ? ", although, given what chapter 7 shows, that figure probably overstates the real change." : "."),
+  "an.ch1.meanTemp": "Mean temperature",
+  "an.ch1.col.mean": "Mean (°C)",
+  "an.ch1.col.max": "Mean maximum (°C)",
+  "an.ch1.col.min": "Mean minimum (°C)",
+  "an.ch1.col.cold": "Cold nights",
+  "an.ch1.col.hot": "Very hot days",
+
+  // ---------------------------------------------------------------- 2. rain
+  "an.ch2.title": ({ drying }) => (drying ? "Rain: concentrated, and growing scarcer" : "Rain: plentiful, but concentrated"),
+  "an.ch2.c1.title": "Rain in each month of a normal year",
+  "an.ch2.c1.sub": ({ base }) => `${base} average. The vertical line runs from the driest 10% of years to the wettest 10%.`,
+  "an.ch2.c2.title": "Rain each year",
+  "an.ch2.c2.sub": ({ base, total }) => `Yearly total. Grey line: ${base} average (${total} mm).`,
+  "an.ch2.annualRain": "Annual rain",
+  "an.ch2.annualRainLower": "annual rain",
+  "an.ch2.p1": ({ total, share, wettest, wetMm, driest, dryMm }) =>
+    `A normal year brings about ${total} mm of rain, but it is not spread evenly: almost two thirds of it (${share}%) falls between November and March. `
+    + `${wettest} is the wettest month (${wetMm} mm) and ${driest} the driest (${dryMm} mm).`,
+  "an.ch2.p2": ({ trend, sig, diff, less, from }) => `Total yearly rainfall ${trend}`
+    + (sig ? `: about ${diff} mm ${less ? "less" : "more"} than in ${from}. ` : ". "),
+  "an.ch2.seasons": ({ dryNormal, dry, wet }) => `Looking at the seasons, the dry season (May–September, ${dryNormal} mm in a normal year) ${dry}, `
+    + `while rain in the rainy season ${wet}. `,
+  "an.ch2.onset": ({ date, trend }) => `The median start of the regular rains is around ${date}, and that onset ${trend}.`,
+  "an.ch2.p3": ({ wetYear, wetTotal, dryYear, dryTotal, recordDate, record, rx1day, spell }) =>
+    `Rainfall varies enormously from one year to the next: ${wetYear} was the wettest (${wetTotal} mm) and ${dryYear} the driest (${dryTotal} mm). `
+    + `The wettest day on record was ${recordDate}, with ${record} mm. `
+    + `Yet the rain on each year's wettest day ${rx1day}, `
+    + `and each year's longest dry spell ${spell}.`,
+  "an.ch2.note": "Rain is the least precise variable in the reanalysis: it depends on storms a few kilometres across that the model cannot resolve, "
+    + "and the airport station has hardly any complete months to check it against. The trends in this chapter are indicative.",
+  "an.ch2.normalRain": "Normal rain",
+  "an.ch2.range": "Range",
+  "an.ch2.tipNormal": ({ a, b }) => `normal (${a}–${b} mm)`,
+  "an.ch2.col.normal": "Normal (mm)",
+  "an.ch2.col.p10": "Dry year, p10 (mm)",
+  "an.ch2.col.p90": "Wet year, p90 (mm)",
+  "an.ch2.col.spell": "Longest dry spell (days)",
+  "an.ch2.col.rx1day": "Wettest day (mm)",
+
+  // ---------------------------------------------------------------- 3. surazos
+  "an.ch3.title": "Surazos: the cold that comes from the south",
+  "an.ch3.c1.title": "Surazos by month",
+  "an.ch3.c1.sub": ({ y0, y1, n }) => `Total for ${y0}–${y1}: ${n} surazos detected.`,
+  "an.ch3.c2.title": "What happens during a surazo",
+  "an.ch3.c2.sub": "Average of all the surazos detected, from 3 days before to 6 days after they arrive.",
+  "an.ch3.c3.title": "Pressure during a surazo",
+  "an.ch3.c3.sub": "The same average, for sea-level pressure: cold air is denser, so the pressure rises.",
+  "an.ch3.p1": "A surazo is a surge of cold air from the south that pushes up from Argentina along the eastern side of the Andes. "
+    + "In Santa Cruz it is felt as a sudden change: the wind swings round to the south, the temperature drops several degrees within hours "
+    + "and the sky usually clouds over.",
+  "an.ch3.p2": ({ drop, rise, perYear, peak, meanDrop }) =>
+    `To count them, a day is classed as a surazo when, compared with the day before, the mean temperature falls by at least ${drop} °C, `
+    + `the prevailing wind comes from the south (between south-east and south-west) and the pressure rises by at least ${rise} hPa. `
+    + `By that rule, an average of ${perYear} surazos arrive each year, mostly in ${peak}. `
+    + `Between the day before and the coldest of the next three days, the mean temperature drops by ${meanDrop} °C on average.`,
+  "an.ch3.p3": ({ trend, first, last }) => `Are they becoming rarer? The number of surazos per year ${trend}: `
+    + `${first} a year in the first decade and ${last} in the last. Warming has not made them disappear. The strongest on record:`,
+  "an.ch3.col.date": "Arrival date",
+  "an.ch3.col.before": "Mean before (°C)",
+  "an.ch3.col.after": "Mean after (°C)",
+  "an.ch3.col.drop": "Drop (°C)",
+  "an.ch3.col.min": "Minimum (°C)",
+  "an.ch3.series": "Surazos",
+  "an.ch3.seriesLower": "surazos",
+  "an.ch3.arrival": "arrival",
+  "an.ch3.arrivalDay": "Day of arrival",
+  "an.ch3.day": "Day {d}",
+  "an.ch3.pressure": "Pressure",
+  "an.ch3.meanPressure": "mean pressure",
+
+  // ---------------------------------------------------------------- 4. wind
+  "an.ch4.title": "Wind: almost always from the north, from the south when the cold arrives",
+  "an.ch4.c1.title": "Where the wind comes from",
+  "an.ch4.c1.sub": "Share of hours by direction, 1991–2020. Each season adds up to 100%.",
+  "an.ch4.p1": ({ north, south, drySouth, wetSpeed, drySpeed, gust, gustDate }) =>
+    `The prevailing wind in Santa Cruz is from the north. In the rainy season it blows from the north (between north-west and north-east) on ${north}% of days, `
+    + `and from the south on only ${south}%. In the dry season, with the surazos, southerly winds rise to ${drySouth}% of days `
+    + `and the mean speed goes from ${wetSpeed} to ${drySpeed} km/h. `
+    + `The strongest gust on record was ${gust} km/h, on ${gustDate}.`,
+  "an.ch4.p2": ({ trend }) => `Mean wind speed ${trend}.`,
+  "an.ch4.rainy": "Rainy season",
+  "an.ch4.dry": "Dry season",
+  "an.ch4.from": ({ dir }) => `From the ${dir}`,
+  "an.ch4.col.dir": "Direction",
+  "an.ch4.col.rainy": "Rainy season (%)",
+  "an.ch4.col.dry": "Dry season (%)",
+
+  // ---------------------------------------------------------------- 5. sun
+  "an.ch5.title": "Sun: energy to spare",
+  "an.ch5.c1.title": "Solar energy per day, month by month",
+  "an.ch5.c1.sub": ({ base }) => `Mean global radiation, in kWh per square metre per day, ${base}.`,
+  "an.ch5.p1": ({ day, year }) => `Each square metre of ground in Santa Cruz receives an average of ${day} kWh of solar energy a day, about ${year} kWh a year.`,
+  "an.ch5.p2": ({ best, bestSw, bestCloud, clearest, clearCloud, clearSw, worst, worstSw }) =>
+    `The curious part is when. The month with the most energy is ${best} (${bestSw} kWh/m² a day), even though it is one of the cloudiest `
+    + `(${bestCloud}% average cloud cover). ${clearest} is the clearest month `
+    + `(${clearCloud}%) yet receives less: ${clearSw} kWh/m². The lowest is ${worst} (${worstSw}). `
+    + "The height of the sun matters more than the clouds: in summer the midday sun stands almost directly overhead in Santa Cruz and, even through cloud, "
+    + "delivers far more energy than the low winter sun.",
+  "an.ch5.radiation": "Radiation",
+  "an.ch5.tip": ({ cloud }) => `per day · ${cloud}% cloud cover`,
+  "an.ch5.col.sw": "Radiation (kWh/m² per day)",
+  "an.ch5.col.kt": "Clearness index",
+  "an.ch5.col.cloud": "Cloud cover (%)",
+
+  // ---------------------------------------------------------------- 6. water and soil
+  "an.ch6.title": "Water and soil: a thirstier atmosphere",
+  "an.ch6.c1.title": "Rain and the atmosphere's demand for water",
+  "an.ch6.c1.sub": "Annual rain against reference evapotranspiration (the water that well-watered grass would use).",
+  "an.ch6.c2.title": "Soil moisture at the end of the dry season",
+  "an.ch6.c2.sub": "Average from August to October, in the layer from 28 cm to 1 m deep.",
+  "an.ch6.rain": "Rain",
+  "an.ch6.et0": "Reference evapotranspiration",
+  "an.ch6.soil": "Soil moisture",
+  "an.ch6.p1": ({ et0, trend, vpd }) =>
+    `Every year the atmosphere over Santa Cruz "asks for" about ${et0} mm of water (reference evapotranspiration), more than falls as rain in a normal year. `
+    + `That demand ${trend}, driven by the heat and by drier air: `
+    + `the vapour pressure deficit ${vpd}.`,
+  "an.ch6.p2": ({ trend, sig, diff, less, from }) => `The result is a water balance (rain minus demand) that ${trend}`
+    + (sig ? `: about ${diff} mm a year ${less ? "less" : "more"} than in ${from}. ` : ". "),
+  "an.ch6.soilTrend": ({ trend }) => `At the end of the dry season, soil moisture between 28 cm and 1 m deep ${trend}. `,
+  "an.ch6.driest": ({ years, recent }) => `The five years with the driest soil were ${years}`
+    + (recent >= 3 ? `: ${recent} of them in the last decade.` : "."),
+  "an.ch6.col.et0": "Evapotranspiration (mm)",
+  "an.ch6.col.balance": "Balance (mm)",
+
+  // ---------------------------------------------------------------- 7. validation
+  "an.ch7.title": "How reliable are these data?",
+  "an.ch7.cm.title": "Mean temperature: reanalysis and station, year by year",
+  "an.ch7.cm.sub": "Annual anomaly from each source's own average, using only the days on which both have data.",
+  "an.ch7.cx.title": "Maximum temperature: reanalysis and station",
+  "an.ch7.cx.sub": "The same for the maximum, where the two sources differ most.",
+  "an.ch7.era5": "ERA5 (this portal)",
+  "an.ch7.station": ({ name }) => `${name} station`,
+  "an.ch7.p1": ({ km, source, nMax, nMin }) =>
+    `To find out, the reanalysis was compared with the record of the weather station at El Trompillo airport, ${km} km from the portal's grid point `
+    + `(${source.replace(" vía ", " via ")}). Only the days on which both have data are used: ${nMax} days of maximum and mean temperature, and ${nMin} of minimum.`,
+  "an.ch7.p2": ({ rMean, rMin, rMax, minNil, minBias, maxBias, maxLower }) =>
+    `Day by day, the reanalysis follows the real thermometer very closely: the correlation is ${rMean} for the mean, ${rMin} for the minimum and ${rMax} for the maximum. `
+    + `The lows agree almost exactly (mean difference ${minNil ? "practically zero" : `of ${minBias} °C`}), `
+    + `but the reanalysis highs are ${maxBias} °C ${maxLower ? "lower" : "higher"} on average. `
+    + "That is what you would expect from a model that averages over a cell several kilometres wide, with countryside around it, "
+    + "compared with a thermometer in the middle of a city that heats up during the day.",
+  "an.ch7.p3": ({ meanEra, meanSt, agree, minEra, minSt, maxEra, maxSt, overstated }) =>
+    `What matters most is whether the trends agree. For mean temperature, they do: ${meanEra} °C per decade in the reanalysis and `
+    + `${meanSt} °C at the station${agree ? ", practically the same" : ""}. `
+    + `For the minimum, ${minEra} and ${minSt} °C. `
+    + `For the maximum, they do not: the reanalysis shows ${maxEra} °C per decade and the station ${maxSt}. `
+    + (overstated ? "That is why this analysis leans on mean temperature and on the nights, and treats the figures for daily highs with caution." : ""),
+  "an.ch7.note": ({ months }) => "Because of the bias in the daily highs, every heat and cold threshold on this portal is relative to each date (percentiles) "
+    + "rather than a fixed value such as \"35 °C\". "
+    + `Rain could not be validated: in GHCN-Daily the station has only ${months} months with rain recorded on almost every day.`,
+  "an.ch7.stationShort": "Station",
+  "an.ch7.tipStation": ({ n }) => `station (${n} days)`,
+  "an.ch7.footNote": "station: NOAA GHCN-Daily via Meteostat",
+  "an.ch7.col.meanEra": "ERA5 mean",
+  "an.ch7.col.meanSt": "Station mean",
+  "an.ch7.col.maxEra": "ERA5 maximum",
+  "an.ch7.col.maxSt": "Station maximum",
+  "an.ch7.col.days": "Days",
+
+  // ---------------------------------------------------------------- summary
+  "an.sum.kicker": "Wrapping up",
+  "an.sum.title": "In summary",
+  "an.sum.warming": ({ warming, total, from, to, confirmed, warm0, warm1 }) => (warming
+    ? `Santa Cruz warmed by ${total} °C between ${from} and ${to}${confirmed ? ", and the airport thermometer confirms it" : ""}. `
+    : "Mean temperature shows no clear warming over the period. ")
+    + `Warm nights went from ${warm0} to ${warm1} a year.`,
+  "an.sum.rain": ({ total, trend }) => `A normal year brings ${total} mm of rain, almost two thirds of it between November and March. Annual rainfall ${trend}.`,
+  "an.sum.water": ({ trend, drying }) => `The atmosphere's demand for water ${trend}, `
+    + `and soils ${drying ? "are ending the dry season drier and drier" : "show no clear trend at the end of the dry season"}.`,
+  "an.sum.surazos": ({ n, season, changed }) =>
+    `About ${n} surazos arrive each year, mostly ${season}, and their frequency ${changed ? "has changed" : "has not clearly changed"}.`,
+  "an.sum.sun": ({ sw }) => `There is sun to spare: ${sw} kWh/m² a day on average, peaking in high summer.`,
+  "an.end.before": "Want to check for yourself? Everything on this page can be reproduced in the ",
+  "an.end.lab": "Lab",
+  "an.end.middle": " or with the data in the ",
+  "an.end.data": "Data",
+  "an.end.after": " section.",
+  "an.end.computed": ({ long }) => `Analysis computed from data up to ${long}.`,
+};

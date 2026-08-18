@@ -10,6 +10,7 @@ the browser fetches only the variables a chart needs. Everything heavier
 """
 
 import json
+import re
 import shutil
 from datetime import datetime, timezone
 
@@ -18,7 +19,7 @@ import pandas as pd
 
 from pipeline import config
 from pipeline.build_daily import SPEED_BINS
-from pipeline.catalog import CATEGORIES, DIURNAL, VARIABLES
+from pipeline.catalog import CATEGORIES, CATEGORY_EN, DIURNAL, DIURNAL_EN, VARIABLE_EN, VARIABLES
 
 AGG_TEXT = {
     "mean": "Promedio de los 24 valores horarios",
@@ -31,6 +32,17 @@ AGG_TEXT = {
     "vector_dir": "Media vectorial de la dirección horaria, ponderada por la velocidad",
     "derived": "Calculada a partir de otras variables diarias",
 }
+AGG_TEXT_EN = {
+    "mean": "Average of the 24 hourly values",
+    "min": "Minimum of the 24 hourly values",
+    "max": "Maximum of the 24 hourly values",
+    "sum": "Sum of the 24 hourly values",
+    "kwh": "Sum of the 24 hourly means (W/m²), converted to kWh/m²",
+    "hours": "Sum of each hour's seconds of sunshine, in hours",
+    "wet_hours": "Number of hours with at least 0.1 mm",
+    "vector_dir": "Speed-weighted vector mean of the hourly direction",
+    "derived": "Computed from other daily variables",
+}
 
 
 def json_array(values: pd.Series, decimals: int) -> str:
@@ -42,7 +54,65 @@ def json_array(values: pd.Series, decimals: int) -> str:
     return "[" + ",".join(parts) + "]"
 
 
+# Static texts of the page shell (web/index.html) and their English versions.
+# The English page is generated from the Spanish one, so there is only one
+# HTML file to maintain; a Spanish string not found here is reported.
+SHELL_EN = [
+    ('<html lang="es">', '<html lang="en">'),
+    ("Clima SCZ · El clima de Santa Cruz de la Sierra desde 1979", "Clima SCZ · The climate of Santa Cruz de la Sierra since 1979"),
+    ("Portal abierto con 57 variables climáticas diarias de Santa Cruz de la Sierra, Bolivia, desde 1979 hasta hoy. "
+     "Explora, compara y analiza el clima. Se actualiza cada día.",
+     "An open portal with 57 daily climate variables for Santa Cruz de la Sierra, Bolivia, from 1979 to today. "
+     "Explore, compare and analyse the climate. Updated every day."),
+    ("57 variables climáticas diarias desde 1979, actualizadas cada día. Explora, compara y analiza.",
+     "57 daily climate variables since 1979, updated every day. Explore, compare and analyse."),
+    ('content="https://duranzzz.github.io/clima-scz/">', 'content="https://duranzzz.github.io/clima-scz/en/">'),
+    ('content="es_BO"', 'content="en_GB"'),
+    ("Saltar al contenido", "Skip to content"),
+    ('aria-label="Cambiar a tema claro u oscuro" title="Cambiar tema"',
+     'aria-label="Switch between light and dark theme" title="Switch theme"'),
+    ('href="https://github.com/Duranzzz/clima-scz" rel="noopener">Código abierto en GitHub',
+     'href="https://github.com/Duranzzz/clima-scz/blob/main/README.en.md" rel="noopener">Open source on GitHub'),
+    ('aria-label="Clima SCZ, inicio"', 'aria-label="Clima SCZ, home"'),
+    ('aria-label="Secciones"', 'aria-label="Sections"'),
+    ('data-icon="house">Inicio<', 'data-icon="house">Home<'),
+    ('data-icon="chart-spline">Explorar<', 'data-icon="chart-spline">Explore<'),
+    ('data-icon="flask-conical">Laboratorio<', 'data-icon="flask-conical">Lab<'),
+    ('data-icon="book-open-text">Análisis<', 'data-icon="book-open-text">Analysis<'),
+    ('data-icon="database">Datos<', 'data-icon="database">Data<'),
+    ('<a class="lang-switch" href="en/" hreflang="en" lang="en">EN</a>', '<a class="lang-switch" href="../" hreflang="es" lang="es">ES</a>'),
+    ("Cargando…", "Loading…"),
+    ("Datos meteorológicos:", "Weather data:"),
+    ("a partir del reanálisis ERA5 y ERA5-Land del", "from the ERA5 and ERA5-Land reanalyses of the"),
+    ("Los valores horarios se agregaron a escala diaria; ver", "Hourly values were aggregated to daily; see"),
+    (">Datos y metodología<", ">Data and methodology<"),
+    ("Íconos:", "Icons:"),
+    ("Mapa: ©", "Map: ©"),
+]
+
+
+def build_english_shell():
+    """web/index.html -> web/en/index.html, served at /clima-scz/en/."""
+    html = (config.ROOT / "web" / "index.html").read_text(encoding="utf-8")
+    missing = []
+    for es, en in SHELL_EN:
+        if es not in html:
+            missing.append(es)
+        html = html.replace(es, en)
+    # Files live one level up. Relative src/href get "../"; a <base> element is
+    # not used because it would also redirect "#/route" links and replaceState
+    # to the Spanish page. The scripts resolve their own fetches (data.js siteUrl).
+    html = re.sub(r'\b(href|src)="(?![a-z]+:|#|/|\.\./)([^"]+)"', r'\1="../\2"', html)
+    out = config.ROOT / "web" / "en"
+    out.mkdir(exist_ok=True)
+    (out / "index.html").write_text(html, encoding="utf-8")
+    for es in missing:
+        print(f"  [WARN] shell text not found, English page keeps it as is: {es[:60]!r}")
+    print(f"[OK] web/en/index.html ({len(SHELL_EN) - len(missing)} shell texts translated)")
+
+
 def main():
+    build_english_shell()
     out = config.WEB_DATA_DIR
     (out / "daily").mkdir(parents=True, exist_ok=True)
 
@@ -82,14 +152,18 @@ def main():
         "n_days": len(daily),
         "baseline": list(config.BASELINE),
         "updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
-        "categories": CATEGORIES,
+        "categories": [c | {"name_en": CATEGORY_EN.get(c["id"], c["name"])} for c in CATEGORIES],
         "variables": [
             {k: var[k] for k in ("id", "name", "unit", "category", "decimals", "desc",
                                  "resample", "kind", "source", "formula")}
-            | {"agg_text": AGG_TEXT[var["agg"]], "agg": var["agg"]}
+            | {"agg_text": AGG_TEXT[var["agg"]], "agg": var["agg"],
+               "name_en": VARIABLE_EN.get(var["id"], (var["name"], var["desc"]))[0],
+               "desc_en": VARIABLE_EN.get(var["id"], (var["name"], var["desc"]))[1],
+               "agg_text_en": AGG_TEXT_EN[var["agg"]]}
             for var in VARIABLES
         ],
-        "diurnal": [{"id": k, "name": n, "unit": u, "decimals": d} for k, (n, u, d) in DIURNAL.items()],
+        "diurnal": [{"id": k, "name": n, "name_en": DIURNAL_EN.get(k, n), "unit": u, "decimals": d}
+                    for k, (n, u, d) in DIURNAL.items()],
     }
     (out / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
 

@@ -5,24 +5,29 @@ import {
   lineSeries, scaleLegend, tableView, tokens, valueAxis,
 } from "../charts.js";
 import {
-  DIRS, MONTHS, MONTHS_LONG, fmtDate, fmtNum, fmtSigned, getTimeIndex, isoDate, loadJSON, loadVar, loadVars,
+  MONTHS, MONTHS_LONG, fmtDate, fmtInt, fmtNum, fmtSigned, getTimeIndex, isoDate, loadJSON, loadVar, loadVars,
 } from "../data.js";
+import { t as tr } from "../i18n.js";
 import {
   anomalies, dailyClimatology, histogram, linreg, mean, pearson, quantile, resample, sortedFinite, spearman,
   thresholdByYear,
 } from "../stats.js";
 import { checkbox, clear, control, el, readQuery, segmented, select, varSelect, writeQuery } from "../ui.js";
+import { roseData, roseLegend, roseOption, roseRows } from "../windrose.js";
 
+// Tool ids are URL values and stay Spanish; names and CSV file names come from the catalog.
 const TOOLS = [
-  { id: "comparar", label: "Comparar años", run: compareYears },
-  { id: "correlacion", label: "Correlación", run: correlation },
-  { id: "dispersion", label: "Dispersión", run: scatter },
-  { id: "distribucion", label: "Distribución", run: distribution },
-  { id: "umbrales", label: "Umbrales y rachas", run: thresholds },
-  { id: "calendario", label: "Calendario", run: calendar },
-  { id: "ciclo", label: "Ciclo diario", run: diurnal },
-  { id: "viento", label: "Rosa de vientos", run: windRose },
+  { id: "comparar", run: compareYears },
+  { id: "correlacion", run: correlation },
+  { id: "dispersion", run: scatter },
+  { id: "distribucion", run: distribution },
+  { id: "umbrales", run: thresholds },
+  { id: "calendario", run: calendar },
+  { id: "ciclo", run: diurnal },
+  { id: "viento", run: windRose },
 ];
+const toolName = (id) => tr(`lab.tool.${id}`);
+const csvName = (id, ...parts) => `${[tr(`lab.file.${id}`), ...parts].join("_")}.csv`;
 
 const MONTH_STARTS = [1, 32, 61, 92, 122, 153, 183, 214, 245, 275, 306, 336];
 
@@ -31,15 +36,15 @@ export async function render(root, meta) {
   let current = TOOLS.find((t) => t.id === q.tool) || TOOLS[0];
 
   root.append(el("div", { class: "page-head" },
-    el("h1", {}, "Laboratorio"),
-    el("p", {}, "Herramientas para hacer tu propio análisis: elige una, ajusta los controles y descarga lo que encuentres.")));
+    el("h1", {}, tr("lab.title")),
+    el("p", {}, tr("lab.lead"))));
 
-  const tabs = el("div", { class: "tabs", role: "tablist", "aria-label": "Herramientas" });
+  const tabs = el("div", { class: "tabs", role: "tablist", "aria-label": tr("lab.tabs") });
   const panel = el("div", { role: "tabpanel" });
   root.append(tabs, panel);
 
   const buttons = TOOLS.map((tool) => {
-    const b = el("button", { type: "button", role: "tab", "aria-selected": String(tool === current), id: `tab-${tool.id}` }, tool.label);
+    const b = el("button", { type: "button", role: "tab", "aria-selected": String(tool === current), id: `tab-${tool.id}` }, toolName(tool.id));
     b.addEventListener("click", () => open(tool, {}));
     tabs.append(b);
     return b;
@@ -85,8 +90,8 @@ function periodControls(meta, state, onChange) {
   const opts = years.map((y) => ({ value: String(y), label: String(y) }));
   const a = select(opts, String(state.y0), (v) => { state.y0 = +v; onChange(); });
   const b = select(opts, String(state.y1), (v) => { state.y1 = +v; onChange(); });
-  return el("div", { class: "control" }, el("span", { class: "label" }, "Años"),
-    el("div", { style: "display:flex;gap:6px;align-items:center" }, a, el("span", { class: "muted" }, "a"), b));
+  return el("div", { class: "control" }, el("span", { class: "label" }, tr("lab.years")),
+    el("div", { style: "display:flex;gap:6px;align-items:center" }, a, el("span", { class: "muted" }, tr("lab.yearsTo")), b));
 }
 
 function indexForYears(y0, y1) {
@@ -122,10 +127,11 @@ function movingAverage(arr, w) {
   return out;
 }
 
+// Season ids are URL values; the labels are looked up when they are shown.
 const SEASONS = [
-  { id: "lluviosa", label: "Época lluviosa (nov–mar)", months: [11, 12, 1, 2, 3] },
-  { id: "seca", label: "Época seca (may–sep)", months: [5, 6, 7, 8, 9] },
-  { id: "transicion", label: "Transición (abr y oct)", months: [4, 10] },
+  { id: "lluviosa", get label() { return tr("season.rainy"); }, months: [11, 12, 1, 2, 3] },
+  { id: "seca", get label() { return tr("season.dry"); }, months: [5, 6, 7, 8, 9] },
+  { id: "transicion", get label() { return tr("season.transition"); }, months: [4, 10] },
 ];
 function seasonOf(month) {
   return SEASONS.findIndex((s) => s.months.includes(month));
@@ -146,18 +152,22 @@ async function compareYears(root, meta, state, save) {
   const chips = el("div", { class: "chips" });
   const chartEl = el("div", { class: "chart chart-lg" });
   const sub = el("p", { class: "card-sub" });
-  const box = el("section", { class: "card" }, el("h3", {}, "Comparar años"), sub, el("div", { class: "legend" }), chartEl);
+  const box = el("section", { class: "card" }, el("h3", {}, toolName("comparar")), sub, el("div", { class: "legend" }), chartEl);
   root.append(controls, chips, box);
 
-  const addYear = select([{ value: "", label: "Agregar año…" }, ...years.slice().reverse().map((y) => ({ value: String(y), label: String(y) }))], "",
+  const addYear = select(
+    [{ value: "", label: tr("lab.cmp.addYear") }, ...years.slice().reverse().map((y) => ({ value: String(y), label: String(y) }))], "",
     (v) => { if (v && chosen.length < 6 && !chosen.includes(+v)) { chosen.push(+v); draw(); } addYear.value = ""; });
-  const smoothSel = segmented("Suavizado", [{ value: "1", label: "Ninguno" }, { value: "7", label: "7 días" }, { value: "31", label: "31 días" }],
+  const smoothSel = segmented(tr("ctl.smoothing"),
+    [{ value: "1", label: tr("ctl.none") }, { value: "7", label: tr("ctl.days", { n: 7 }) }, { value: "31", label: tr("ctl.days", { n: 31 }) }],
     state.suave, (v) => { state.suave = v; draw(); });
   let cumulative = state.acum === "1";
-  const cumBox = el("div", { class: "control" }, el("span", { class: "label" }, "Modo"),
-    checkbox("Acumulado en el año", cumulative, (c) => { cumulative = c; draw(); }));
-  controls.append(control("Variable", varSelect(meta, state.v, (v) => { state.v = v; cumulative = meta.byId[v].resample === "sum"; draw(); }, { filter: NUMERIC })),
-    control("Años (hasta 6)", addYear), smoothSel, cumBox);
+  const cumBox = el("div", { class: "control" }, el("span", { class: "label" }, tr("lab.cmp.mode")),
+    checkbox(tr("lab.cmp.cumulative"), cumulative, (c) => { cumulative = c; draw(); }));
+  controls.append(
+    control(tr("ctl.variable"), varSelect(meta, state.v, (v) => { state.v = v; cumulative = meta.byId[v].resample === "sum"; draw(); },
+      { filter: NUMERIC })),
+    control(tr("lab.cmp.years"), addYear), smoothSel, cumBox);
 
   async function draw() {
     const v = meta.byId[state.v];
@@ -172,7 +182,7 @@ async function compareYears(root, meta, state, save) {
 
     clear(chips);
     chosen.forEach((y, k) => {
-      const rm = el("button", { type: "button", "aria-label": `Quitar ${y}` }, "×");
+      const rm = el("button", { type: "button", "aria-label": tr("lab.cmp.remove", { y }) }, "×");
       rm.addEventListener("click", () => { if (chosen.length > 1) { chosen = chosen.filter((x) => x !== y); draw(); } });
       chips.append(el("span", { class: "chip" }, el("i", { class: "key-line", style: `color:${t.series[k]}` }), String(y), rm));
     });
@@ -209,23 +219,26 @@ async function compareYears(root, meta, state, save) {
       lo = xs.map((d) => clim.p10[d]); mid = xs.map((d) => clim.p50[d]); hi = xs.map((d) => clim.p90[d]);
     }
 
-    sub.textContent = `${v.name} (${v.unit})${cumulative ? ", acumulada desde el 1 de enero" : +state.suave > 1 ? `, media móvil de ${state.suave} días` : ", valores diarios"}. `
-      + `La banda gris es el rango en que cae 8 de cada 10 años de ${meta.baseline[0]}–${meta.baseline[1]}; la línea discontinua, la mediana.`;
+    sub.textContent = tr("lab.cmp.sub", { name: v.name, unit: v.unit, mode: cumulative ? "cum" : +state.suave > 1 ? "smooth" : "daily",
+      n: state.suave, a: meta.baseline[0], b: meta.baseline[1] });
     const legend = box.querySelector(".legend");
-    legend.replaceChildren(el("span", { class: "legend-item" }, el("i", { class: "key-band" }), "Rango normal (p10–p90)"),
-      el("span", { class: "legend-item" }, el("i", { class: "key-dash" }), "Mediana 1991–2020"));
+    legend.replaceChildren(el("span", { class: "legend-item" }, el("i", { class: "key-band" }), tr("lab.cmp.band")),
+      el("span", { class: "legend-item" }, el("i", { class: "key-dash" }), tr("lab.medianNormal")));
 
+    const median = tr("lab.median");
     const option = baseOption(t);
     option.xAxis = monthAxis(t);
     option.yAxis = valueAxis(t, { axisLabel: { color: t.text2, fontSize: 11, formatter: (x) => `${fmtNum(x, v.decimals > 1 ? 1 : 0)}` }, name: v.unit });
     option.series = [
       ...bandSeries(xs, lo, hi, t.surface3),
-      { ...lineSeries("Mediana", xs.map((d, k) => [d, mid[k]]), t.text2), lineStyle: { width: 1.5, type: [6, 4], color: t.text2 } },
+      { ...lineSeries(median, xs.map((d, k) => [d, mid[k]]), t.text2), lineStyle: { width: 1.5, type: [6, 4], color: t.text2 } },
       ...chosen.map((y, k) => lineSeries(String(y), xs.map((d) => [d, shaped.get(y)[d] ?? null]), t.series[k], { connectNulls: true })),
     ];
     option.tooltip.formatter = (params) => {
-      const fn = axisTooltip({ rows: (list) => list.filter((p) => !String(p.seriesName).startsWith("Rango")).map((p) => ({
-        color: p.seriesName === "Mediana" ? t.text2 : t.series[chosen.indexOf(+p.seriesName)], dash: p.seriesName === "Mediana",
+      // Only the median and the chosen years; the band's helper series are left out.
+      const shown = (p) => p.seriesName === median || chosen.includes(+p.seriesName);
+      const fn = axisTooltip({ rows: (list) => list.filter(shown).map((p) => ({
+        color: p.seriesName === median ? t.text2 : t.series[chosen.indexOf(+p.seriesName)], dash: p.seriesName === median,
         value: p.value[1] === null || p.value[1] === undefined ? "–" : `${fmtNum(p.value[1], v.decimals)} ${v.unit}`, label: p.seriesName })) });
       const node = fn(params);
       node.querySelector(".tt-title").textContent = doyLabel(params[0].value[0]);
@@ -240,21 +253,23 @@ async function compareYears(root, meta, state, save) {
       const val = shaped.get(y)[d];
       return val === null || val === undefined ? "" : val.toFixed(v.decimals);
     }), Number.isNaN(mid[k]) ? "" : mid[k].toFixed(v.decimals)]);
-    const cols = ["Día", ...chosen.map(String), "Mediana 1991–2020"];
-    box.append(chartFooter({ onTable: () => tableView(cols, rows()), onCSV: () => downloadCSV(`comparar-anios_${v.id}.csv`, cols, rows()) }));
+    const cols = [tr("lab.col.day"), ...chosen.map(String), tr("lab.medianNormal")];
+    box.append(chartFooter({ onTable: () => tableView(cols, rows()), onCSV: () => downloadCSV(csvName("comparar", v.id), cols, rows()) }));
   }
   await draw();
 }
 
 // ================================================================== 2. correlation
+// Preset ids are URL values; their names are "lab.corr.set.<id>" in the catalog.
 const PRESETS = {
-  principales: { label: "Principales (12)", ids: ["t_max", "t_min", "rh_mean", "dp_mean", "p_sum", "cc_mean", "sw_sum", "ws_mean", "pmsl_mean", "sm_7_28", "et0_sum", "blh_mean"] },
-  temperatura: { label: "Temperatura y humedad", cats: ["temperatura", "humedad"] },
-  lluvia: { label: "Lluvia, nubes y sol", cats: ["lluvia", "nubes", "sol"] },
-  viento: { label: "Viento y presión", cats: ["viento", "presion"] },
-  suelo: { label: "Suelo, agua y atmósfera", cats: ["suelo", "agro", "atmosfera"] },
-  todas: { label: "Todas las variables", all: true },
+  principales: { ids: ["t_max", "t_min", "rh_mean", "dp_mean", "p_sum", "cc_mean", "sw_sum", "ws_mean", "pmsl_mean", "sm_7_28", "et0_sum", "blh_mean"] },
+  temperatura: { cats: ["temperatura", "humedad"] },
+  lluvia: { cats: ["lluvia", "nubes", "sol"] },
+  viento: { cats: ["viento", "presion"] },
+  suelo: { cats: ["suelo", "agro", "atmosfera"] },
+  todas: { all: true },
 };
+const RESOLUTIONS = () => ["day", "month", "year"].map((value) => ({ value, label: tr(`lab.res.${value}`) }));
 const ASTRONOMICAL = new Set(["toa_sum", "daylight_hours"]);
 
 async function correlation(root, meta, state, save, open) {
@@ -266,19 +281,19 @@ async function correlation(root, meta, state, save, open) {
   const controls = el("div", { class: "controls" });
   const chartEl = el("div", { class: "chart", style: "height:640px" });
   const info = el("p", { class: "card-sub" });
-  const box = el("section", { class: "card" }, el("h3", {}, "Matriz de correlación"), info, chartEl);
+  const box = el("section", { class: "card" }, el("h3", {}, tr("lab.corr.title")), info, chartEl);
   root.append(controls, box,
-    el("p", { class: "note", style: "margin-top:16px" },
-      "La correlación va de −1 a +1. Cerca de +1: cuando una sube, la otra también. Cerca de −1: cuando una sube, la otra baja. "
-      + "Cerca de 0: no hay relación lineal. Correlación no es causalidad. Haz clic en una celda para ver la dispersión de ese par."));
+    el("p", { class: "note", style: "margin-top:16px" }, tr("lab.corr.note")));
 
-  const estBox = el("div", { class: "control" }, el("span", { class: "label" }, "Estacionalidad"),
-    checkbox("Quitar el ciclo anual", deseason(), (c) => { state.est = c ? undefined : "0"; draw(); }));
+  const estBox = el("div", { class: "control" }, el("span", { class: "label" }, tr("lab.season")),
+    checkbox(tr("lab.deseason"), deseason(), (c) => { state.est = c ? undefined : "0"; draw(); }));
   controls.append(
-    control("Conjunto", select(Object.entries(PRESETS).map(([value, p]) => ({ value, label: p.label })), state.set, (v) => { state.set = v; draw(); })),
-    segmented("Resolución", [{ value: "day", label: "Diaria" }, { value: "month", label: "Mensual" }, { value: "year", label: "Anual" }], state.res,
-      (v) => { state.res = v; draw(); }),
-    segmented("Método", [{ value: "pearson", label: "Pearson" }, { value: "spearman", label: "Spearman" }], state.met, (v) => { state.met = v; draw(); }),
+    control(tr("lab.corr.set"), select(Object.keys(PRESETS).map((value) => ({ value, label: tr(`lab.corr.set.${value}`) })), state.set,
+      (v) => { state.set = v; draw(); })),
+    segmented(tr("lab.res.label"), RESOLUTIONS(), state.res, (v) => { state.res = v; draw(); }),
+    // Pearson and Spearman are names, the same in every language.
+    segmented(tr("lab.corr.method"), [{ value: "pearson", label: "Pearson" }, { value: "spearman", label: "Spearman" }], state.met,
+      (v) => { state.met = v; draw(); }),
     estBox,
     periodControls(meta, state, () => draw()),
   );
@@ -307,9 +322,8 @@ async function correlation(root, meta, state, save, open) {
     const t = tokens();
     const names = ids.map((id) => meta.byId[id].name);
     const nObs = series[0].filter((x) => !Number.isNaN(x)).length;
-    info.textContent = `${n} variables · ${nObs.toLocaleString("es")} ${{ day: "días", month: "meses", year: "años" }[state.res]} (${state.y0}–${state.y1}) · `
-      + `${state.met === "pearson" ? "Pearson (relación lineal)" : "Spearman (relación monótona, robusta a extremos)"}`
-      + `${deseason() && state.res !== "year" ? " · sin ciclo anual: compara desvíos respecto de lo normal para cada fecha" : ""}.`;
+    info.textContent = tr("lab.corr.info", { n, obs: fmtInt(nObs), count: nObs, res: state.res, a: state.y0, b: state.y1, method: state.met,
+      deseason: deseason() && state.res !== "year" });
 
     const option = baseOption(t);
     const showLabels = n <= 14;
@@ -346,9 +360,9 @@ async function correlation(root, meta, state, save, open) {
 
     box.querySelector(".card-foot")?.remove();
     box.querySelector(".table-view")?.remove();
-    const cols = ["Variable", ...names];
+    const cols = [tr("ctl.variable"), ...names];
     const rows = () => names.map((nm, a) => [nm, ...matrix[a].map((r) => (Number.isNaN(r) ? "" : r.toFixed(3)))]);
-    box.append(chartFooter({ onTable: () => tableView(cols, rows()), onCSV: () => downloadCSV("correlaciones.csv", cols, rows()) }));
+    box.append(chartFooter({ onTable: () => tableView(cols, rows()), onCSV: () => downloadCSV(csvName("correlacion"), cols, rows()) }));
   }
   await draw();
 }
@@ -365,15 +379,14 @@ async function scatter(root, meta, state, save) {
   const sub = el("p", { class: "card-sub" });
   const legend = el("div", { class: "legend" });
   const stats = el("div", { class: "grid grid-4", style: "margin-top:12px" });
-  const box = el("section", { class: "card" }, el("h3", {}, "Dispersión"), sub, legend, chartEl, stats);
+  const box = el("section", { class: "card" }, el("h3", {}, toolName("dispersion")), sub, legend, chartEl, stats);
   root.append(controls, box);
   controls.append(
-    control("Eje X", varSelect(meta, state.x, (v) => { state.x = v; draw(); }, { filter: NUMERIC })),
-    control("Eje Y", varSelect(meta, state.y, (v) => { state.y = v; draw(); }, { filter: NUMERIC })),
-    segmented("Resolución", [{ value: "day", label: "Diaria" }, { value: "month", label: "Mensual" }, { value: "year", label: "Anual" }], state.res,
-      (v) => { state.res = v; draw(); }),
-    el("div", { class: "control" }, el("span", { class: "label" }, "Estacionalidad"),
-      checkbox("Quitar el ciclo anual", deseason(), (c) => { state.est = c ? "1" : undefined; draw(); })),
+    control(tr("lab.sc.x"), varSelect(meta, state.x, (v) => { state.x = v; draw(); }, { filter: NUMERIC })),
+    control(tr("lab.sc.y"), varSelect(meta, state.y, (v) => { state.y = v; draw(); }, { filter: NUMERIC })),
+    segmented(tr("lab.res.label"), RESOLUTIONS(), state.res, (v) => { state.res = v; draw(); }),
+    el("div", { class: "control" }, el("span", { class: "label" }, tr("lab.season")),
+      checkbox(tr("lab.deseason"), deseason(), (c) => { state.est = c ? "1" : undefined; draw(); })),
     periodControls(meta, state, () => draw()),
   );
 
@@ -395,10 +408,10 @@ async function scatter(root, meta, state, save) {
     });
     const fit = linreg(sx.y, sy.y);
     const unitX = ds ? `Δ ${vx.unit}` : vx.unit, unitY = ds ? `Δ ${vy.unit}` : vy.unit;
-    sub.textContent = `${vx.name} contra ${vy.name}${ds ? ", como desvío respecto de lo normal" : ""} · ${state.y0}–${state.y1}.`;
+    sub.textContent = tr("lab.sc.sub", { x: vx.name, y: vy.name, ds, a: state.y0, b: state.y1 });
     legend.replaceChildren(...(colorBySeason ? SEASONS.map((s, k) => el("span", { class: "legend-item" },
       el("i", { class: "key-rect", style: `background:${t.series[k]}` }), s.label)) : []),
-    el("span", { class: "legend-item" }, el("i", { class: "key-dash" }), "Recta de regresión"));
+    el("span", { class: "legend-item" }, el("i", { class: "key-dash" }), tr("lab.sc.regression")));
 
     const dense = sx.x.length > 3000;
     const option = baseOption(t);
@@ -407,7 +420,7 @@ async function scatter(root, meta, state, save) {
       nameTextStyle: { color: t.text2, fontSize: 12 }, splitLine: { lineStyle: { color: t.grid } } });
     option.yAxis = valueAxis(t, { name: `${vy.name} (${unitY})`, nameTextStyle: { color: t.text2, fontSize: 12, align: "left" } });
     option.series = groups.map((data, k) => ({
-      name: colorBySeason ? SEASONS[k].label : "Datos", type: "scatter", data, large: dense, largeThreshold: 3000,
+      name: colorBySeason ? SEASONS[k].label : tr("lab.sc.data"), type: "scatter", data, large: dense, largeThreshold: 3000,
       symbolSize: dense ? 4 : state.res === "year" ? 10 : 7,
       itemStyle: { color: t.series[k], opacity: dense ? 0.45 : 0.85, borderColor: dense ? undefined : t.surface, borderWidth: dense ? 0 : 1 },
       emphasis: { focus: "none", scale: 1.6 },
@@ -415,7 +428,8 @@ async function scatter(root, meta, state, save) {
     if (fit) {
       const xsAll = groups.flat().map((d) => d[0]);
       const minX = Math.min(...xsAll), maxX = Math.max(...xsAll);
-      option.series.push({ name: "Regresión", type: "line", data: [[minX, fit.intercept + fit.slope * minX], [maxX, fit.intercept + fit.slope * maxX]],
+      option.series.push({ name: tr("lab.sc.regression"), type: "line",
+        data: [[minX, fit.intercept + fit.slope * minX], [maxX, fit.intercept + fit.slope * maxX]],
         symbol: "none", silent: true, lineStyle: { color: t.text, width: 1.5, type: [6, 4] }, tooltip: { show: false }, z: 10 });
     }
     option.tooltip = { ...option.tooltip, trigger: "item", formatter: (p) => {
@@ -429,17 +443,17 @@ async function scatter(root, meta, state, save) {
 
     const rs = spearman(sx.y, sy.y);
     stats.replaceChildren(
-      stat(fit ? fmtNum(fit.r, 2) : "–", "Correlación de Pearson (r)"),
-      stat(Number.isNaN(rs) ? "–" : fmtNum(rs, 2), "Correlación de Spearman"),
-      stat(fit ? `${fmtNum(fit.r2 * 100, 0)} %` : "–", "Variación de Y explicada por X (R²)"),
-      stat(fit ? `${fmtSigned(fit.slope, 3)}` : "–", `Pendiente: ${unitY} por cada ${unitX}`),
+      stat(fit ? fmtNum(fit.r, 2) : "–", tr("lab.sc.pearson")),
+      stat(Number.isNaN(rs) ? "–" : fmtNum(rs, 2), tr("lab.sc.spearman")),
+      stat(fit ? tr("lab.pct", { v: fmtNum(fit.r2 * 100, 0) }) : "–", tr("lab.sc.r2")),
+      stat(fit ? `${fmtSigned(fit.slope, 3)}` : "–", tr("lab.sc.slope", { x: unitX, y: unitY })),
     );
     box.querySelector(".card-foot")?.remove();
     box.querySelector(".table-view")?.remove();
-    const cols = ["Fecha", `${vx.name} (${unitX})`, `${vy.name} (${unitY})`];
+    const cols = [tr("lab.col.date"), `${vx.name} (${unitX})`, `${vy.name} (${unitY})`];
     const rows = () => groups.flat().sort((a, b) => a[2] - b[2]).map((d) => [isoDate(d[2]), d[0].toFixed(vx.decimals + 1), d[1].toFixed(vy.decimals + 1)]);
-    box.append(chartFooter({ note: fit ? `n = ${fit.n.toLocaleString("es")}` : "", onTable: () => tableView(cols, rows()),
-      onCSV: () => downloadCSV(`dispersion_${vx.id}_${vy.id}.csv`, cols, rows()) }));
+    box.append(chartFooter({ note: fit ? `n = ${fmtInt(fit.n)}` : "", onTable: () => tableView(cols, rows()),
+      onCSV: () => downloadCSV(csvName("dispersion", vx.id, vy.id), cols, rows()) }));
   }
   await draw();
 }
@@ -455,10 +469,10 @@ async function distribution(root, meta, state, save) {
   const histEl = el("div", { class: "chart chart-md" });
   const boxEl = el("div", { class: "chart chart-md" });
   const summary = el("div", { class: "grid grid-4", style: "margin-top:4px" });
-  const histCard = card("Histograma", "Cuántos días cayeron en cada intervalo de valores.", histEl);
-  const boxCard = card("Por mes", "La caja va del percentil 25 al 75 y la línea es la mediana; los bigotes, del percentil 5 al 95.", boxEl);
+  const histCard = card(tr("lab.dist.hist"), tr("lab.dist.histSub"), histEl);
+  const boxCard = card(tr("lab.dist.byMonth"), tr("lab.dist.byMonthSub"), boxEl);
   root.append(controls, summary, el("div", { class: "grid grid-2", style: "margin-top:16px" }, histCard, boxCard));
-  controls.append(control("Variable", varSelect(meta, state.v, (v) => { state.v = v; draw(); }, { filter: NUMERIC })),
+  controls.append(control(tr("ctl.variable"), varSelect(meta, state.v, (v) => { state.v = v; draw(); }, { filter: NUMERIC })),
     periodControls(meta, state, () => draw()));
 
   async function draw() {
@@ -477,21 +491,22 @@ async function distribution(root, meta, state, save) {
     }
     const sd = Math.sqrt(s.reduce((acc, x) => acc + (x - mean(s)) ** 2, 0) / (s.length - 1));
     summary.replaceChildren(
-      stat(`${fmtNum(mean(s), v.decimals)} ${v.unit}`, `Media (desvío ${fmtNum(sd, v.decimals)})`),
-      stat(`${fmtNum(quantile(s, 0.5), v.decimals)} ${v.unit}`, "Mediana"),
-      stat(`${fmtNum(values[iMax], v.decimals)} ${v.unit}`, `Máximo: ${fmtDate(ti.ms[iMax])}`),
-      stat(`${fmtNum(values[iMin], v.decimals)} ${v.unit}`, `Mínimo: ${fmtDate(ti.ms[iMin])}`),
+      stat(`${fmtNum(mean(s), v.decimals)} ${v.unit}`, tr("lab.dist.mean", { sd: fmtNum(sd, v.decimals) })),
+      stat(`${fmtNum(quantile(s, 0.5), v.decimals)} ${v.unit}`, tr("lab.median")),
+      stat(`${fmtNum(values[iMax], v.decimals)} ${v.unit}`, tr("lab.dist.max", { date: fmtDate(ti.ms[iMax]) })),
+      stat(`${fmtNum(values[iMin], v.decimals)} ${v.unit}`, tr("lab.dist.min", { date: fmtDate(ti.ms[iMin]) })),
     );
 
     const h = histogram(slice, 40);
     const ho = baseOption(t);
     ho.xAxis = categoryAxis(t, h.counts.map((_, k) => fmtNum(h.edges[k], h.step < 1 ? 2 : 0)), { axisLabel: { color: t.text2, fontSize: 11, hideOverlap: true } });
-    ho.yAxis = valueAxis(t, { name: "días", scale: false });
+    ho.yAxis = valueAxis(t, { name: tr("lab.days"), scale: false });
     ho.series = [{ type: "bar", data: h.counts, barCategoryGap: "8%", itemStyle: { color: t.series[0], borderRadius: [3, 3, 0, 0] }, emphasis: { itemStyle: { opacity: 0.8 } } }];
     ho.tooltip.formatter = (p) => {
       const k = p[0].dataIndex;
-      return el("div", { class: "tt" }, el("div", { class: "tt-title" }, `${fmtNum(h.edges[k], 2)} a ${fmtNum(h.edges[k + 1], 2)} ${v.unit}`),
-        el("div", { class: "tt-row" }, el("b", {}, `${p[0].value.toLocaleString("es")} días`)));
+      return el("div", { class: "tt" },
+        el("div", { class: "tt-title" }, tr("lab.dist.range", { a: fmtNum(h.edges[k], 2), b: fmtNum(h.edges[k + 1], 2), unit: v.unit })),
+        el("div", { class: "tt-row" }, el("b", {}, tr("lab.nDays", { n: fmtInt(p[0].value), count: p[0].value }))));
     };
     (window.echarts.getInstanceByDom(histEl) || createChart(histEl)).setOption(ho, true);
 
@@ -508,30 +523,31 @@ async function distribution(root, meta, state, save) {
     bo.tooltip = { ...bo.tooltip, trigger: "item", formatter: (p) => {
       const [a, b, c, d, e] = p.value.slice(-5);
       return el("div", { class: "tt" }, el("div", { class: "tt-title" }, MONTHS_LONG[p.dataIndex]),
-        ...[["p95", e], ["p75", d], ["mediana", c], ["p25", b], ["p5", a]].map(([lab, x]) =>
+        ...[["p95", e], ["p75", d], [tr("lab.medianLower"), c], ["p25", b], ["p5", a]].map(([lab, x]) =>
           el("div", { class: "tt-row" }, el("b", {}, `${fmtNum(x, v.decimals)} ${v.unit}`), el("span", {}, lab))));
     } };
     (window.echarts.getInstanceByDom(boxEl) || createChart(boxEl)).setOption(bo, true);
 
     boxCard.querySelector(".card-foot")?.remove();
     boxCard.querySelector(".table-view")?.remove();
-    const cols = ["Mes", "p5", "p25", "Mediana", "p75", "p95"];
+    const cols = [tr("lab.col.month"), "p5", "p25", tr("lab.median"), "p75", "p95"];
     const rows = () => boxes.map((b, k) => [MONTHS_LONG[k], ...b.map(String)]);
-    boxCard.append(chartFooter({ onTable: () => tableView(cols, rows()), onCSV: () => downloadCSV(`distribucion_${v.id}.csv`, cols, rows()) }));
+    boxCard.append(chartFooter({ onTable: () => tableView(cols, rows()), onCSV: () => downloadCSV(csvName("distribucion", v.id), cols, rows()) }));
   }
   await draw();
 }
 
 // ================================================================== 5. thresholds
+// Preset ids are URL values; their names are "lab.thr.preset.<id>" in the catalog.
 const THRESHOLD_PRESETS = [
-  { id: "calor", label: "Días muy calurosos (máxima sobre su p90)", v: "t_max", op: ">", pct: 0.9 },
-  { id: "noches", label: "Noches cálidas (mínima sobre su p90)", v: "t_min", op: ">", pct: 0.9 },
-  { id: "frio", label: "Días fríos (mínima bajo su p10)", v: "t_min", op: "<", pct: 0.1 },
-  { id: "lluvia20", label: "Lluvia fuerte (≥ 20 mm en el día)", v: "p_sum", op: ">", val: 20 },
-  { id: "seca", label: "Racha seca (días con < 1 mm)", v: "p_sum", op: "<", val: 1, metric: "longest" },
-  { id: "rafagas", label: "Ráfagas de más de 60 km/h", v: "wg_max", op: ">", val: 60 },
-  { id: "bochorno", label: "Bochorno (punto de rocío > 22 °C)", v: "dp_mean", op: ">", val: 22 },
-  { id: "custom", label: "Personalizado…" },
+  { id: "calor", v: "t_max", op: ">", pct: 0.9 },
+  { id: "noches", v: "t_min", op: ">", pct: 0.9 },
+  { id: "frio", v: "t_min", op: "<", pct: 0.1 },
+  { id: "lluvia20", v: "p_sum", op: ">", val: 20 },
+  { id: "seca", v: "p_sum", op: "<", val: 1, metric: "longest" },
+  { id: "rafagas", v: "wg_max", op: ">", val: 60 },
+  { id: "bochorno", v: "dp_mean", op: ">", val: 22 },
+  { id: "custom" },
 ];
 
 async function thresholds(root, meta, state, save) {
@@ -545,31 +561,37 @@ async function thresholds(root, meta, state, save) {
   const chartEl = el("div", { class: "chart chart-lg" });
   const sub = el("p", { class: "card-sub" });
   const summary = el("div", { class: "grid grid-4", style: "margin-bottom:16px" });
-  const box = el("section", { class: "card" }, el("h3", {}, "Por año"), sub,
-    el("div", { class: "legend" }, el("span", { class: "legend-item" }, el("i", { class: "key-rect", style: `background:${tokens().series[0]}` }), "Cada año"),
-      el("span", { class: "legend-item" }, el("i", { class: "key-dash" }), "Tendencia lineal")), chartEl);
+  const box = el("section", { class: "card" }, el("h3", {}, tr("lab.thr.byYear")), sub,
+    el("div", { class: "legend" },
+      el("span", { class: "legend-item" }, el("i", { class: "key-rect", style: `background:${tokens().series[0]}` }), tr("lab.thr.eachYear")),
+      el("span", { class: "legend-item" }, el("i", { class: "key-dash" }), tr("lab.thr.linearTrend"))), chartEl);
   const topBox = el("section", { class: "card", style: "margin-top:16px" });
   root.append(controls, summary, box, topBox);
 
-  const varSel = varSelect(meta, state.v, (v) => { state.v = v; state.preset = "custom"; presetSel.value = "custom"; setDefaultThreshold(); draw(); }, { filter: NUMERIC });
-  const opSel = select([{ value: ">", label: "mayor que" }, { value: "<", label: "menor que" }], state.op,
+  // The default threshold depends on the variable's data: wait for it before drawing.
+  const varSel = varSelect(meta, state.v, async (v) => {
+    state.v = v; state.preset = "custom"; presetSel.value = "custom"; await setDefaultThreshold(); draw();
+  }, { filter: NUMERIC });
+  const opSel = select([{ value: ">", label: tr("lab.thr.gt") }, { value: "<", label: tr("lab.thr.lt") }], state.op,
     (v) => { state.op = v; state.preset = "custom"; presetSel.value = "custom"; draw(); });
-  const thr = el("input", { type: "number", step: "any", "aria-label": "Umbral" });
+  const thr = el("input", { type: "number", step: "any", "aria-label": tr("lab.thr.threshold") });
   thr.addEventListener("change", () => { state.val = thr.value; state.preset = "custom"; presetSel.value = "custom"; draw(); });
-  const presetSel = select(THRESHOLD_PRESETS.map((p) => ({ value: p.id, label: p.label })), state.preset, (id) => {
+  const presetSel = select(THRESHOLD_PRESETS.map((p) => ({ value: p.id, label: tr(`lab.thr.preset.${p.id}`) })), state.preset, async (id) => {
     const p = THRESHOLD_PRESETS.find((x) => x.id === id);
     state.preset = id;
     if (p.v) {
       state.v = p.v; varSel.value = p.v; state.op = p.op; opSel.value = p.op; state.metric = p.metric || "days";
-      metricCtl.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.textContent === (state.metric === "days" ? "Días por año" : "Racha más larga"))));
-      setDefaultThreshold(p);
+      const pressed = tr(state.metric === "days" ? "lab.thr.daysPerYear" : "lab.thr.longest");
+      metricCtl.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.textContent === pressed)));
+      await setDefaultThreshold(p);
     }
     draw();
   });
-  const metricCtl = segmented("Medir", [{ value: "days", label: "Días por año" }, { value: "longest", label: "Racha más larga" }], state.metric,
+  const metricCtl = segmented(tr("lab.thr.measure"),
+    [{ value: "days", label: tr("lab.thr.daysPerYear") }, { value: "longest", label: tr("lab.thr.longest") }], state.metric,
     (v) => { state.metric = v; draw(); });
-  controls.append(control("Ejemplos", presetSel), control("Variable", varSel), control("Condición", opSel), control("Umbral", thr), metricCtl,
-    periodControls(meta, state, () => draw()));
+  controls.append(control(tr("lab.thr.examples"), presetSel), control(tr("ctl.variable"), varSel), control(tr("lab.thr.condition"), opSel),
+    control(tr("lab.thr.threshold"), thr), metricCtl, periodControls(meta, state, () => draw()));
 
   async function setDefaultThreshold(p = null) {
     const values = await loadVar(state.v);
@@ -611,48 +633,51 @@ async function thresholds(root, meta, state, save) {
     const years = rows.map((r) => r.year);
     const fit = linreg(years, ys);
     const t = tokens();
-    const cond = usePct ? `${v.name.toLowerCase()} ${state.op === ">" ? "por encima del percentil 90" : "por debajo del percentil 10"} de ${meta.baseline[0]}–${meta.baseline[1]} para esa fecha`
-      : `${v.name.toLowerCase()} ${state.op === ">" ? "mayor que" : "menor que"} ${fmtNum(val, v.decimals)} ${v.unit}`;
-    sub.textContent = `${state.metric === "days" ? "Días por año" : "Racha más larga de días seguidos, por año"} con ${cond}. Solo años completos.`;
-    if (usePct) { thr.value = ""; thr.placeholder = preset.pct === 0.9 ? "p90 diario" : "p10 diario"; } else thr.placeholder = "";
+    sub.textContent = tr("lab.thr.sub", { metric: state.metric, pct: usePct, op: state.op, name: v.name, a: meta.baseline[0], b: meta.baseline[1],
+      val: fmtNum(val, v.decimals), unit: v.unit });
+    if (usePct) { thr.value = ""; thr.placeholder = tr(preset.pct === 0.9 ? "lab.thr.p90" : "lab.thr.p10"); } else thr.placeholder = "";
 
     const decadeMean = (a, b) => mean(rows.filter((r) => r.year >= a && r.year <= b).map((r) => (state.metric === "days" ? r.days : r.longest)));
     const y0 = years[0], y1 = years[years.length - 1];
     summary.replaceChildren(
-      stat(fmtNum(mean(ys), 1), `Promedio por año (${y0}–${y1})`),
-      stat(fmtNum(decadeMean(y0, y0 + 9), 1), `Promedio ${y0}–${y0 + 9}`),
-      stat(fmtNum(decadeMean(y1 - 9, y1), 1), `Promedio ${y1 - 9}–${y1}`),
-      stat(fit ? `${fmtSigned(fit.slope * 10, 1)} días` : "–", `Tendencia por década${fit ? (fit.p < 0.05 ? " (significativa)" : " (no significativa)") : ""}`),
+      stat(fmtNum(mean(ys), 1), tr("lab.thr.avgPerYear", { a: y0, b: y1 })),
+      stat(fmtNum(decadeMean(y0, y0 + 9), 1), tr("lab.thr.avg", { a: y0, b: y0 + 9 })),
+      stat(fmtNum(decadeMean(y1 - 9, y1), 1), tr("lab.thr.avg", { a: y1 - 9, b: y1 })),
+      stat(fit ? tr("ctl.days", { n: fmtSigned(fit.slope * 10, 1) }) : "–", tr("lab.thr.trendDecade", { sig: fit ? fit.p < 0.05 : null })),
     );
 
+    // The bars are series 0 and the trend line series 1.
+    const unitLabel = tr(state.metric === "days" ? "lab.days" : "lab.daysInRow");
     const option = baseOption(t);
     option.xAxis = categoryAxis(t, years.map(String));
-    option.yAxis = valueAxis(t, { scale: false, min: 0, name: state.metric === "days" ? "días" : "días seguidos" });
+    option.yAxis = valueAxis(t, { scale: false, min: 0, name: unitLabel });
     option.series = [
-      { name: "Año", type: "bar", data: ys, barMaxWidth: 24, itemStyle: { color: t.series[0], borderRadius: [4, 4, 0, 0] } },
+      { name: tr("col.year"), type: "bar", data: ys, barMaxWidth: 24, itemStyle: { color: t.series[0], borderRadius: [4, 4, 0, 0] } },
     ];
-    if (fit) option.series.push({ name: "Tendencia", type: "line", data: years.map((y) => +(fit.intercept + fit.slope * y).toFixed(2)), symbol: "none",
+    if (fit) option.series.push({ name: tr("trend"), type: "line", data: years.map((y) => +(fit.intercept + fit.slope * y).toFixed(2)),
+      symbol: "none",
       silent: true, lineStyle: { color: t.text2, type: [6, 4], width: 1.5 }, z: 5 });
     option.tooltip.formatter = axisTooltip({ res: "year", rows: (list) => list.map((p) => ({
-      color: p.seriesName === "Año" ? t.series[0] : t.text2, dash: p.seriesName !== "Año",
-      value: fmtNum(p.value, p.seriesName === "Año" ? 0 : 1), label: p.seriesName === "Año" ? (state.metric === "days" ? "días" : "días seguidos") : "tendencia" })) });
+      color: p.seriesIndex === 0 ? t.series[0] : t.text2, dash: p.seriesIndex !== 0,
+      value: fmtNum(p.value, p.seriesIndex === 0 ? 0 : 1), label: p.seriesIndex === 0 ? unitLabel : tr("trend.lower") })) });
     const chart = window.echarts.getInstanceByDom(chartEl) || createChart(chartEl);
     chart.setOption(option, true);
 
     box.querySelector(".card-foot")?.remove();
     box.querySelector(".table-view")?.remove();
-    const cols = ["Año", "Días que cumplen", "Racha más larga"];
+    const cols = [tr("col.year"), tr("lab.thr.colDays"), tr("lab.thr.longest")];
     const trows = () => rows.map((r) => [String(r.year), String(r.days), String(r.longest)]);
-    box.append(chartFooter({ onTable: () => tableView(cols, trows()), onCSV: () => downloadCSV(`umbral_${v.id}.csv`, cols, trows()) }));
+    box.append(chartFooter({ onTable: () => tableView(cols, trows()), onCSV: () => downloadCSV(csvName("umbrales", v.id), cols, trows()) }));
 
     // the most extreme days in the period
     const [i0, i1] = indexForYears(state.y0, state.y1);
     const idx = [];
     for (let i = i0; i <= i1; i++) if (!Number.isNaN(values[i])) idx.push(i);
     idx.sort((a, b) => (state.op === ">" ? values[b] - values[a] : values[a] - values[b]));
-    topBox.replaceChildren(el("h3", {}, state.op === ">" ? "Los 10 días con valores más altos" : "Los 10 días con valores más bajos"),
+    topBox.replaceChildren(el("h3", {}, tr("lab.thr.top", { high: state.op === ">" })),
       el("p", { class: "card-sub" }, `${v.name}, ${state.y0}–${state.y1}.`),
-      tableView(["Puesto", "Fecha", `${v.name} (${v.unit})`], idx.slice(0, 10).map((i, k) => [String(k + 1), fmtDate(ti.ms[i]), fmtNum(values[i], v.decimals)])));
+      tableView([tr("lab.thr.rank"), tr("lab.col.date"), `${v.name} (${v.unit})`],
+        idx.slice(0, 10).map((i, k) => [String(k + 1), fmtDate(ti.ms[i]), fmtNum(values[i], v.decimals)])));
   }
   await draw();
 }
@@ -666,13 +691,14 @@ async function calendar(root, meta, state, save) {
   const controls = el("div", { class: "controls" });
   const chartEl = el("div", { class: "chart", style: "height:250px;min-width:880px" });
   const sub = el("p", { class: "card-sub" });
-  const box = el("section", { class: "card" }, el("h3", {}, "Calendario"), sub, el("div", { style: "overflow-x:auto" }, chartEl));
+  const box = el("section", { class: "card" }, el("h3", {}, toolName("calendario")), sub, el("div", { style: "overflow-x:auto" }, chartEl));
   root.append(controls, box);
   controls.append(
-    control("Variable", varSelect(meta, state.v, (v) => { state.v = v; draw(); }, { filter: NUMERIC })),
-    control("Año", select(yearRange(meta).slice().reverse().map((y) => ({ value: String(y), label: String(y) })), String(state.anio), (v) => { state.anio = +v; draw(); })),
-    segmented("Mostrar", [{ value: "valor", label: "Valores" }, { value: "anomalia", label: "Anomalía" }], anomMode() ? "anomalia" : "valor",
-      (v) => { state.m = v === "anomalia" ? "anomalia" : undefined; draw(); }),
+    control(tr("ctl.variable"), varSelect(meta, state.v, (v) => { state.v = v; draw(); }, { filter: NUMERIC })),
+    control(tr("col.year"), select(yearRange(meta).slice().reverse().map((y) => ({ value: String(y), label: String(y) })), String(state.anio),
+      (v) => { state.anio = +v; draw(); })),
+    segmented(tr("lab.cal.show"), [{ value: "valor", label: tr("lab.cal.values") }, { value: "anomalia", label: tr("lab.cal.anomaly") }],
+      anomMode() ? "anomalia" : "valor", (v) => { state.m = v === "anomalia" ? "anomalia" : undefined; draw(); }),
   );
 
   async function draw() {
@@ -686,12 +712,12 @@ async function calendar(root, meta, state, save) {
     const nums = data.map((d) => d[1]);
     const lo = quantile(sortedFinite(nums), 0.02), hi = quantile(sortedFinite(nums), 0.98);
     const maxAbs = Math.max(Math.abs(lo), Math.abs(hi));
-    sub.textContent = `${v.name} cada día de ${state.anio}${anomMode() ? `, como diferencia con lo normal de ${meta.baseline[0]}–${meta.baseline[1]} para esa fecha (rojo: más que lo normal; azul: menos)` : ` (${v.unit})`}.`;
+    sub.textContent = tr("lab.cal.sub", { name: v.name, year: state.anio, anom: anomMode(), a: meta.baseline[0], b: meta.baseline[1], unit: v.unit });
 
     const option = baseOption(t);
     option.calendar = { range: String(state.anio), top: 30, left: 40, right: 20, cellSize: ["auto", 22], orient: "horizontal",
       itemStyle: { color: t.surface2, borderColor: t.surface, borderWidth: 2 }, splitLine: { show: false },
-      dayLabel: { firstDay: 1, nameMap: ["D", "L", "M", "M", "J", "V", "S"], color: t.text2, fontSize: 10 },
+      dayLabel: { firstDay: 1, nameMap: tr("lab.cal.dayNames"), color: t.text2, fontSize: 10 },
       monthLabel: { nameMap: MONTHS, color: t.text2, fontSize: 11 }, yearLabel: { show: false } };
     option.visualMap = anomMode()
       ? scaleLegend(t, -(maxAbs || 1), maxAbs || 1, t.div, { decimals: v.decimals, unit: v.unit, signed: true })
@@ -704,8 +730,9 @@ async function calendar(root, meta, state, save) {
     chart.setOption(option, true);
     box.querySelector(".card-foot")?.remove();
     box.querySelector(".table-view")?.remove();
-    const cols = ["Fecha", `${v.name}${anomMode() ? " (anomalía)" : ""} (${v.unit})`];
-    box.append(chartFooter({ onTable: () => tableView(cols, data.map((d) => [d[0], String(d[1])])), onCSV: () => downloadCSV(`calendario_${v.id}_${state.anio}.csv`, cols, data) }));
+    const cols = [tr("lab.col.date"), tr("lab.cal.col", { name: v.name, unit: v.unit, anom: anomMode() })];
+    box.append(chartFooter({ onTable: () => tableView(cols, data.map((d) => [d[0], String(d[1])])),
+      onCSV: () => downloadCSV(csvName("calendario", v.id, state.anio), cols, data) }));
   }
   await draw();
 }
@@ -720,10 +747,10 @@ async function diurnal(root, meta, state, save) {
   const heatEl = el("div", { class: "chart chart-md" });
   const lineEl = el("div", { class: "chart chart-md" });
   const legend = el("div", { class: "legend" });
-  const heatCard = card("Mes por hora", "Valor medio para cada hora del día (eje horizontal) y cada mes (eje vertical), 1991–2020.", heatEl);
-  const lineCard = card("El día típico", "Valor medio hora por hora en los meses elegidos (1991–2020).", legend, lineEl);
+  const heatCard = card(tr("lab.day.heat"), tr("lab.day.heatSub"), heatEl);
+  const lineCard = card(tr("lab.day.typical"), tr("lab.day.typicalSub"), legend, lineEl);
   root.append(controls, el("div", { class: "grid grid-2" }, heatCard, lineCard));
-  const monthsCtl = el("div", { class: "seg", role: "group", "aria-label": "Meses" });
+  const monthsCtl = el("div", { class: "seg", role: "group", "aria-label": tr("lab.day.months") });
   const chosen = new Set(state.meses.split(",").map(Number));
   MONTHS.forEach((m, k) => {
     const b = el("button", { type: "button", "aria-pressed": String(chosen.has(k + 1)) }, m);
@@ -734,8 +761,9 @@ async function diurnal(root, meta, state, save) {
     });
     monthsCtl.append(b);
   });
-  controls.append(control("Variable horaria", select(vars.map((v) => ({ value: v.id, label: `${v.name} (${v.unit})` })), state.h, (v) => { state.h = v; draw(); })),
-    el("div", { class: "control" }, el("span", { class: "label" }, "Meses (hasta 4)"), monthsCtl));
+  controls.append(
+    control(tr("lab.day.var"), select(vars.map((v) => ({ value: v.id, label: `${v.name} (${v.unit})` })), state.h, (v) => { state.h = v; draw(); })),
+    el("div", { class: "control" }, el("span", { class: "label" }, tr("lab.day.monthsMax")), monthsCtl));
 
   function draw() {
     state.meses = [...chosen].sort((a, b) => a - b).join(",");
@@ -743,7 +771,7 @@ async function diurnal(root, meta, state, save) {
     const v = vars.find((x) => x.id === state.h);
     const grid = cycles[state.h];
     const t = tokens();
-    const hours = Array.from({ length: 24 }, (_, h) => `${String(h).padStart(2, "0")}h`);
+    const hours = Array.from({ length: 24 }, (_, h) => tr("lab.day.hour", { h: String(h).padStart(2, "0") }));
     const data = [];
     grid.forEach((row, m) => row.forEach((val, h) => data.push([h, m, val])));
     const flat = grid.flat();
@@ -769,9 +797,10 @@ async function diurnal(root, meta, state, save) {
 
     lineCard.querySelector(".card-foot")?.remove();
     lineCard.querySelector(".table-view")?.remove();
-    const cols = ["Hora", ...MONTHS_LONG];
+    const cols = [tr("lab.day.colHour"), ...MONTHS_LONG];
     const rows = () => hours.map((hh, h) => [hh, ...grid.map((row) => String(row[h]))]);
-    lineCard.append(chartFooter({ note: "hora local (UTC−4)", onTable: () => tableView(cols, rows()), onCSV: () => downloadCSV(`ciclo-diario_${v.id}.csv`, cols, rows()) }));
+    lineCard.append(chartFooter({ note: tr("lab.day.note"), onTable: () => tableView(cols, rows()),
+      onCSV: () => downloadCSV(csvName("ciclo", v.id), cols, rows()) }));
   }
   draw();
 }
@@ -781,7 +810,7 @@ async function windRose(root, meta, state, save) {
   const rose = await loadJSON("windrose.json");
   state.per = state.per || "todo";
   const periods = [
-    { value: "todo", label: "Todo el año", months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] },
+    { value: "todo", label: tr("period.allYear"), months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] },
     ...SEASONS.map((s) => ({ value: s.id, label: s.label, months: s.months })),
     ...MONTHS_LONG.map((m, k) => ({ value: `m${k + 1}`, label: m[0].toUpperCase() + m.slice(1), months: [k + 1] })),
   ];
@@ -789,45 +818,24 @@ async function windRose(root, meta, state, save) {
   const chartEl = el("div", { class: "chart", style: "height:520px" });
   const legend = el("div", { class: "legend" });
   const sub = el("p", { class: "card-sub" });
-  const box = el("section", { class: "card" }, el("h3", {}, "Rosa de vientos"), sub, legend, chartEl);
+  const box = el("section", { class: "card" }, el("h3", {}, toolName("viento")), sub, legend, chartEl);
   root.append(controls, box);
-  controls.append(control("Período", select(periods, state.per, (v) => { state.per = v; draw(); })));
+  controls.append(control(tr("ctl.period"), select(periods, state.per, (v) => { state.per = v; draw(); })));
 
   function draw() {
     save();
     const p = periods.find((x) => x.value === state.per) || periods[0];
     const t = tokens();
-    const bins = rose.speed_bins;
-    const nb = bins.length - 1;
-    const counts = Array.from({ length: 16 }, () => new Array(nb).fill(0));
-    let total = 0;
-    for (const m of p.months) rose.hours[m - 1].forEach((row, s) => row.forEach((c, b) => { counts[s][b] += c; total += c; }));
-    const binLabel = (b) => (bins[b + 1] === null ? `≥ ${bins[b]} km/h` : `${bins[b]}–${bins[b + 1]} km/h`);
-    // ordinal ramp: never lighter than the step that still reads on the surface
-    const ramp = [t.seq[1], t.seq[2], t.seq[3], t.seq[4], t.seq[5], t.seq[6]];
-    sub.textContent = `De dónde sopla el viento a 10 m, ${p.label.toLowerCase()}: porcentaje de horas por dirección y velocidad, 1991–2020.`;
-    legend.replaceChildren(...Array.from({ length: nb }, (_, b) => el("span", { class: "legend-item" }, el("i", { class: "key-rect", style: `background:${ramp[b]}` }), binLabel(b))));
-    const option = baseOption(t);
-    option.polar = { radius: ["6%", "78%"] };
-    option.angleAxis = { type: "category", data: DIRS, startAngle: 90 + 11.25, clockwise: true, boundaryGap: true,
-      axisLine: { lineStyle: { color: t.axis } }, axisTick: { show: false }, axisLabel: { color: t.text2, fontSize: 11 }, splitLine: { show: true, lineStyle: { color: t.grid } } };
-    option.radiusAxis = { axisLine: { show: false }, axisTick: { show: false }, axisLabel: { color: t.text2, fontSize: 10, formatter: (v) => `${fmtNum(v, Number.isInteger(v) ? 0 : 1)} %` }, splitLine: { lineStyle: { color: t.grid } } };
-    option.series = Array.from({ length: nb }, (_, b) => ({ type: "bar", coordinateSystem: "polar", stack: "v", name: binLabel(b),
-      data: counts.map((row) => +((row[b] / total) * 100).toFixed(2)), itemStyle: { color: ramp[b], borderColor: t.surface, borderWidth: 1 } }));
-    option.tooltip = { ...option.tooltip, trigger: "axis", axisPointer: { type: "shadow" }, formatter: (list) => {
-      const s = list[0].dataIndex;
-      const all = counts[s].reduce((a, c) => a + c, 0) / total * 100;
-      return el("div", { class: "tt" }, el("div", { class: "tt-title" }, `Del ${DIRS[s]}: ${fmtNum(all, 1)} % de las horas`),
-        ...list.slice().reverse().map((pp) => el("div", { class: "tt-row" }, el("i", { class: "key-rect", style: `background:${ramp[pp.seriesIndex]}` }),
-          el("b", {}, `${fmtNum(pp.value, 1)} %`), el("span", {}, pp.seriesName))));
-    } };
+    const data = roseData(rose, p.months);
+    sub.textContent = tr("lab.wind.sub", { period: p.label });
+    legend.replaceChildren(...roseLegend(data, t));
     const chart = window.echarts.getInstanceByDom(chartEl) || createChart(chartEl);
-    chart.setOption(option, true);
+    chart.setOption(roseOption(data, t), true);
     box.querySelector(".card-foot")?.remove();
     box.querySelector(".table-view")?.remove();
-    const cols = ["Dirección", ...Array.from({ length: nb }, (_, b) => binLabel(b)), "Total"];
-    const rows = () => counts.map((row, s) => [DIRS[s], ...row.map((c) => (c / total * 100).toFixed(2)), (row.reduce((a, c) => a + c, 0) / total * 100).toFixed(2)]);
-    box.append(chartFooter({ note: "porcentaje de horas", onTable: () => tableView(cols, rows()), onCSV: () => downloadCSV(`rosa-vientos_${state.per}.csv`, cols, rows()) }));
+    const cols = [tr("rose.direction"), ...Array.from({ length: data.nb }, (_, b) => data.binLabel(b)), tr("rose.total")];
+    box.append(chartFooter({ note: tr("rose.percentHours"), onTable: () => tableView(cols, roseRows(data)),
+      onCSV: () => downloadCSV(csvName("viento", state.per), cols, roseRows(data)) }));
   }
   draw();
 }

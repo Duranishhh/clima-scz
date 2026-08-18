@@ -6,7 +6,7 @@
 [![Datos: CC BY 4.0](https://img.shields.io/badge/datos-CC%20BY%204.0-blue)](https://creativecommons.org/licenses/by/4.0/)
 [![Código: MIT](https://img.shields.io/badge/c%C3%B3digo-MIT-lightgrey)](LICENSE)
 
-**Portal: https://duranzzz.github.io/clima-scz/**
+**Portal: https://duranzzz.github.io/clima-scz/** · en inglés: https://duranzzz.github.io/clima-scz/en/
 
 Un portal abierto con **57 variables climáticas diarias** de Santa Cruz de la Sierra, Bolivia, desde 1979 hasta hoy: temperatura, lluvia, viento, sol, humedad, presión, nubes, suelo y más. **Se actualiza solo cada mañana**, y cualquiera puede explorar, comparar y analizar los datos sin programar.
 
@@ -69,15 +69,17 @@ pipeline/            descarga, agregación, validación y archivos del portal (P
   backfill.py        descarga histórica completa (una vez)
   update.py          actualización diaria incremental
   build_daily.py     horario -> data/daily.csv
-  build_web.py       data/daily.csv -> web/data/*.json
+  build_web.py       data/daily.csv -> web/data/*.json, y la página en inglés web/en/
   build_map.py       mapa de la ciudad desde OpenStreetMap -> web/assets/scz-map.svg
 tools/build_art.py   ilustraciones de fondo (toborochi, sol, tormenta, golondrinas) -> web/assets/art.svg
+tools/check_i18n.mjs revisa que cada texto del portal tenga su traducción al inglés
 analysis/            el análisis del portal
   compute.py         cifras del análisis (corre cada día)
   validation.py      comparación con la estación (estudio único)
   figures.py         figuras estáticas, imagen para redes y carrusel
 data/                daily.csv y climatologías horarias (versionados)
 web/                 el portal: HTML, CSS y JavaScript sin dependencias de build
+  i18n/es, i18n/en   todos los textos del portal, por sección, en español y en inglés
 docs/es, docs/en     metodología en español e inglés
 .github/workflows/   actualización diaria y publicación
 ```
@@ -105,4 +107,6 @@ El código es [MIT](LICENSE).
 
 ## Convención de idiomas
 
-El portal y la documentación están en español, porque el proyecto es sobre Santa Cruz. Hay una traducción completa al inglés ([README.en.md](README.en.md), [docs/en](docs/en/)). El código, los nombres de archivos y variables y los mensajes de commit están en inglés. Las dos versiones de cada documento se actualizan en el mismo commit.
+El portal y la documentación están en español, porque el proyecto es sobre Santa Cruz. Hay una traducción completa al inglés: el portal en [/en/](https://duranzzz.github.io/clima-scz/en/), [README.en.md](README.en.md) y [docs/en](docs/en/). El código, los nombres de archivos y variables y los mensajes de commit están en inglés. Las dos versiones de cada documento se actualizan en el mismo commit.
+
+**Cómo se traduce el portal.** El código no contiene textos: cada texto visible tiene una clave en `web/i18n/es/<sección>.js` y se muestra con `tr("clave")`. Para agregar un texto se escribe en español con una clave nueva; si todavía no tiene traducción, la página en inglés muestra el español en ese lugar, así que nunca se rompe. En cada publicación, `tools/check_i18n.mjs` avisa qué claves faltan en `web/i18n/en/` y cuáles sobran. Las fechas y los números se formatean según el idioma (`web/js/format.js`), y los nombres y descripciones de las variables en inglés están en `pipeline/catalog.py`. Cada idioma tiene su propia dirección, enlazada con `hreflang` para los buscadores.

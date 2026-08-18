@@ -2,7 +2,8 @@
 // (tooltips, axes, table view). Every chart in the portal goes through here so
 // the look stays consistent and charts are disposed when the view changes.
 
-import { fmtDate, fmtNum } from "./data.js";
+import { fmtDate, fmtInt, fmtNum } from "./data.js";
+import { t as tr } from "./i18n.js";
 import { el } from "./ui.js";
 
 const live = new Set();
@@ -73,7 +74,7 @@ export function baseOption(t = tokens()) {
       borderWidth: 0,
       padding: [9, 12],
       textStyle: { color: t.ttText, fontFamily: t.font, fontSize: 13 },
-      extraCssText: "box-shadow: 0 14px 36px -12px rgba(0,0,0,.45); border-radius: 12px;",
+      extraCssText: "box-shadow: 0 14px 36px -12px rgba(0,0,0,.45); border-radius: 0;",
       axisPointer: { type: "line", lineStyle: { color: t.text2, width: 1 } },
       confine: true,
     },
@@ -208,32 +209,50 @@ export function scaleLegend(t, min, max, colors, { decimals = 1, unit = "", sign
   };
 }
 
-/** Build a table-view element from columns and rows (text-only cells). */
-export function tableView(columns, rows, { maxRows = 5000 } = {}) {
+/**
+ * Table view of a chart's data, shown in pages instead of an inner scroll area
+ * (the portal has no scrollbars). Text goes in through textContent only.
+ */
+export function tableView(columns, rows, { pageSize = 15 } = {}) {
   const table = el("table", { class: "data" });
-  const thead = el("thead");
-  const tr = el("tr");
-  for (const c of columns) tr.append(el("th", { scope: "col" }, c));
-  thead.append(tr);
+  const headRow = el("tr");
+  for (const c of columns) headRow.append(el("th", { scope: "col" }, c));
   const tbody = el("tbody");
-  const slice = rows.length > maxRows ? rows.slice(rows.length - maxRows) : rows;
-  const frag = document.createDocumentFragment();
-  for (const r of slice) {
-    const row = document.createElement("tr");
-    r.forEach((cell, k) => {
-      const td = document.createElement("td");
-      td.textContent = cell;
-      if (k === 0 && typeof cell === "string" && cell.length > 40) td.className = "text";
-      row.append(td);
-    });
-    frag.append(row);
+  table.append(el("thead", {}, headRow), tbody);
+  const wrap = el("div", { class: "table-view" }, el("div", { class: "table-scroll" }, table));
+  const pages = Math.max(1, Math.ceil(rows.length / pageSize));
+  let page = 0;
+  const info = el("span", { class: "pager-info", "aria-live": "polite" });
+  const button = (label, aria, fn) => {
+    const b = el("button", { type: "button", class: "btn btn-ghost", "aria-label": aria }, label);
+    b.addEventListener("click", fn);
+    return b;
+  };
+  const first = button("«", tr("table.first"), () => go(0));
+  const prev = button(tr("table.prev"), tr("table.prevLabel"), () => go(page - 1));
+  const next = button(tr("table.next"), tr("table.nextLabel"), () => go(page + 1));
+  const last = button("»", tr("table.last"), () => go(pages - 1));
+  function go(p) {
+    page = Math.max(0, Math.min(pages - 1, p));
+    const frag = document.createDocumentFragment();
+    for (const r of rows.slice(page * pageSize, (page + 1) * pageSize)) {
+      const row = document.createElement("tr");
+      r.forEach((cell, k) => {
+        const td = document.createElement("td");
+        td.textContent = cell;
+        if (k === 0 && typeof cell === "string" && cell.length > 40) td.className = "text";
+        row.append(td);
+      });
+      frag.append(row);
+    }
+    tbody.replaceChildren(frag);
+    const a = page * pageSize + 1, b = Math.min(rows.length, (page + 1) * pageSize);
+    info.textContent = tr("table.rows", { a: fmtInt(a), b: fmtInt(b), n: fmtInt(rows.length) });
+    first.disabled = prev.disabled = page === 0;
+    next.disabled = last.disabled = page === pages - 1;
   }
-  tbody.append(frag);
-  table.append(thead, tbody);
-  const wrap = el("div", { class: "table-view", style: rows.length <= 15 ? "max-height:none" : null });
-  if (rows.length > maxRows) wrap.append(el("p", { class: "small muted", style: "padding:8px 10px;margin:0" },
-    `Se muestran las últimas ${maxRows.toLocaleString("es")} filas; la descarga CSV las incluye todas.`));
-  wrap.append(table);
+  if (pages > 1) wrap.append(el("div", { class: "pager" }, first, prev, info, next, last));
+  go(0);
   return wrap;
 }
 
@@ -253,25 +272,25 @@ export function downloadCSV(filename, columns, rows) {
 
 /** Card footer with source credit + table/CSV actions. */
 export function chartFooter({ note = "", onTable, onCSV }) {
-  const left = el("span", {}, "Fuente: ",
+  const left = el("span", {}, `${tr("foot.source")} `,
     el("a", { href: "https://open-meteo.com/", rel: "noopener" }, "Open-Meteo.com"),
     " · ERA5/ERA5-Land (Copernicus)", note ? ` · ${note}` : "");
   const actions = el("span", { class: "card-actions" });
   let tableEl = null;
   const foot = el("div", { class: "card-foot" }, left, actions);
   if (onTable) {
-    const btn = el("button", { class: "btn btn-ghost", type: "button", "aria-expanded": "false" }, "Ver tabla");
+    const btn = el("button", { class: "btn btn-ghost", type: "button", "aria-expanded": "false" }, tr("foot.showTable"));
     btn.addEventListener("click", () => {
-      if (tableEl) { tableEl.remove(); tableEl = null; btn.textContent = "Ver tabla"; btn.setAttribute("aria-expanded", "false"); return; }
+      if (tableEl) { tableEl.remove(); tableEl = null; btn.textContent = tr("foot.showTable"); btn.setAttribute("aria-expanded", "false"); return; }
       tableEl = onTable();
       foot.after(tableEl);
-      btn.textContent = "Ocultar tabla";
+      btn.textContent = tr("foot.hideTable");
       btn.setAttribute("aria-expanded", "true");
     });
     actions.append(btn);
   }
   if (onCSV) {
-    const btn = el("button", { class: "btn btn-ghost", type: "button" }, "Descargar CSV");
+    const btn = el("button", { class: "btn btn-ghost", type: "button" }, tr("foot.csv"));
     btn.addEventListener("click", onCSV);
     actions.append(btn);
   }

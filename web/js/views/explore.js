@@ -11,29 +11,26 @@ import {
 import { DIRS, fmtDate, fmtNum, fmtSigned, getTimeIndex, indexOfDate, isoDate, loadVars } from "../data.js";
 import { anomalies, dailyClimatology, monthlyClimatology, resample } from "../stats.js";
 import { checkbox, clear, el, readQuery, segmented, writeQuery } from "../ui.js";
+import { t as tr } from "../i18n.js";
 
 const MAX_VARS = 8;
 const RES = [
-  { value: "day", label: "Diaria", q: "dia" },
-  { value: "week", label: "Semanal", q: "semana" },
-  { value: "month", label: "Mensual", q: "mes" },
-  { value: "year", label: "Anual", q: "anio" },
+  { value: "day", label: tr("ex.res.day"), q: "dia" },
+  { value: "week", label: tr("ex.res.week"), q: "semana" },
+  { value: "month", label: tr("ex.res.month"), q: "mes" },
+  { value: "year", label: tr("ex.res.year"), q: "anio" },
 ];
 const RANGES = [
-  { value: "90d", label: "90 días", days: 90 },
-  { value: "1y", label: "1 año", days: 365 },
-  { value: "5y", label: "5 años", days: 365 * 5 + 1 },
-  { value: "10y", label: "10 años", days: 365 * 10 + 2 },
-  { value: "all", label: "Todo" },
-  { value: "custom", label: "Elegir…" },
+  { value: "90d", label: tr("ctl.days", { n: 90 }), days: 90 },
+  { value: "1y", label: tr("ex.range.years", { n: 1 }), days: 365 },
+  { value: "5y", label: tr("ex.range.years", { n: 5 }), days: 365 * 5 + 1 },
+  { value: "10y", label: tr("ex.range.years", { n: 10 }), days: 365 * 10 + 2 },
+  { value: "all", label: tr("ex.range.all") },
+  { value: "custom", label: tr("ex.range.custom") },
 ];
-const TYPES = [
-  { value: "l", label: "Línea" },
-  { value: "a", label: "Área" },
-  { value: "b", label: "Barras" },
-  { value: "p", label: "Puntos" },
-  { value: "s", label: "Escalones" },
-];
+const TYPES = ["l", "a", "b", "p", "s"].map((value) => ({ value, label: tr(`ex.type.${value}`) }));
+// Internal name of the normal-range band series (never shown: the legend is HTML).
+const BAND = "normal-band";
 // Preferred palette slot per category, so a new variable gets a sensible colour.
 // Slots: 0 Piraí blue, 1 sun amber, 2 toborochi pink, 3 yellow, 4 cyan, 5 red, 6 violet, 7 green.
 const CAT_COLOR = { temperatura: 1, lluvia: 0, humedad: 4, viento: 6, presion: 2, nubes: 7, sol: 3, suelo: 5, agro: 7, atmosfera: 2 };
@@ -54,13 +51,12 @@ export async function render(root, meta) {
   if (!state.vars.length) state.vars = parseVars("t_max.l.1,t_min.l.4,p_sum.b.0", meta);
 
   root.append(el("div", { class: "page-head" },
-    el("h1", {}, "Explorar"),
-    el("p", {}, `Cualquier variable, de ${meta.start.slice(0, 4)} a hoy, en un mismo gráfico. Agrega hasta ${MAX_VARS}, `
-      + "elige cómo se dibuja cada una y acerca el período que te interese.")));
+    el("h1", {}, tr("ex.title")),
+    el("p", {}, tr("ex.lead", { from: meta.start.slice(0, 4), max: MAX_VARS }))));
 
   // ---------------------------------------------------------------- toolbar
   const chips = el("div", { class: "chips explore-chips", "aria-live": "polite" });
-  const addBtn = el("button", { type: "button", class: "btn add-var", "aria-expanded": "false" }, "+ Agregar variable");
+  const addBtn = el("button", { type: "button", class: "btn add-var", "aria-expanded": "false" }, tr("ex.addVar"));
   const picker = buildPicker(meta, state, () => { refreshChips(); update(); });
   const editor = el("div", { class: "var-editor", hidden: true });
   addBtn.addEventListener("click", () => {
@@ -72,34 +68,34 @@ export async function render(root, meta) {
   picker.onClose = () => { picker.node.hidden = true; addBtn.setAttribute("aria-expanded", "false"); addBtn.focus(); };
 
   const customBox = el("div", { class: "control", style: state.range === "custom" ? "" : "display:none" });
-  const fromIn = el("input", { type: "date", min: meta.start, max: meta.end, value: state.from, "aria-label": "Desde" });
-  const toIn = el("input", { type: "date", min: meta.start, max: meta.end, value: state.to, "aria-label": "Hasta" });
-  customBox.append(el("span", { class: "label" }, "Desde – hasta"), el("div", { style: "display:flex;gap:6px" }, fromIn, toIn));
+  const fromIn = el("input", { type: "date", min: meta.start, max: meta.end, value: state.from, "aria-label": tr("ex.from") });
+  const toIn = el("input", { type: "date", min: meta.start, max: meta.end, value: state.to, "aria-label": tr("ex.to") });
+  customBox.append(el("span", { class: "label" }, tr("ex.fromTo")), el("div", { style: "display:flex;gap:6px" }, fromIn, toIn));
   [fromIn, toIn].forEach((inp) => inp.addEventListener("change", () => {
     state.from = fromIn.value || meta.start; state.to = toIn.value || meta.end; update();
   }));
-  const bandCtl = el("div", { class: "control" }, el("span", { class: "label" }, "Referencia"),
-    checkbox(`Rango normal ${meta.baseline[0]}–${meta.baseline[1]}`, state.band, (c) => { state.band = c; update(); }));
+  const bandCtl = el("div", { class: "control" }, el("span", { class: "label" }, tr("ex.reference")),
+    checkbox(tr("ex.bandToggle", { a: meta.baseline[0], b: meta.baseline[1] }), state.band, (c) => { state.band = c; update(); }));
 
   const controls = el("div", { class: "controls", style: "margin:14px 0 0" },
-    segmented("Período", RANGES.map(({ value, label }) => ({ value, label })), state.range, (v) => {
+    segmented(tr("ctl.period"), RANGES.map(({ value, label }) => ({ value, label })), state.range, (v) => {
       state.range = v; customBox.style.display = v === "custom" ? "" : "none"; update();
     }),
     customBox,
-    segmented("Resolución", RES, state.res, (v) => { state.res = v; update(); }),
-    segmented("Mostrar", [{ value: "values", label: "Valores" }, { value: "anom", label: "Anomalía" }], state.mode,
+    segmented(tr("ex.resolution"), RES, state.res, (v) => { state.res = v; update(); }),
+    segmented(tr("ex.show"), [{ value: "values", label: tr("ex.mode.values") }, { value: "anom", label: tr("ex.mode.anom") }], state.mode,
       (v) => { state.mode = v; update(); }),
     bandCtl);
 
   root.append(el("section", { class: "card explore-toolbar" },
-    el("div", { class: "explore-vars" }, el("span", { class: "label" }, "Variables"), chips, addBtn), picker.node, editor, controls));
+    el("div", { class: "explore-vars" }, el("span", { class: "label" }, tr("ex.vars")), chips, addBtn), picker.node, editor, controls));
 
   // ---------------------------------------------------------------- chart
   const legend = el("div", { class: "legend" });
   const help = el("p", { class: "card-sub" });
   const chartEl = el("div", { class: "chart chart-explore" });
   const footSlot = el("div");
-  const resetBtn = el("button", { type: "button", class: "btn btn-ghost", hidden: true }, "Ver todo el período");
+  const resetBtn = el("button", { type: "button", class: "btn btn-ghost", hidden: true }, tr("ex.showAll"));
   root.append(el("section", { class: "card", style: "margin-top:16px" },
     el("div", { class: "chart-head" }, help, resetBtn), legend, chartEl, footSlot));
   const chart = createChart(chartEl);
@@ -111,10 +107,11 @@ export async function render(root, meta) {
     const t = tokens();
     for (const sv of state.vars) {
       const v = meta.byId[sv.id];
-      const gear = el("button", { type: "button", class: "chip-btn", "aria-label": `Personalizar ${v.name}`, title: "Personalizar",
-        "aria-expanded": String(state.editing === sv.id) }, "⚙");
+      const gear = el("button", { type: "button", class: "chip-btn", "aria-label": tr("ex.customiseVar", { name: v.name }),
+        title: tr("ex.customise"), "aria-expanded": String(state.editing === sv.id) }, "⚙");
       gear.addEventListener("click", () => { state.editing = state.editing === sv.id ? null : sv.id; refreshChips(); });
-      const rm = el("button", { type: "button", class: "chip-btn", "aria-label": `Quitar ${v.name}`, title: "Quitar" }, "×");
+      const rm = el("button", { type: "button", class: "chip-btn", "aria-label": tr("ex.removeVar", { name: v.name }),
+        title: tr("ex.remove") }, "×");
       rm.addEventListener("click", () => {
         if (state.vars.length === 1) return;
         state.vars = state.vars.filter((x) => x.id !== sv.id);
@@ -134,18 +131,18 @@ export async function render(root, meta) {
     if (!sv) return;
     const t = tokens();
     const v = meta.byId[sv.id];
-    const swatches = el("div", { class: "swatches", role: "radiogroup", "aria-label": "Color" },
+    const swatches = el("div", { class: "swatches", role: "radiogroup", "aria-label": tr("ex.colour") },
       ...t.series.map((c, k) => {
         const b = el("button", { type: "button", class: "swatch", role: "radio", "aria-checked": String(sv.color === k),
-          "aria-label": `Color ${k + 1}`, style: `background:${c}` });
+          "aria-label": tr("ex.colourN", { n: k + 1 }), style: `background:${c}` });
         b.addEventListener("click", () => { sv.color = k; refreshChips(); update(); });
         return b;
       }));
     editor.append(el("strong", {}, v.name),
-      segmented("Tipo de gráfico", TYPES.filter((ty) => v.kind !== "direction" || ty.value === "p" || ty.value === "l"), sv.type,
+      segmented(tr("ex.chartType"), TYPES.filter((ty) => v.kind !== "direction" || ty.value === "p" || ty.value === "l"), sv.type,
         (val) => { sv.type = val; refreshChips(); update(); }),
-      el("div", { class: "control" }, el("span", { class: "label" }, "Color"), swatches),
-      el("button", { type: "button", class: "btn btn-ghost", style: "align-self:flex-end" }, "Listo"));
+      el("div", { class: "control" }, el("span", { class: "label" }, tr("ex.colour")), swatches),
+      el("button", { type: "button", class: "btn btn-ghost", style: "align-self:flex-end" }, tr("ex.done")));
     editor.lastChild.addEventListener("click", () => { state.editing = null; refreshChips(); });
   }
 
@@ -219,9 +216,9 @@ function indexRange(state) {
 
 // ------------------------------------------------------------------ picker
 function buildPicker(meta, state, onChange) {
-  const search = el("input", { type: "search", placeholder: "Buscar variable (ej. lluvia, viento, suelo)…", "aria-label": "Buscar variable" });
+  const search = el("input", { type: "search", placeholder: tr("ex.searchHint"), "aria-label": tr("ex.search") });
   const note = el("span", { class: "small muted", "aria-live": "polite" });
-  const done = el("button", { type: "button", class: "btn" }, "Listo");
+  const done = el("button", { type: "button", class: "btn" }, tr("ex.done"));
   const cols = el("div", { class: "picker-cols" });
   const node = el("div", { class: "picker-panel", hidden: true },
     el("div", { class: "picker-top" }, search, note, done), cols);
@@ -269,7 +266,7 @@ function buildPicker(meta, state, onChange) {
       input.checked = state.vars.some((x) => x.id === id);
       input.disabled = !input.checked && state.vars.length >= MAX_VARS;
     }
-    note.textContent = `${state.vars.length} de ${MAX_VARS} elegidas`;
+    note.textContent = tr("ex.chosen", { n: state.vars.length, max: MAX_VARS });
   }
   refresh();
   return api;
@@ -287,12 +284,10 @@ function swatchKey(type, color) {
 }
 
 // ------------------------------------------------------------------ chart
-const RES_TEXT = {
-  day: { mean: "valores diarios", sum: "valores diarios", circular: "valores diarios" },
-  week: { mean: "media semanal", sum: "total semanal", circular: "dirección media semanal" },
-  month: { mean: "media mensual", sum: "total mensual", circular: "dirección media mensual" },
-  year: { mean: "media anual", sum: "total anual", circular: "dirección media anual" },
-};
+/** What each point is at this resolution: "valores diarios", "total mensual"... */
+function resText(res, how) {
+  return tr(res === "day" ? "ex.agg.day" : `ex.agg.${res}.${how}`);
+}
 
 function draw(chart, legend, help, footSlot, state, meta, byId) {
   const t = tokens();
@@ -317,11 +312,11 @@ function draw(chart, legend, help, footSlot, state, meta, byId) {
   const yAxis = axes.map((a) => {
     const offset = (a.side === "left" ? li++ : ri++) * AXIS_GAP;
     const isDir = a.v.kind === "direction";
-    const unit = isDir ? "dirección" : anom ? `Δ ${a.v.unit}` : a.v.unit;
+    const unit = isDir ? tr("ex.axis.direction") : anom ? `Δ ${a.v.unit}` : a.v.unit;
     return isDir
       ? valueAxis(t, { position: a.side, offset, min: 0, max: 360, interval: 90, scale: false, name: unit, splitLine: { show: a === axes[0] },
         nameTextStyle: { color: t.text2, fontSize: 11, align: a.side === "left" ? "right" : "left" },
-        axisLabel: { color: t.text2, fontSize: 11, formatter: (d) => ({ 0: "N", 90: "E", 180: "S", 270: "O", 360: "N" }[d]) } })
+        axisLabel: { color: t.text2, fontSize: 11, formatter: (d) => ({ 0: DIRS[0], 90: DIRS[4], 180: DIRS[8], 270: DIRS[12], 360: DIRS[0] }[d]) } })
       : valueAxis(t, { position: a.side, offset, name: unit, splitLine: { show: a === axes[0], lineStyle: { color: t.grid } },
         nameTextStyle: { color: t.text2, fontSize: 11, align: a.side === "left" ? "right" : "left" } });
   });
@@ -336,7 +331,7 @@ function draw(chart, legend, help, footSlot, state, meta, byId) {
     const isDir = v.kind === "direction";
     const base = anom && !isDir ? anomalies(raw, meta.baseline) : raw;
     const s = resample(base, i0, i1, state.res, v.resample);
-    notes.add(RES_TEXT[state.res][v.resample]);
+    notes.add(resText(state.res, v.resample));
     s.x.forEach((x, k) => {
       if (!table.has(x)) table.set(x, {});
       table.get(x)[sv.id] = s.y[k];
@@ -357,7 +352,7 @@ function draw(chart, legend, help, footSlot, state, meta, byId) {
         lo = s.x.map((x) => mc[new Date(x).getUTCMonth() + 1].p10);
         hi = s.x.map((x) => mc[new Date(x).getUTCMonth() + 1].p90);
       }
-      series.push(...bandSeries(s.x, lo, hi, t.surface3).map((b) => ({ ...b, yAxisIndex })));
+      series.push(...bandSeries(s.x, lo, hi, t.surface3, BAND).map((b) => ({ ...b, yAxisIndex })));
     }
 
     const common = { name: v.name, yAxisIndex, data, emphasis: { disabled: true }, z: 3 };
@@ -378,9 +373,10 @@ function draw(chart, legend, help, footSlot, state, meta, byId) {
     // a zero line on each numeric axis
     axes.forEach((a, k) => {
       if (a.v.kind === "direction") return;
-      const first = series.find((s) => s.yAxisIndex === k && !String(s.name).startsWith("Rango"));
+      const first = series.find((s) => s.yAxisIndex === k && !String(s.name).startsWith(BAND));
       if (first) first.markLine = { silent: true, symbol: "none", lineStyle: { color: t.text2, type: [6, 4], width: 1.5 },
-        label: { show: k === 0, formatter: `normal ${meta.baseline[0]}–${meta.baseline[1]}`, color: t.text2, fontSize: 11, position: "insideEndTop" }, data: [{ yAxis: 0 }] };
+        label: { show: k === 0, formatter: tr("ex.zeroLine", { a: meta.baseline[0], b: meta.baseline[1] }), color: t.text2, fontSize: 11,
+          position: "insideEndTop" }, data: [{ yAxis: 0 }] };
     });
   }
 
@@ -399,7 +395,7 @@ function draw(chart, legend, help, footSlot, state, meta, byId) {
       handleStyle: { color: t.surface, borderColor: t.axis }, moveHandleStyle: { color: t.axis } },
   ];
   option.tooltip.formatter = (params) => {
-    const list = (Array.isArray(params) ? params : [params]).filter((p) => !String(p.seriesName).startsWith("Rango"));
+    const list = (Array.isArray(params) ? params : [params]).filter((p) => !String(p.seriesName).startsWith(BAND));
     if (!list.length) return "";
     const x = list[0].value[0];
     const node = el("div", { class: "tt" }, el("div", { class: "tt-title" }, fmtDate(x, state.res)));
@@ -416,29 +412,28 @@ function draw(chart, legend, help, footSlot, state, meta, byId) {
   chart.setOption(option, true);
 
   // legend (HTML: names stay text-coloured, the key carries the colour)
+  const baseYears = { a: meta.baseline[0], b: meta.baseline[1] };
   legend.replaceChildren(...state.vars.map((sv) => {
     const v = meta.byId[sv.id];
     return el("span", { class: "legend-item" }, swatchKey(sv.type, t.series[sv.color]), `${v.name}${v.unit ? ` (${anom && v.kind !== "direction" ? "Δ " : ""}${v.unit})` : ""}`);
-  }), ...(series.some((s) => s.name === "Rango normal")
-    ? [el("span", { class: "legend-item" }, el("i", { class: "key-band" }), `Rango normal: 8 de cada 10 ${state.res === "day" ? "días" : "meses"} de ${meta.baseline[0]}–${meta.baseline[1]}`)]
+  }), ...(series.some((s) => s.name === BAND)
+    ? [el("span", { class: "legend-item" }, el("i", { class: "key-band" }), tr("ex.legend.band", { res: state.res, ...baseYears }))]
     : []));
-  const what = `${[...notes].join(" · ")}${anom ? ` · diferencia con lo normal ${meta.baseline[0]}–${meta.baseline[1]}` : ""}`;
-  help.textContent = `${what[0].toUpperCase()}${what.slice(1)}. Cada unidad tiene su propio eje. `
-    + (COARSE ? "Usa la barra de abajo para acercar un período."
-      : "Arrastra sobre el gráfico para acercar un período; con Shift, arrástralo para moverte. Doble clic para ver todo.");
+  const what = `${[...notes].join(" · ")}${anom ? ` · ${tr("ex.help.diff", baseYears)}` : ""}`;
+  help.textContent = `${what[0].toUpperCase()}${what.slice(1)}. ${tr("ex.help.axes")} ${tr(COARSE ? "ex.help.touch" : "ex.help.mouse")}`;
 
   // table and CSV of exactly what is shown
   const xs = [...table.keys()].sort((a, b) => a - b);
-  const cols = ["Fecha", ...state.vars.map((sv) => {
+  const cols = [tr("ex.col.date"), ...state.vars.map((sv) => {
     const v = meta.byId[sv.id];
-    return `${v.name}${anom && v.kind !== "direction" ? " (anomalía)" : ""}${v.unit ? ` [${v.unit}]` : ""}`;
+    return `${v.name}${anom && v.kind !== "direction" ? ` (${tr("ex.col.anomaly")})` : ""}${v.unit ? ` [${v.unit}]` : ""}`;
   })];
   const rows = () => xs.map((x) => [isoDate(x), ...state.vars.map((sv) => {
     const y = table.get(x)[sv.id];
     return y === undefined || Number.isNaN(y) ? "" : +y.toFixed(meta.byId[sv.id].decimals + (state.res === "day" ? 0 : 1));
   })]);
   footSlot.replaceChildren(chartFooter({
-    note: anom ? `anomalía respecto de ${meta.baseline[0]}–${meta.baseline[1]}` : "",
+    note: anom ? tr("ex.note.anom", baseYears) : "",
     onTable: () => tableView(cols, rows().map((r) => [fmtDate(Date.parse(r[0] + "T00:00:00Z"), state.res), ...r.slice(1).map(String)])),
     onCSV: () => downloadCSV(`clima-scz_${state.vars.map((sv) => sv.id).join("-")}_${state.res}.csv`, cols, rows()),
   }));

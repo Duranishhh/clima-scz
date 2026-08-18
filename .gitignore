@@ -9,6 +9,8 @@ data/raw/
 
 # Generated for the portal by the GitHub Action (`pipeline.build_web`, `analysis.compute`)
 web/data/
+# English shell, generated from web/index.html by pipeline.build_web
+web/en/
 
 # Local notes and machine-specific files
 docs/*.txt

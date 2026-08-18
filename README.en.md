@@ -6,7 +6,7 @@
 [![Data: CC BY 4.0](https://img.shields.io/badge/data-CC%20BY%204.0-blue)](https://creativecommons.org/licenses/by/4.0/)
 [![Code: MIT](https://img.shields.io/badge/code-MIT-lightgrey)](LICENSE)
 
-**Portal: https://duranzzz.github.io/clima-scz/** (in Spanish)
+**Portal: https://duranzzz.github.io/clima-scz/en/** (English) · https://duranzzz.github.io/clima-scz/ (Spanish) (in Spanish)
 
 An open portal with **57 daily climate variables** for Santa Cruz de la Sierra, Bolivia, from 1979 to today: temperature, rain, wind, sun, humidity, pressure, clouds, soil and more. **It updates itself every morning**, and anyone can explore, compare and analyse the data without writing code.
 
@@ -69,15 +69,17 @@ pipeline/            download, aggregation, validation and portal files (Python)
   backfill.py        full historical download (once)
   update.py          daily incremental update
   build_daily.py     hourly -> data/daily.csv
-  build_web.py       data/daily.csv -> web/data/*.json
+  build_web.py       data/daily.csv -> web/data/*.json, and the English page web/en/
   build_map.py       city map from OpenStreetMap -> web/assets/scz-map.svg
 tools/build_art.py   background line art (toborochi, sun, storm, swallows) -> web/assets/art.svg
+tools/check_i18n.mjs checks that every portal text has its English translation
 analysis/            the portal's analysis
   compute.py         analysis figures (runs daily)
   validation.py      station comparison (one-off study)
   figures.py         static figures, social image and carousel
 data/                daily.csv and hourly climatologies (versioned)
 web/                 the portal: HTML, CSS and JavaScript with no build step
+  i18n/es, i18n/en   every portal text, by section, in Spanish and English
 docs/es, docs/en     methodology in Spanish and English
 .github/workflows/   daily update and deployment
 ```
@@ -105,4 +107,6 @@ The code is [MIT](LICENSE).
 
 ## Language convention
 
-The portal and documentation are in Spanish, because the project is about Santa Cruz. There is a full English translation ([README.en.md](README.en.md), [docs/en](docs/en/)). Code, file and variable names, and commit messages are in English. Both versions of each document are updated in the same commit.
+The portal and documentation are in Spanish, because the project is about Santa Cruz. There is a full English translation: the portal at [/en/](https://duranzzz.github.io/clima-scz/en/), [README.en.md](README.en.md) and [docs/en](docs/en/). Code, file and variable names, and commit messages are in English. Both versions of each document are updated in the same commit.
+
+**How the portal is translated.** The code holds no text: every visible text has a key in `web/i18n/es/<section>.js` and is shown with `tr("key")`. To add a text, write it in Spanish under a new key; until it is translated, the English page shows the Spanish text in that spot, so it never breaks. On every deploy, `tools/check_i18n.mjs` warns about keys missing from `web/i18n/en/` and keys left over there. Dates and numbers are formatted for each language (`web/js/format.js`), and the English names and descriptions of the variables live in `pipeline/catalog.py`. Each language has its own address, linked with `hreflang` for search engines.

@@ -1,0 +1,258 @@
+// Analysis page. Sentences built from data are functions, so each language owns
+// its grammar; numbers and dates arrive already formatted.
+
+// Verbs for a trend that goes up / down, chosen by the subject of the sentence.
+const VERBS = {
+  rose: ["subió", "bajó"],
+  rise: ["suben", "bajan"],
+  grow: ["aumenta", "disminuye"],
+  gain: ["gana", "pierde"],
+  onset: ["se atrasa", "se adelanta"],
+  spell: ["se alarga", "se acorta"],
+  balance: ["mejora", "empeora"],
+};
+
+export default {
+  // ---------------------------------------------------------------- shared
+  "an.pval": ({ p, small }) => (small ? "p < 0,001" : `p = ${p}`),
+  "an.pct": ({ v }) => `${v} %`,
+  "an.trend": ({ kind, dir, value, unit, p }) => {
+    if (dir === "nodata") return "no tiene datos suficientes para estimar una tendencia";
+    if (dir === "flat") return `no muestra una tendencia clara (${value} ${unit} por década, ${p}, no significativa)`;
+    return `${VERBS[kind][dir === "up" ? 0 : 1]} ${value} ${unit} por década (${p})`;
+  },
+  "an.unit.days": "días",
+  "an.unit.perYear": "por año",
+  "an.months.range": ({ a, b }) => `de ${a} a ${b}`,
+  "an.months.list": ({ list }) => `en ${list}`,
+  "an.chapter": ({ n }) => `Capítulo ${n}`,
+  "an.col.month": "Mes",
+  "an.col.rainMm": "Lluvia (mm)",
+  "an.max": "Máxima",
+  "an.mean": "Media",
+  "an.min": "Mínima",
+  "an.anomaly": ({ v }) => `anomalía ${v} °C`,
+
+  // ---------------------------------------------------------------- intro
+  "an.title": "Qué dicen los datos",
+  "an.lead": ({ years, y0, y1 }) => `Un recorrido por ${years} años del clima de Santa Cruz de la Sierra (${y0}–${y1}), con los datos de este portal. `
+    + "Cada cifra se recalcula sola cuando llegan datos nuevos. Las tendencias se estiman con la pendiente de Theil-Sen y la prueba de Mann-Kendall; "
+    + "se llaman \"significativas\" cuando p < 0,05.",
+  "an.find.temp": ({ a, b }) => `cambio de la temperatura media, ${a}–${b}`,
+  "an.find.nights": ({ a, b }) => `noches cálidas por año (${a} frente a ${b})`,
+  "an.find.rain": ({ a, b, sig }) => `cambio de la lluvia anual, ${a}–${b}${sig ? "" : " (no significativo)"}`,
+  "an.find.surazos": ({ n }) => `${n} por año`,
+  "an.find.surazosLabel": ({ season }) => `surazos en promedio, sobre todo ${season}`,
+  "an.toc": "Capítulos",
+  "an.toc.calor": "1. Calentamiento",
+  "an.toc.lluvia": "2. Lluvia",
+  "an.toc.surazos": "3. Surazos",
+  "an.toc.viento": "4. Viento",
+  "an.toc.sol": "5. Sol",
+  "an.toc.suelo": "6. Agua y suelo",
+  "an.toc.validacion": "7. ¿Son confiables?",
+  "an.toc.resumen": "En resumen",
+
+  // ---------------------------------------------------------------- 1. warming
+  "an.ch1.title": ({ warming }) => (warming ? "Sí, Santa Cruz se está calentando" : "¿Santa Cruz se está calentando?"),
+  "an.ch1.annualMean": "Temperatura media anual",
+  "an.ch1.c1.sub": ({ base, mean }) => `Cada punto es un año. Línea discontinua: tendencia. Línea gris: promedio ${base} (${mean} °C).`,
+  "an.ch1.c2.title": "Noches cálidas por año",
+  "an.ch1.c2.sub": ({ base }) => `Días cuya mínima supera el percentil 90 de ${base} para esa fecha. Por definición, en ${base} hubo ~36 por año.`,
+  "an.ch1.warmNights": "Noches cálidas",
+  "an.ch1.warmNightsLower": "noches cálidas",
+  "an.ch1.p1": ({ trend, from, to, sig, total, warmer, decades, top3 }) => `La temperatura media anual ${trend} entre ${from} y ${to}`
+    + (sig ? `: ${total} °C en total. ` : ". ")
+    + `${warmer ? "Cada década fue más cálida que la anterior" : "La temperatura media por década fue"}: ${decades}. `
+    + `Los tres años más calurosos del registro son ${top3}.`,
+  "an.ch1.decade": ({ value, decade, first }) =>
+    `${value} °C ${decade.endsWith("s") ? `${first ? "en la década de" : "en la de"} ${decade.slice(0, 4)}` : `en ${decade}`}`,
+  "an.ch1.p2": ({ tx, tn }) => `Las máximas ${tx} y las mínimas ${tn}. `,
+  "an.ch1.seasons": ({ dryFaster, dry, wet }) => `El calentamiento de las máximas es mayor en la época ${dryFaster ? "seca (mayo–septiembre)" : "lluviosa (noviembre–marzo)"}: `
+    + `${dry} °C por década en la seca y ${wet} °C en la lluviosa. `,
+  "an.ch1.txCaution": "Ojo con las máximas: el termómetro del aeropuerto muestra que suben bastante más despacio que en el reanálisis (capítulo 7). "
+    + "La media y las mínimas, en cambio, coinciden con lo que midió la estación.",
+  "an.ch1.p3": ({ base, first, last, warm0, warm1, cold0, cold1, hot0, hot1, overstated }) =>
+    `Donde más se nota es en los extremos. Una "noche cálida" es una cuya mínima está entre el 10 % más alto de lo que era normal para esa fecha en ${base}. `
+    + `En ${first} había ${warm0} por año; en ${last}, ${warm1}. `
+    + `Las noches frías bajaron de ${cold0} a ${cold1} por año. `
+    + `Con la misma regla, los días muy calurosos pasaron de ${hot0} a ${hot1} por año`
+    + (overstated ? ", aunque esa cifra probablemente exagera el cambio real por lo que se ve en el capítulo 7." : "."),
+  "an.ch1.meanTemp": "Temperatura media",
+  "an.ch1.col.mean": "Media (°C)",
+  "an.ch1.col.max": "Máxima media (°C)",
+  "an.ch1.col.min": "Mínima media (°C)",
+  "an.ch1.col.cold": "Noches frías",
+  "an.ch1.col.hot": "Días muy calurosos",
+
+  // ---------------------------------------------------------------- 2. rain
+  "an.ch2.title": ({ drying }) => (drying ? "La lluvia: concentrada, y cada vez menos" : "La lluvia: mucha, pero concentrada"),
+  "an.ch2.c1.title": "Lluvia de cada mes en un año normal",
+  "an.ch2.c1.sub": ({ base }) => `Promedio ${base}. La línea vertical va del 10 % de los años más secos al 10 % más lluviosos.`,
+  "an.ch2.c2.title": "Lluvia de cada año",
+  "an.ch2.c2.sub": ({ base, total }) => `Total anual. Línea gris: promedio ${base} (${total} mm).`,
+  "an.ch2.annualRain": "Lluvia anual",
+  "an.ch2.annualRainLower": "lluvia anual",
+  "an.ch2.p1": ({ total, share, wettest, wetMm, driest, dryMm }) =>
+    `En un año normal caen unos ${total} mm, pero no se reparten: casi dos tercios (${share} %) llegan entre noviembre y marzo. `
+    + `${wettest} es el mes más lluvioso (${wetMm} mm) y ${driest} el más seco (${dryMm} mm).`,
+  "an.ch2.p2": ({ trend, sig, diff, less, from }) => `La lluvia total del año ${trend}`
+    + (sig ? `: unos ${diff} mm ${less ? "menos" : "más"} que en ${from}. ` : ". "),
+  "an.ch2.seasons": ({ dryNormal, dry, wet }) => `Por épocas, la seca (mayo–septiembre, ${dryNormal} mm en un año normal) ${dry}, `
+    + `y la lluvia de la época lluviosa ${wet}. `,
+  "an.ch2.onset": ({ date, trend }) => `Las lluvias regulares empiezan, en mediana, alrededor del ${date}, y ese inicio ${trend}.`,
+  "an.ch2.p3": ({ wetYear, wetTotal, dryYear, dryTotal, recordDate, record, rx1day, spell }) =>
+    `De un año a otro la variación es enorme: ${wetYear} fue el más lluvioso (${wetTotal} mm) y ${dryYear} el más seco (${dryTotal} mm). `
+    + `El día más lluvioso del registro fue el ${recordDate}, con ${record} mm. `
+    + `En cambio, la lluvia del día más lluvioso de cada año ${rx1day}, `
+    + `y la racha seca más larga de cada año ${spell}.`,
+  "an.ch2.note": "La lluvia es la variable menos precisa del reanálisis: depende de tormentas de pocos kilómetros que el modelo no resuelve, "
+    + "y la estación del aeropuerto casi no tiene meses completos para comprobarla. Las tendencias de este capítulo son indicativas.",
+  "an.ch2.normalRain": "Lluvia normal",
+  "an.ch2.range": "Rango",
+  "an.ch2.tipNormal": ({ a, b }) => `normal (${a}–${b} mm)`,
+  "an.ch2.col.normal": "Normal (mm)",
+  "an.ch2.col.p10": "Año seco, p10 (mm)",
+  "an.ch2.col.p90": "Año lluvioso, p90 (mm)",
+  "an.ch2.col.spell": "Racha seca más larga (días)",
+  "an.ch2.col.rx1day": "Día más lluvioso (mm)",
+
+  // ---------------------------------------------------------------- 3. surazos
+  "an.ch3.title": "Surazos: el frío que llega del sur",
+  "an.ch3.c1.title": "Surazos por mes",
+  "an.ch3.c1.sub": ({ y0, y1, n }) => `Total de ${y0}–${y1}: ${n} surazos detectados.`,
+  "an.ch3.c2.title": "Qué pasa durante un surazo",
+  "an.ch3.c2.sub": "Promedio de todos los surazos detectados, desde 3 días antes hasta 6 días después de su llegada.",
+  "an.ch3.c3.title": "La presión durante un surazo",
+  "an.ch3.c3.sub": "Mismo promedio, para la presión a nivel del mar: el aire frío es más denso y la presión sube.",
+  "an.ch3.p1": "Un surazo es la entrada de aire frío desde el sur, que avanza desde la Argentina por el este de los Andes. En Santa Cruz se siente como un cambio brusco: "
+    + "el viento gira al sur, la temperatura cae varios grados en horas y el cielo suele cubrirse.",
+  "an.ch3.p2": ({ drop, rise, perYear, peak, meanDrop }) =>
+    `Para contarlos se marcó como surazo cada día en que, respecto del anterior, la temperatura media cae al menos ${drop} °C, `
+    + `el viento dominante viene del sur (entre sureste y suroeste) y la presión sube al menos ${rise} hPa. `
+    + `Con esa regla llegan ${perYear} surazos por año en promedio, sobre todo en ${peak}. `
+    + `Entre el día anterior y el más frío de los tres siguientes, la temperatura media baja en promedio ${meanDrop} °C.`,
+  "an.ch3.p3": ({ trend, first, last }) => `¿Llegan menos que antes? El número de surazos por año ${trend}: `
+    + `${first} por año en la primera década y ${last} en la última. El calentamiento no los hizo desaparecer. Los más intensos del registro:`,
+  "an.ch3.col.date": "Fecha de llegada",
+  "an.ch3.col.before": "Media antes (°C)",
+  "an.ch3.col.after": "Media después (°C)",
+  "an.ch3.col.drop": "Caída (°C)",
+  "an.ch3.col.min": "Mínima (°C)",
+  "an.ch3.series": "Surazos",
+  "an.ch3.seriesLower": "surazos",
+  "an.ch3.arrival": "llegada",
+  "an.ch3.arrivalDay": "Día de llegada",
+  "an.ch3.day": "Día {d}",
+  "an.ch3.pressure": "Presión",
+  "an.ch3.meanPressure": "presión media",
+
+  // ---------------------------------------------------------------- 4. wind
+  "an.ch4.title": "El viento: norte casi siempre, sur cuando llega el frío",
+  "an.ch4.c1.title": "De dónde viene el viento",
+  "an.ch4.c1.sub": "Porcentaje de horas por dirección, 1991–2020. Cada época suma 100 %.",
+  "an.ch4.p1": ({ north, south, drySouth, wetSpeed, drySpeed, gust, gustDate }) =>
+    `El viento dominante en Santa Cruz es del norte. En la época lluviosa viene del norte (de noroeste a noreste) el ${north} % de los días `
+    + `y del sur solo el ${south} %. En la época seca, con los surazos, el viento sur sube al ${drySouth} % de los días `
+    + `y la velocidad media pasa de ${wetSpeed} a ${drySpeed} km/h. `
+    + `La ráfaga más fuerte del registro fue de ${gust} km/h, el ${gustDate}.`,
+  "an.ch4.p2": ({ trend }) => `La velocidad media del viento ${trend}.`,
+  "an.ch4.rainy": "Época lluviosa",
+  "an.ch4.dry": "Época seca",
+  "an.ch4.from": ({ dir }) => `Del ${dir}`,
+  "an.ch4.col.dir": "Dirección",
+  "an.ch4.col.rainy": "Época lluviosa (%)",
+  "an.ch4.col.dry": "Época seca (%)",
+
+  // ---------------------------------------------------------------- 5. sun
+  "an.ch5.title": "Sol: energía de sobra",
+  "an.ch5.c1.title": "Energía solar por día, mes a mes",
+  "an.ch5.c1.sub": ({ base }) => `Radiación global media, en kWh por metro cuadrado y por día, ${base}.`,
+  "an.ch5.p1": ({ day, year }) => `Cada metro cuadrado de suelo en Santa Cruz recibe en promedio ${day} kWh de energía solar por día, unos ${year} kWh al año.`,
+  "an.ch5.p2": ({ best, bestSw, bestCloud, clearest, clearCloud, clearSw, worst, worstSw }) =>
+    `Lo curioso es cuándo. El mes con más energía es ${best} (${bestSw} kWh/m² por día), aunque es de los más nublados `
+    + `(${bestCloud} % de nubosidad media). ${clearest} es el mes más despejado `
+    + `(${clearCloud} %) y recibe menos: ${clearSw} kWh/m². El mínimo es ${worst} (${worstSw}). `
+    + "Pesa más la altura del sol que las nubes: en verano el sol del mediodía está casi vertical sobre Santa Cruz y, aun entre nubes, "
+    + "entrega mucha más energía que el sol bajo del invierno.",
+  "an.ch5.radiation": "Radiación",
+  "an.ch5.tip": ({ cloud }) => `por día · ${cloud} % de nubosidad`,
+  "an.ch5.col.sw": "Radiación (kWh/m² por día)",
+  "an.ch5.col.kt": "Índice de claridad",
+  "an.ch5.col.cloud": "Nubosidad (%)",
+
+  // ---------------------------------------------------------------- 6. water and soil
+  "an.ch6.title": "Agua y suelo: la atmósfera pide más",
+  "an.ch6.c1.title": "Lluvia y demanda de agua de la atmósfera",
+  "an.ch6.c1.sub": "Lluvia anual frente a la evapotranspiración de referencia (el agua que pediría un pasto bien regado).",
+  "an.ch6.c2.title": "Humedad del suelo al final de la época seca",
+  "an.ch6.c2.sub": "Promedio de agosto a octubre, capa de 28 cm a 1 m.",
+  "an.ch6.rain": "Lluvia",
+  "an.ch6.et0": "Evapotranspiración de referencia",
+  "an.ch6.soil": "Humedad del suelo",
+  "an.ch6.p1": ({ et0, trend, vpd }) =>
+    `La atmósfera de Santa Cruz "pide" cada año unos ${et0} mm de agua (evapotranspiración de referencia), más de lo que llueve en un año normal. `
+    + `Esa demanda ${trend}, empujada por el calor y por un aire más seco: `
+    + `el déficit de presión de vapor ${vpd}.`,
+  "an.ch6.p2": ({ trend, sig, diff, less, from }) => `El resultado es un balance hídrico (lluvia menos demanda) que ${trend}`
+    + (sig ? `: unos ${diff} mm por año ${less ? "menos" : "más"} que en ${from}. ` : ". "),
+  "an.ch6.soilTrend": ({ trend }) => `Al final de la época seca, la humedad del suelo entre 28 cm y 1 m ${trend}. `,
+  "an.ch6.driest": ({ years, recent }) => `Los cinco años con el suelo más seco fueron ${years}`
+    + (recent >= 3 ? `: ${recent} de ellos en la última década.` : "."),
+  "an.ch6.col.et0": "Evapotranspiración (mm)",
+  "an.ch6.col.balance": "Balance (mm)",
+
+  // ---------------------------------------------------------------- 7. validation
+  "an.ch7.title": "¿Qué tan confiables son estos datos?",
+  "an.ch7.cm.title": "Temperatura media: reanálisis y estación, año por año",
+  "an.ch7.cm.sub": "Anomalía anual respecto del promedio de cada fuente, usando solo los días en que ambas tienen dato.",
+  "an.ch7.cx.title": "Temperatura máxima: reanálisis y estación",
+  "an.ch7.cx.sub": "Lo mismo para la máxima, donde las dos fuentes difieren más.",
+  "an.ch7.era5": "ERA5 (este portal)",
+  "an.ch7.station": ({ name }) => `Estación ${name}`,
+  "an.ch7.p1": ({ km, source, nMax, nMin }) =>
+    `Para comprobarlo se comparó el reanálisis con el registro de la estación del aeropuerto El Trompillo, a ${km} km del punto del portal `
+    + `(${source}). Solo se usan los días en que ambos tienen dato: ${nMax} días de temperatura máxima y media, y ${nMin} de mínima.`,
+  "an.ch7.p2": ({ rMean, rMin, rMax, minNil, minBias, maxBias, maxLower }) =>
+    `Día a día, el reanálisis sigue muy de cerca al termómetro real: la correlación es de ${rMean} para la media, ${rMin} para la mínima y ${rMax} para la máxima. `
+    + `Las mínimas coinciden casi exactamente (diferencia media ${minNil ? "prácticamente nula" : `de ${minBias} °C`}), `
+    + `pero las máximas del reanálisis son ${maxBias} °C ${maxLower ? "más bajas" : "más altas"} en promedio. `
+    + "Es lo esperable de un modelo que promedia una celda de varios kilómetros, con campo alrededor, frente a un termómetro en medio de una ciudad que se calienta de día.",
+  "an.ch7.p3": ({ meanEra, meanSt, agree, minEra, minSt, maxEra, maxSt, overstated }) =>
+    `Lo más importante es si las tendencias coinciden. Para la temperatura media, sí: ${meanEra} °C por década en el reanálisis y `
+    + `${meanSt} °C en la estación${agree ? ", prácticamente lo mismo" : ""}. `
+    + `Para la mínima, ${minEra} y ${minSt} °C. `
+    + `Para la máxima, no: el reanálisis sube ${maxEra} °C por década y la estación ${maxSt}. `
+    + (overstated ? "Por eso este análisis se apoya en la temperatura media y en las noches, y trata con cautela las cifras de máximas." : ""),
+  "an.ch7.note": ({ months }) => "Por el sesgo de las máximas, todos los umbrales de calor y frío del portal son relativos a cada fecha (percentiles) "
+    + "y no valores fijos como \"35 °C\". "
+    + `La lluvia no se pudo validar: en GHCN-Daily la estación solo tiene ${months} meses con lluvia registrada casi todos los días.`,
+  "an.ch7.stationShort": "Estación",
+  "an.ch7.tipStation": ({ n }) => `estación (${n} días)`,
+  "an.ch7.footNote": "estación: NOAA GHCN-Daily vía Meteostat",
+  "an.ch7.col.meanEra": "Media ERA5",
+  "an.ch7.col.meanSt": "Media estación",
+  "an.ch7.col.maxEra": "Máxima ERA5",
+  "an.ch7.col.maxSt": "Máxima estación",
+  "an.ch7.col.days": "Días",
+
+  // ---------------------------------------------------------------- summary
+  "an.sum.kicker": "Para cerrar",
+  "an.sum.title": "En resumen",
+  "an.sum.warming": ({ warming, total, from, to, confirmed, warm0, warm1 }) => (warming
+    ? `Santa Cruz se calentó ${total} °C entre ${from} y ${to}${confirmed ? ", y el termómetro del aeropuerto lo confirma" : ""}. `
+    : "La temperatura media no muestra un calentamiento claro en el período. ")
+    + `Las noches cálidas pasaron de ${warm0} a ${warm1} por año.`,
+  "an.sum.rain": ({ total, trend }) => `Llueve ${total} mm en un año normal, casi dos tercios entre noviembre y marzo. La lluvia anual ${trend}.`,
+  "an.sum.water": ({ trend, drying }) =>
+    `La demanda de agua de la atmósfera ${trend}, y los suelos terminan la época seca ${drying ? "cada vez más secos" : "sin una tendencia clara"}.`,
+  "an.sum.surazos": ({ n, season, changed }) =>
+    `Llegan unos ${n} surazos por año, sobre todo ${season}, y su frecuencia ${changed ? "cambió" : "no cambió de forma clara"}.`,
+  "an.sum.sun": ({ sw }) => `Hay sol de sobra: ${sw} kWh/m² por día en promedio, con el máximo en pleno verano.`,
+  "an.end.before": "¿Quieres comprobarlo tú? Todo lo de esta página se puede reproducir en el ",
+  "an.end.lab": "Laboratorio",
+  "an.end.middle": " o con los datos de la sección ",
+  "an.end.data": "Datos",
+  "an.end.after": ".",
+  "an.end.computed": ({ date }) => `Análisis calculado con datos hasta el ${date}.`,
+};

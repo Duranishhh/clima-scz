@@ -64,6 +64,10 @@ jobs:
           python -m pipeline.build_web
           python -m analysis.compute
 
+      # Lists texts that still need an English translation; warns, never fails.
+      - name: Check translations
+        run: node tools/check_i18n.mjs
+
       - uses: actions/configure-pages@v6
 
       - uses: actions/upload-pages-artifact@v5
