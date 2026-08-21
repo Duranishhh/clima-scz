@@ -13,6 +13,7 @@ const routes = {
   laboratorio: () => import("./views/lab.js"),
   analisis: () => import("./views/analysis.js"),
   datos: () => import("./views/datos.js"),
+  "tu-dia": () => import("./views/day.js"),
 };
 
 const app = document.getElementById("app");
@@ -34,6 +35,9 @@ async function render({ force = false } = {}) {
   document.querySelectorAll(".site-nav a").forEach((a) => {
     const active = (a.dataset.route === "inicio" ? "" : a.dataset.route) === key;
     if (active) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    // On narrow screens the sections scroll sideways: bring the current one into view.
+    const nav = a.parentElement;
+    if (active && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = a.offsetLeft - (nav.clientWidth - a.offsetWidth) / 2;
   });
 
   try {
@@ -92,24 +96,6 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
 });
 
 // ------------------------------------------------------------------ font trial
-// ?fuente=<key> swaps the interface font, loaded from Google Fonts only for the
-// trial, so candidates can be compared on the real page. The chosen one gets
-// self-hosted in web/fonts and this switch can be removed.
-const FONT_TRIALS = {
-  instrument: "Instrument Sans", bricolage: "Bricolage Grotesque", geologica: "Geologica",
-  schibsted: "Schibsted Grotesk", funnel: "Funnel Sans", archivo: "Archivo", host: "Host Grotesk",
-};
-function fontTrial() {
-  const key = new URLSearchParams(location.search).get("fuente");
-  const family = FONT_TRIALS[key];
-  if (!family || key === "instrument") return;
-  const link = document.createElement("link");
-  link.rel = "stylesheet";
-  link.href = `https://fonts.googleapis.com/css2?family=${family.replace(/ /g, "+")}:wght@400;500;600;700&display=swap`;
-  document.head.append(link);
-  document.documentElement.style.setProperty("--font", `"${family}", system-ui, sans-serif`);
-}
-
 // ------------------------------------------------------------------ language
 // Each language has its own URL (/clima-scz/ and /clima-scz/en/), as search
 // engines expect. The switch keeps the current view, and an explicit choice is
@@ -137,7 +123,6 @@ function redirectToChosenLanguage() {
 
 // ------------------------------------------------------------------ chrome
 function decorate() {
-  fontTrial();
   languageSwitch();
   toggle.setAttribute("aria-label", tr("theme.toggle"));
   toggle.title = tr("theme.toggle");
@@ -159,7 +144,7 @@ async function livePill() {
   try {
     const obs = await getObservation();
     if (!obs) return;
-    pill.replaceChildren(el("i", { class: "live-dot" }), el("b", {}, `${fmtNum(obs.temp, 0)}°`), tr("live.pill"));
+    pill.replaceChildren(el("i", { class: "live-dot" }), el("b", {}, `${fmtNum(obs.temp, 0)}°`), el("span", { class: "live-pill-label" }, tr("live.pill")));
     pill.title = tr("live.pillTitle", { station: STATIONS[obs.station].name, min: Math.round(obs.ageMin) });
     pill.hidden = false;
   } catch { /* the pill simply stays hidden */ }

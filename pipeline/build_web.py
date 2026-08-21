@@ -79,6 +79,7 @@ SHELL_EN = [
     ('data-icon="chart-spline">Explorar<', 'data-icon="chart-spline">Explore<'),
     ('data-icon="flask-conical">Laboratorio<', 'data-icon="flask-conical">Lab<'),
     ('data-icon="book-open-text">Análisis<', 'data-icon="book-open-text">Analysis<'),
+    ('data-icon="cake">Tu día<', 'data-icon="cake">Your day<'),
     ('data-icon="database">Datos<', 'data-icon="database">Data<'),
     ('<a class="lang-switch" href="en/" hreflang="en" lang="en">EN</a>', '<a class="lang-switch" href="../" hreflang="es" lang="es">ES</a>'),
     ("Cargando…", "Loading…"),

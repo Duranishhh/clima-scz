@@ -4,7 +4,7 @@
    Piraí blue, sun amber, toborochi pink (the first three categorical slots).
    The 8-slot order was searched exhaustively and validated (dataviz skill
    validator) in both themes: 0 failures, 0 warnings.
-   Type: Unbounded (display, big numbers), Instrument Sans (interface),
+   Type: Unbounded (display, big numbers), Bricolage Grotesque (interface; its optical sizes adapt to small text),
    Instrument Serif italic (editorial voice).
    ========================================================================== */
 
@@ -13,7 +13,7 @@
 :root {
   color-scheme: light;
   --font-display: "Unbounded", system-ui, sans-serif;
-  --font: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-serif: "Instrument Serif", Georgia, serif;
 
   /* light: "amanecer" — cool morning, never cream */
@@ -148,7 +148,7 @@ p { margin: 0 0 1em; }
 .header-inner { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 18px; height: 64px; }
 .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; }
 .brand-mark { width: 30px; height: 30px; }
-.brand-word { font: 600 1.02rem/1 var(--font-display); letter-spacing: -0.03em; }
+.brand-word { font: 600 1.02rem/1 var(--font-display); letter-spacing: -0.03em; white-space: nowrap; }
 .brand-word b { color: var(--accent); font-weight: 700; }
 .site-nav { display: flex; justify-content: center; gap: 2px; overflow-x: auto; scrollbar-width: none; }
 .site-nav::-webkit-scrollbar { display: none; }
@@ -183,11 +183,15 @@ p { margin: 0 0 1em; }
 .lang-switch:hover { border-color: var(--border-strong); }
 @media (max-width: 900px) {
   .header-inner { grid-template-columns: auto auto; height: auto; padding-top: 10px; row-gap: 0; }
-  .header-tools { justify-self: end; }
-  .site-nav { grid-column: 1 / -1; justify-content: flex-start; margin: 0 calc(-1 * var(--gutter)); padding: 0 var(--gutter); }
-  .site-nav a { height: 46px; padding: 0 10px; }
+  .header-tools { justify-self: end; grid-row: 1; grid-column: 2; }
+  /* The sections scroll sideways when they do not fit; the fading edges show there is more. */
+  .site-nav { grid-column: 1 / -1; grid-row: 2; justify-content: flex-start; margin: 0 calc(-1 * var(--gutter)); padding: 0 var(--gutter);
+    mask-image: linear-gradient(90deg, transparent 0, #000 var(--gutter), #000 calc(100% - 36px), transparent 100%); }
+  .site-nav a { height: 46px; padding: 0 9px; }
   .site-nav a .icon { display: none; }
 }
+@media (max-width: 480px) { .live-pill-label { display: none; } }
+@media (max-width: 350px) { .header-tools .live-pill { display: none; } }
 
 /* ---------------------------------------------------------------- footer */
 .site-footer { margin-top: auto; border-top: 1px solid var(--border); background: color-mix(in srgb, var(--surface) 70%, transparent); }
@@ -468,3 +472,28 @@ input[type="number"] { width: 120px; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+/* ---------------------------------------------------------------- your day (#/tu-dia) */
+.day-card input[type="date"] { min-width: 190px; }
+.day-error { color: var(--s6); font-size: 0.88rem; margin: -6px 0 8px; min-height: 0; }
+.day-error:empty { display: none; }
+.day-weekday { font: italic 400 1.35rem/1.1 var(--font-serif); color: var(--text-2); margin: 6px 0 2px; min-height: 1.1em; }
+.day-weekday::first-letter { text-transform: uppercase; }
+.day-date { font: 600 clamp(1.7rem, 3vw, 2.5rem)/1.05 var(--font-display); letter-spacing: -0.035em; margin: 0 0 12px; min-height: 1.05em; }
+.day-summary { font-size: 1.08rem; margin: 0 0 10px; max-width: 60ch; min-height: 1.55em; }
+.day-surazo { margin: 0 0 12px; padding: 8px 12px; background: color-mix(in srgb, var(--s2) 14%, transparent);
+  border-left: 3px solid var(--s2); font-size: 0.92rem; max-width: 60ch; }
+.day-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 14px 0 0; }
+.day-facts > div { background: var(--surface-2); padding: 10px 12px 11px; min-height: 118px; }
+.day-facts dt { color: var(--text-2); font-size: 0.8rem; font-weight: 500; }
+.day-facts dd { margin: 2px 0 4px; font: 500 1.45rem/1.15 var(--font-display); letter-spacing: -0.03em; }
+.day-facts p { margin: 0; color: var(--text-2); font-size: 0.8rem; line-height: 1.35; }
+.day-facts p + p { margin-top: 2px; }
+.share-card, .day-card { display: flex; flex-direction: column; }
+.day-year { flex: 1; display: flex; flex-direction: column; margin-top: 16px; min-height: 210px; }
+.day-year-title { font-weight: 600; margin: 0 0 4px; font-size: 0.92rem; }
+.day-year-chart { flex: 1; min-height: 160px; }
+.day-canvas-frame { background: var(--surface-2); padding: 12px; display: grid; place-items: center; }
+.day-canvas { width: 100%; max-width: 440px; height: auto; aspect-ratio: 4 / 5; display: block; box-shadow: var(--shadow); }
+.share-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+@media (max-width: 620px) { .day-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

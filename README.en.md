@@ -30,6 +30,7 @@ The figures for each topic are recomputed with every update and live in the port
 | **Explorar** (explore) | All 57 variables on a single chart: several at once, each drawn your way (line, area, bars, points, steps), daily/weekly/monthly/yearly, as values or anomalies |
 | **Laboratorio** (lab) | Compare years, correlation matrix, scatter, distribution, thresholds and streaks, calendar, daily cycle and wind rose |
 | **Análisis** | Seven chapters: warming, rain, cold surges, wind, sun, soil, and a validation against the airport station |
+| **Tu día** | The weather on any date since 1979 (a birthday, say): how it compares with the same date in every year, whether a cold surge arrived, how much the climate has changed since, and a card to download or share |
 | **Datos** (data) | Source, decisions, limitations, how each variable is computed, and the full CSV download |
 
 Every chart has a table view and a download button, and every view can be shared by its link.
@@ -101,7 +102,7 @@ Day to day, `pip install -r requirements.txt` and `python -m pipeline.update` ar
 
 ## Sources and licence
 
-Weather data by [Open-Meteo.com](https://open-meteo.com/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), from the ERA5 and ERA5-Land reanalyses of the [Copernicus Climate Change Service](https://climate.copernicus.eu/). Hourly values were aggregated to daily. The validation uses El Trompillo station data from NOAA GHCN-Daily, fetched with [Meteostat](https://meteostat.net/); only derived statistics are published. The current weather on the home page comes from the METAR reports of the El Trompillo and Viru Viru airports, via the [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/) (Iowa State University), and the forecast from Open-Meteo's forecast API. The city map uses data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL). Typefaces Unbounded, Instrument Sans and Instrument Serif (SIL Open Font License, bundled in `web/fonts`) and icons by [Lucide](https://lucide.dev) (ISC).
+Weather data by [Open-Meteo.com](https://open-meteo.com/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), from the ERA5 and ERA5-Land reanalyses of the [Copernicus Climate Change Service](https://climate.copernicus.eu/). Hourly values were aggregated to daily. The validation uses El Trompillo station data from NOAA GHCN-Daily, fetched with [Meteostat](https://meteostat.net/); only derived statistics are published. The current weather on the home page comes from the METAR reports of the El Trompillo and Viru Viru airports, via the [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/) (Iowa State University), and the forecast from Open-Meteo's forecast API. The city map uses data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL). Typefaces Unbounded, Bricolage Grotesque and Instrument Serif (SIL Open Font License, bundled in `web/fonts`) and icons by [Lucide](https://lucide.dev) (ISC).
 
 The code is [MIT](LICENSE).
 

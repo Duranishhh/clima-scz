@@ -30,6 +30,7 @@ Las cifras de cada tema se recalculan solas con cada actualización y están en 
 | **Explorar** | Las 57 variables en un solo gráfico: varias a la vez, cada una dibujada como quieras (línea, área, barras, puntos, escalones), diaria, semanal, mensual o anual, como valores o como anomalías |
 | **Laboratorio** | Comparar años, matriz de correlación, dispersión, distribución, umbrales y rachas, calendario, ciclo diario y rosa de vientos |
 | **Análisis** | Siete capítulos: calentamiento, lluvia, surazos, viento, sol, suelo y una validación contra la estación del aeropuerto |
+| **Tu día** | El tiempo que hizo en cualquier fecha desde 1979 (un cumpleaños, por ejemplo): cómo se compara con la misma fecha de cada año, si entró un surazo, cuánto cambió el clima desde entonces y una tarjeta para descargar o compartir |
 | **Datos** | Fuente, decisiones, limitaciones, cómo se calcula cada variable y descarga completa en CSV |
 
 Cada gráfico tiene su tabla de datos y su botón de descarga, y cada vista se puede compartir con su link.
@@ -101,7 +102,7 @@ Para el día a día basta con `pip install -r requirements.txt` y `python -m pip
 
 ## Fuentes y licencia
 
-Datos meteorológicos de [Open-Meteo.com](https://open-meteo.com/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), a partir del reanálisis ERA5 y ERA5-Land del [Copernicus Climate Change Service](https://climate.copernicus.eu/). Los valores horarios se agregaron a escala diaria. La validación usa datos de la estación El Trompillo de NOAA GHCN-Daily, obtenidos con [Meteostat](https://meteostat.net/); solo se publican estadísticas derivadas. El tiempo actual de la página de inicio son los reportes METAR de los aeropuertos El Trompillo y Viru Viru, vía la [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/) (Universidad Estatal de Iowa), y el pronóstico viene de la API de pronóstico de Open-Meteo. El mapa de la ciudad usa datos de © [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL). Tipografías Unbounded, Instrument Sans e Instrument Serif (SIL Open Font License, incluidas en `web/fonts`) e íconos de [Lucide](https://lucide.dev) (ISC).
+Datos meteorológicos de [Open-Meteo.com](https://open-meteo.com/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), a partir del reanálisis ERA5 y ERA5-Land del [Copernicus Climate Change Service](https://climate.copernicus.eu/). Los valores horarios se agregaron a escala diaria. La validación usa datos de la estación El Trompillo de NOAA GHCN-Daily, obtenidos con [Meteostat](https://meteostat.net/); solo se publican estadísticas derivadas. El tiempo actual de la página de inicio son los reportes METAR de los aeropuertos El Trompillo y Viru Viru, vía la [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/) (Universidad Estatal de Iowa), y el pronóstico viene de la API de pronóstico de Open-Meteo. El mapa de la ciudad usa datos de © [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL). Tipografías Unbounded, Bricolage Grotesque e Instrument Serif (SIL Open Font License, incluidas en `web/fonts`) e íconos de [Lucide](https://lucide.dev) (ISC).
 
 El código es [MIT](LICENSE).
 
