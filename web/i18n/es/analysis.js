@@ -17,8 +17,10 @@ export default {
   "an.pval": ({ p, small }) => (small ? "p < 0,001" : `p = ${p}`),
   "an.pct": ({ v }) => `${v} %`,
   "an.trend": ({ kind, dir, value, unit, p }) => {
-    if (dir === "nodata") return "no tiene datos suficientes para estimar una tendencia";
-    if (dir === "flat") return `no muestra una tendencia clara (${value} ${unit} por década, ${p}, no significativa)`;
+    // "rise" has a plural subject ("las máximas suben"); the other subjects are singular.
+    const plural = kind === "rise";
+    if (dir === "nodata") return `no ${plural ? "tienen" : "tiene"} datos suficientes para estimar una tendencia`;
+    if (dir === "flat") return `no ${plural ? "muestran" : "muestra"} una tendencia clara (${value} ${unit} por década, ${p}, no significativa)`;
     return `${VERBS[kind][dir === "up" ? 0 : 1]} ${value} ${unit} por década (${p})`;
   },
   "an.unit.days": "días",
