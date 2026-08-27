@@ -9,7 +9,7 @@ export default {
   "day.title": "What was the weather like that day?",
   "day.lead": ({ first }) => `Pick your birthday, or any other date since ${first}, and see what the weather was like in Santa Cruz that day, how it compares with the same date in every other year and how much the climate has changed since.`,
   "day.pick": "Your date",
-  "day.invalid": ({ first, last }) => `Pick a date between ${first} and ${last}.`,
+  "day.pick.day": "Day", "day.pick.month": "Month", "day.pick.year": "Year",
   "day.dayCard": "That day in Santa Cruz",
 
   "day.summary": ({ temp, rain, wind }) => `It was a ${temp} day for the time of year, ${rain}${wind ? `, with wind from the ${wind}` : ""}.`,

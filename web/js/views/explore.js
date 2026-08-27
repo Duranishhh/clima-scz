@@ -6,7 +6,7 @@
 // (variables, styles, period, resolution, mode) lives in the URL.
 
 import {
-  bandSeries, baseOption, chartFooter, createChart, downloadCSV, fade, tableView, timeAxis, tokens, valueAxis,
+  alpha, bandSeries, baseOption, chartFooter, createChart, downloadCSV, fade, tableView, timeAxis, tokens, valueAxis,
 } from "../charts.js";
 import { DIRS, fmtDate, fmtNum, fmtSigned, getTimeIndex, indexOfDate, isoDate, loadVars } from "../data.js";
 import { anomalies, dailyClimatology, monthlyClimatology, resample } from "../stats.js";
@@ -389,10 +389,14 @@ function draw(chart, legend, help, footSlot, state, meta, byId) {
     // No "inside" zoom: ECharts' version swallows every wheel event, so a
     // two-finger scroll over the chart stopped scrolling the page. Drag, Shift
     // + drag and pinch are handled by enableDragZoom instead.
-    { type: "slider", height: 26, bottom: 10, filterMode: "none", borderColor: t.grid, backgroundColor: t.surface2,
-      fillerColor: "rgba(127,127,127,.14)", dataBackground: { lineStyle: { color: t.axis }, areaStyle: { color: t.surface3 } },
+    { type: "slider", left: option.grid.left, right: option.grid.right, height: 28, bottom: 8, filterMode: "none", brushSelect: false,
+      borderColor: "transparent", borderRadius: 0, backgroundColor: t.surface2, fillerColor: alpha(t.accent, 0.12),
+      dataBackground: { lineStyle: { color: t.axis, width: 1 }, areaStyle: { color: t.surface3, opacity: 1 } },
+      selectedDataBackground: { lineStyle: { color: t.accent, width: 1 }, areaStyle: { color: alpha(t.accent, 0.18), opacity: 1 } },
       textStyle: { color: t.text2, fontSize: 11 }, labelFormatter: (ms) => fmtDate(ms, "month"),
-      handleStyle: { color: t.surface, borderColor: t.axis }, moveHandleStyle: { color: t.axis } },
+      // Full-height bars at both ends; ECharts' default strip above and floating handle looked out of line.
+      moveHandleSize: 0, handleIcon: "path://M0,0L5,0L5,28L0,28Z", handleSize: "100%",
+      handleStyle: { color: t.accent, borderWidth: 0 }, emphasis: { handleStyle: { color: t.accent, borderWidth: 0 } } },
   ];
   option.tooltip.formatter = (params) => {
     const list = (Array.isArray(params) ? params : [params]).filter((p) => !String(p.seriesName).startsWith(BAND));

@@ -35,7 +35,8 @@ export function fmtNum(x, decimals = 1) {
 export function fmtSigned(x, decimals = 1) {
   if (x === null || x === undefined || Number.isNaN(x)) return "–";
   const s = fmtNum(Math.abs(x), decimals);
-  return (x > 0 ? "+" : x < 0 ? "−" : "±") + s;
+  if (Number(Math.abs(x).toFixed(decimals)) === 0) return s; // never "−0" or "+0.0"
+  return (x > 0 ? "+" : "−") + s;
 }
 
 export function fmtInt(x) {

@@ -5,12 +5,12 @@
 // The date lives in the URL (#/tu-dia?d=1995-07-12&v=t_max), so every result
 // can be shared as a link. Nothing here needs a manual update.
 
-import { alpha, bandSeries, baseOption, categoryAxis, chartFooter, createChart, downloadCSV, lineSeries, tableView, tokens, valueAxis } from "../charts.js";
+import { alpha, bandSeries, baseOption, categoryAxis, createChart, lineSeries, tokens, valueAxis } from "../charts.js";
 import { icon } from "../icons.js";
 import { t as tr } from "../i18n.js";
-import { MONTHS, compass, fmtDayMonth, fmtLongDate, fmtNum, fmtSigned, getTimeIndex, isoDate, loadJSON, loadVars, locale } from "../data.js";
+import { MONTHS, MONTHS_LONG, compass, fmtDayMonth, fmtLongDate, fmtNum, fmtSigned, getTimeIndex, isoDate, loadJSON, loadVars, locale } from "../data.js";
 import { dailyClimatology } from "../stats.js";
-import { control, el, readQuery, segmented, writeQuery } from "../ui.js";
+import { control, el, readQuery, segmented, select, writeQuery } from "../ui.js";
 
 const VARS = ["t_max", "t_min", "t_mean", "p_sum", "ws_mean", "wg_max", "wd_dom", "rh_mean", "sun_hours", "pmsl_mean"];
 const DAY = 86400000;
@@ -20,11 +20,8 @@ const MONTH_STARTS = [1, 32, 61, 92, 122, 153, 183, 214, 245, 275, 306, 336];
 const CHART_VARS = ["t_max", "t_min", "p_sum"];
 // The same rule as the surazo chapter of the analysis (analysis/compute.py).
 const SURAZO = { tDrop: 4, pRise: 2, from: 112.5, to: 247.5 };
-// The card is an image for social networks: always the dark palette, whatever the page theme.
-const CARD = {
-  w: 1080, h: 1350, pad: 70, page: "#06080b", surface: "#0e1217", text: "#eef2f7", text2: "#8f99a8", link: "#82adff",
-  amber: "#df8400", div: ["#3b87ff", "#2a5cb3", "#1a3157", "#22262d", "#57211f", "#b33a31", "#f2554b"],
-};
+// The shareable card: a 4:5 image, drawn with the colours of the current theme.
+const CARD = { w: 1080, h: 1350, pad: 70 };
 
 export async function render(root, meta) {
   const ti = getTimeIndex();
@@ -42,8 +39,7 @@ export async function render(root, meta) {
   }
 
   // ---------------------------------------------------------------- skeleton
-  const input = el("input", { type: "date", min: first, max: last, value: state.d, required: "" });
-  const error = el("p", { class: "day-error", role: "alert" });
+  const picker = datePicker(state.d, first, last, (d) => { state.d = d; save(); update(); });
   const weekday = el("p", { class: "day-weekday" });
   const dateH = el("h2", { class: "day-date" });
   const summary = el("p", { class: "day-summary" });
@@ -52,7 +48,7 @@ export async function render(root, meta) {
   const yearLegend = el("div", { class: "legend" });
   const yearChart = el("div", { class: "chart day-year-chart" });
   const dayCard = el("section", { class: "card day-card span-7", "aria-live": "polite" },
-    el("div", { class: "controls" }, control(tr("day.pick"), input)), error, weekday, dateH, summary, surazo, facts,
+    picker, weekday, dateH, summary, surazo, facts,
     el("div", { class: "day-year" }, el("p", { class: "day-year-title" }, tr("day.yearChart")), yearLegend, yearChart));
 
   const canvas = el("canvas", { class: "day-canvas", width: CARD.w, height: CARD.h, role: "img" });
@@ -95,16 +91,6 @@ export async function render(root, meta) {
     state.v = v; save(); drawYears();
   }));
 
-  input.addEventListener("change", () => {
-    if (!validDate(input.value)) {
-      error.textContent = tr("day.invalid", { first: fmtLongDate(ti.ms[0]), last: fmtLongDate(ti.ms[ti.n - 1]) });
-      return;
-    }
-    error.textContent = "";
-    state.d = input.value;
-    save();
-    update();
-  });
   downloadBtn.addEventListener("click", () => {
     canvas.toBlob((blob) => {
       const a = el("a", { href: URL.createObjectURL(blob), download: tr("day.file", { d: state.d }) });
@@ -295,14 +281,6 @@ export async function render(root, meta) {
         el("div", { class: "tt-row" }, el("b", {}, `${fmtSigned(r.value - normal, meta_v.decimals)} ${meta_v.unit}`), el("span", {}, tr("vsNormal"))));
     } };
     (window.echarts.getInstanceByDom(yearsChart) || createChart(yearsChart)).setOption(o, true);
-    yearsCard.querySelector(".chart-foot")?.remove();
-    yearsCard.querySelector(".table-view")?.remove();
-    const columns = [tr("col.year"), `${meta_v.name} (${meta_v.unit})`, tr("vsNormal")];
-    const tableRows = () => rows.map((r) => [String(r.year), fmtNum(r.value, meta_v.decimals), fmtSigned(r.value - normal, meta_v.decimals)]);
-    yearsCard.append(chartFooter({
-      onTable: () => tableView(columns, tableRows()),
-      onCSV: () => downloadCSV(`clima_scz_${state.d.slice(5)}_${id}.csv`, ["year", id], rows.map((r) => [r.year, Number.isNaN(r.value) ? "" : r.value.toFixed(2)])),
-    }));
   }
 
   // ---------------------------------------------------------------- since then
@@ -332,7 +310,9 @@ export async function render(root, meta) {
   // ---------------------------------------------------------------- the card
   async function drawCard(s) {
     const ctx = canvas.getContext("2d");
-    const C = CARD, W = C.w, X = C.pad, inner = W - 2 * C.pad;
+    const t = tokens();
+    const C = { ...CARD, page: t.surface, text: t.text, text2: t.text2, link: t.accent, amber: t.series[1], div: t.div };
+    const W = C.w, X = C.pad, inner = W - 2 * C.pad;
     const display = "Unbounded", ui = "'Bricolage Grotesque'", serif = "'Instrument Serif'";
     await Promise.all([`600 100px ${display}`, `500 40px ${display}`, `400 36px ${ui}`, `600 28px ${ui}`, `italic 400 54px ${serif}`]
       .map((f) => document.fonts.load(f).catch(() => null)));
@@ -373,7 +353,8 @@ export async function render(root, meta) {
       for (const line of wrap(ctx, s.surazo, inner).slice(0, 2)) { ctx.fillText(line, X, y); y += 38; }
     }
     // stripes from that year
-    const years = annual.year.filter((yy) => yy >= s.year);
+    const since = annual.year.filter((yy) => yy >= s.year);
+    const years = since.length >= 2 ? since : annual.year; // too recent: show the whole record
     const stripesTop = C.h - 330, stripesH = 150;
     if (years.length >= 2) {
       const base = analysis.warming.baseline_mean.t_mean;
@@ -401,6 +382,37 @@ export async function render(root, meta) {
   }
 
   update();
+}
+
+/**
+ * Day, month and year lists, each with its label, in the order the language
+ * writes dates. A native date field would use the browser's own format (often
+ * month/day/year) whatever the page language. Impossible dates (31 February,
+ * after the last data) move to the nearest valid one.
+ */
+function datePicker(value, first, last, onChange) {
+  let [y, m, d] = value.split("-").map(Number);
+  const [y0] = first.split("-").map(Number), [y1] = last.split("-").map(Number);
+  const daysIn = () => new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const opts = (a, b, label = String) => Array.from({ length: b - a + 1 }, (_, k) => ({ value: String(a + k), label: label(a + k) }));
+  const dayHolder = el("div", { class: "control" });
+  const id = (part) => `day-pick-${part}`;
+  const field = (part, sel) => { sel.id = id(part); return [el("label", { for: id(part) }, tr(`day.pick.${part}`)), sel]; };
+  const daySelect = () => select(opts(1, daysIn()), String(d), (v) => { d = +v; commit(); });
+  const monthSel = select(opts(1, 12, (k) => MONTHS_LONG[k - 1]), String(m), (v) => { m = +v; commit(); });
+  const yearSel = select(opts(y0, y1).reverse(), String(y), (v) => { y = +v; commit(); });
+  function commit() {
+    d = Math.min(d, daysIn());
+    let iso = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+    if (iso > last) { iso = last; [y, m, d] = iso.split("-").map(Number); monthSel.value = String(m); yearSel.value = String(y); }
+    dayHolder.replaceChildren(...field("day", daySelect()));
+    onChange(iso);
+  }
+  dayHolder.append(...field("day", daySelect()));
+  const parts = { day: dayHolder, month: el("div", { class: "control" }, ...field("month", monthSel)),
+    year: el("div", { class: "control" }, ...field("year", yearSel)) };
+  const order = new Intl.DateTimeFormat(locale).formatToParts(Date.UTC(2000, 0, 1)).map((p) => p.type).filter((p) => parts[p]);
+  return el("div", { class: "controls date-picker", role: "group", "aria-label": tr("day.pick") }, ...order.map((p) => parts[p]));
 }
 
 /** Split text into lines that fit maxWidth with the context's current font. */

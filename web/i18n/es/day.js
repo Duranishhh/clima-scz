@@ -6,7 +6,7 @@ export default {
   "day.title": "¿Qué tiempo hizo ese día?",
   "day.lead": ({ first }) => `Elige tu fecha de nacimiento, o cualquier otra desde el ${first}, y mira qué tiempo hizo ese día en Santa Cruz, cómo se compara con la misma fecha de cada año y cuánto cambió el clima desde entonces.`,
   "day.pick": "Tu fecha",
-  "day.invalid": ({ first, last }) => `Elige una fecha entre el ${first} y el ${last}.`,
+  "day.pick.day": "Día", "day.pick.month": "Mes", "day.pick.year": "Año",
   "day.dayCard": "Ese día en Santa Cruz",
 
   // summary sentence
