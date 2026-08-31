@@ -22,6 +22,7 @@ export default {
   "live.wx.shra_heavy": "heavy showers", "live.wx.shra": "showers", "live.wx.vcsh": "showers nearby",
   "live.wx.ra_heavy": "heavy rain", "live.wx.ra_light": "light rain", "live.wx.ra": "rain", "live.wx.dz": "drizzle",
   "live.wx.fg": "fog", "live.wx.br": "mist", "live.wx.fu": "smoke", "live.wx.hz": "haze", "live.wx.du": "dust",
+  "date.day": "Day", "date.month": "Month", "date.year": "Year",
   "table.first": "First page",
   "table.prev": "‹ Previous",
   "table.prevLabel": "Previous page",

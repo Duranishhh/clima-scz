@@ -39,7 +39,7 @@ export async function render(root, meta) {
     el("h1", {}, tr("lab.title")),
     el("p", {}, tr("lab.lead"))));
 
-  const tabs = el("div", { class: "tabs", role: "tablist", "aria-label": tr("lab.tabs") });
+  const tabs = el("div", { class: "tabs tabs-center", role: "tablist", "aria-label": tr("lab.tabs") });
   const panel = el("div", { role: "tabpanel" });
   root.append(tabs, panel);
 

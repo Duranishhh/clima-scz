@@ -22,6 +22,7 @@ export default {
   "live.wx.shra_heavy": "chubascos fuertes", "live.wx.shra": "chubascos", "live.wx.vcsh": "chubascos en las cercanías",
   "live.wx.ra_heavy": "lluvia fuerte", "live.wx.ra_light": "lluvia débil", "live.wx.ra": "lluvia", "live.wx.dz": "llovizna",
   "live.wx.fg": "niebla", "live.wx.br": "neblina", "live.wx.fu": "humo", "live.wx.hz": "bruma", "live.wx.du": "polvo",
+  "date.day": "Día", "date.month": "Mes", "date.year": "Año",
   "table.first": "Primera página",
   "table.prev": "‹ Anterior",
   "table.prevLabel": "Página anterior",

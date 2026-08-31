@@ -44,8 +44,8 @@
   --art-ink-o: 0.075;
   --art-accent-o: 0.15;
 
-  --s1: #1f6feb; --s2: #c96a00; --s3: #d42f78; --s4: #a07f00;
-  --s5: #0891b2; --s6: #d23b32; --s7: #7553e6; --s8: #0f8a4f;
+  --s1: #1f6feb; --s2: #d47d00; --s3: #d42f78; --s4: #a07f00;
+  --s5: #0891b2; --s6: #cf2f28; --s7: #7553e6; --s8: #0f8a4f;
   --q1: #d9e7ff; --q2: #aac9ff; --q3: #74a6ff; --q4: #3a86ff; --q5: #1f6feb; --q6: #1555c4; --q7: #0d3c8f;
   --d-3: #0d3c8f; --d-2: #3a86ff; --d-1: #aac9ff; --d0: #eceff3; --d1: #f6b1ad; --d2: #ea4a42; --d3: #9e211b;
 
@@ -66,7 +66,7 @@
     --glow-1: rgba(58, 134, 255, 0.16); --glow-2: rgba(232, 71, 140, 0.10);
     --art: #eef2f7; --art-ink-o: 0.07; --art-accent-o: 0.17;
     --s1: #3a86ff; --s2: #df8400; --s3: #e8478c; --s4: #b89b00;
-    --s5: #0aa6c2; --s6: #ea4a42; --s7: #8c6ff5; --s8: #13ad65;
+    --s5: #0aa6c2; --s6: #e2322f; --s7: #8c6ff5; --s8: #13ad65;
     --q1: #0d2a5c; --q2: #14418c; --q3: #1d5cc0; --q4: #3a86ff; --q5: #6ba6ff; --q6: #a4c7ff; --q7: #d7e6ff;
     --d-3: #3b87ff; --d-2: #2a5cb3; --d-1: #1a3157; --d0: #22262d; --d1: #57211f; --d2: #b33a31; --d3: #f2554b;
   }
@@ -82,7 +82,7 @@
   --glow-1: rgba(58, 134, 255, 0.16); --glow-2: rgba(232, 71, 140, 0.10);
   --art: #eef2f7; --art-ink-o: 0.07; --art-accent-o: 0.17;
   --s1: #3a86ff; --s2: #df8400; --s3: #e8478c; --s4: #b89b00;
-  --s5: #0aa6c2; --s6: #ea4a42; --s7: #8c6ff5; --s8: #13ad65;
+  --s5: #0aa6c2; --s6: #e2322f; --s7: #8c6ff5; --s8: #13ad65;
   --q1: #0d2a5c; --q2: #14418c; --q3: #1d5cc0; --q4: #3a86ff; --q5: #6ba6ff; --q6: #a4c7ff; --q7: #d7e6ff;
   --d-3: #3b87ff; --d-2: #2a5cb3; --d-1: #1a3157; --d0: #22262d; --d1: #57211f; --d2: #b33a31; --d3: #f2554b;
 }
@@ -318,7 +318,7 @@ input[type="number"] { width: 120px; }
 
 /* ---------------------------------------------------------------- explore */
 [hidden] { display: none !important; }
-.explore-toolbar { padding: 16px 18px; }
+.explore-toolbar { padding: 16px 18px; z-index: 5; }
 .explore-vars { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
 .explore-vars > .label { font-size: 0.86rem; color: var(--text-2); font-weight: 600; margin-right: 4px; }
 .explore-chips { margin: 0; display: contents; }
@@ -332,7 +332,7 @@ input[type="number"] { width: 120px; }
 .chip.is-editing { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 .chip button, .chip-btn { border: 0; background: none; color: var(--text-2); cursor: pointer; width: 26px; height: 26px; border-radius: 50%; font-size: 0.95rem; line-height: 1; display: grid; place-items: center; }
 .chip button:hover, .chip-btn:hover { background: var(--surface-3); color: var(--text); }
-.picker-panel { margin-top: 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-2); padding: 14px; }
+.picker-panel { left: 18px; right: 18px; margin-top: 10px; padding: 16px; max-height: min(64vh, 560px); overflow-y: auto; }
 .picker-top { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
 .picker-top input[type="search"] { flex: 1; min-width: 220px; background: var(--surface); }
 .picker-cols { columns: 4 220px; column-gap: 20px; }
@@ -342,9 +342,15 @@ input[type="number"] { width: 120px; }
 .var-option:hover { background: var(--surface); }
 .var-option input { margin-top: 3px; accent-color: var(--accent); flex: none; }
 .var-option .unit { color: var(--text-2); font-size: 0.78rem; margin-left: 4px; }
-.var-editor { margin-top: 12px; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 24px; padding: 12px 14px;
-  border-radius: var(--radius-sm); background: var(--surface-2); border: 1px solid var(--border); }
-.var-editor > strong { align-self: center; }
+/* Panels that float over what is below, as small as their content. */
+.popover { position: absolute; z-index: 30; background: var(--surface); border: 1px solid var(--border-strong);
+  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.45), 0 4px 14px -6px rgba(0, 0, 0, 0.25); animation: pop 0.16s ease-out; }
+.popover[hidden] { display: none; }
+@keyframes pop { from { opacity: 0; transform: translateY(-6px); } }
+.var-editor { display: grid; gap: 14px; padding: 16px; width: max-content; max-width: calc(100% - 16px); }
+.var-editor::before { content: ""; position: absolute; top: -7px; left: var(--arrow, 24px); width: 12px; height: 12px; rotate: 45deg;
+  background: inherit; border: inherit; border-right: 0; border-bottom: 0; }
+.var-editor .btn-primary { justify-self: stretch; justify-content: center; }
 .swatches { display: flex; gap: 6px; min-height: 36px; align-items: center; }
 .swatch { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--border); cursor: pointer; padding: 0; }
 .swatch[aria-checked="true"] { box-shadow: 0 0 0 2px var(--text); }
@@ -474,7 +480,10 @@ input[type="number"] { width: 120px; }
 }
 
 /* ---------------------------------------------------------------- your day (#/tu-dia) */
-.date-picker { gap: 10px 12px; }
+.date-picker { display: flex; flex-wrap: wrap; gap: 10px 12px; }
+.day-card .date-picker { margin-bottom: 14px; }
+.date-range { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 12px; }
+.date-range-label { font-weight: 600; font-size: 0.86rem; padding-bottom: 9px; }
 .date-picker select { min-width: 84px; }
 .day-weekday { font: italic 400 1.35rem/1.1 var(--font-serif); color: var(--text-2); margin: 6px 0 2px; min-height: 1.1em; }
 .day-weekday::first-letter { text-transform: uppercase; }
@@ -496,3 +505,7 @@ input[type="number"] { width: 120px; }
 .day-canvas { width: 100%; max-width: 440px; height: auto; aspect-ratio: 4 / 5; display: block; box-shadow: var(--shadow); }
 .share-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 @media (max-width: 620px) { .day-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ---------------------------------------------------------------- lab: centred tools and options */
+.tabs-center { justify-content: safe center; width: fit-content; max-width: 100%; margin-inline: auto; }
+[data-page="laboratorio"] :is(.controls, .chips) { justify-content: center; }

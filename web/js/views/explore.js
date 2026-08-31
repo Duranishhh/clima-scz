@@ -10,45 +10,41 @@ import {
 } from "../charts.js";
 import { DIRS, fmtDate, fmtNum, fmtSigned, getTimeIndex, indexOfDate, isoDate, loadVars } from "../data.js";
 import { anomalies, dailyClimatology, monthlyClimatology, resample } from "../stats.js";
-import { checkbox, clear, el, readQuery, segmented, writeQuery } from "../ui.js";
+import { checkbox, clear, datePicker, el, readQuery, segmented, writeQuery } from "../ui.js";
+import { icon } from "../icons.js";
+import { defaultColor, defaultType } from "../variables.js";
 import { t as tr } from "../i18n.js";
 
 const MAX_VARS = 8;
 const RES = [
-  { value: "day", label: tr("ex.res.day"), q: "dia" },
-  { value: "week", label: tr("ex.res.week"), q: "semana" },
-  { value: "month", label: tr("ex.res.month"), q: "mes" },
-  { value: "year", label: tr("ex.res.year"), q: "anio" },
-];
+  { value: "day", q: "dia" }, { value: "week", q: "semana" }, { value: "month", q: "mes" }, { value: "year", q: "anio" },
+].map((r) => ({ ...r, get label() { return tr(`ex.res.${r.value}`); } }));
 const RANGES = [
-  { value: "90d", label: tr("ctl.days", { n: 90 }), days: 90 },
-  { value: "1y", label: tr("ex.range.years", { n: 1 }), days: 365 },
-  { value: "5y", label: tr("ex.range.years", { n: 5 }), days: 365 * 5 + 1 },
-  { value: "10y", label: tr("ex.range.years", { n: 10 }), days: 365 * 10 + 2 },
-  { value: "all", label: tr("ex.range.all") },
-  { value: "custom", label: tr("ex.range.custom") },
+  { value: "90d", days: 90, get label() { return tr("ctl.days", { n: 90 }); } },
+  ...[[1, 365], [5, 365 * 5 + 1], [10, 365 * 10 + 2]].map(([n, days]) => ({ value: `${n}y`, days, get label() { return tr("ex.range.years", { n }); } })),
+  { value: "all", get label() { return tr("ex.range.all"); } },
+  { value: "custom", get label() { return tr("ex.range.custom"); } },
 ];
-const TYPES = ["l", "a", "b", "p", "s"].map((value) => ({ value, label: tr(`ex.type.${value}`) }));
+const TYPES = ["l", "a", "b", "p", "s"].map((value) => ({ value, get label() { return tr(`ex.type.${value}`); } }));
+// What a first visit shows: three variables everyone knows, in readable detail.
+const DEFAULTS = { vars: "t_mean,p_sum,ws_mean", res: "week", range: "10y" };
 // Internal name of the normal-range band series (never shown: the legend is HTML).
 const BAND = "normal-band";
-// Preferred palette slot per category, so a new variable gets a sensible colour.
-// Slots: 0 Piraí blue, 1 sun amber, 2 toborochi pink, 3 yellow, 4 cyan, 5 red, 6 violet, 7 green.
-const CAT_COLOR = { temperatura: 1, lluvia: 0, humedad: 4, viento: 6, presion: 2, nubes: 7, sol: 3, suelo: 5, agro: 7, atmosfera: 2 };
 const AXIS_GAP = 58;
 
 export async function render(root, meta) {
   const q = readQuery();
   const state = {
     vars: parseVars(q.v, meta),
-    res: RES.find((r) => r.q === q.r)?.value || "month",
-    range: RANGES.find((r) => r.value === q.p)?.value || "all",
+    res: RES.find((r) => r.q === q.r)?.value || DEFAULTS.res,
+    range: RANGES.find((r) => r.value === q.p)?.value || DEFAULTS.range,
     from: q.d?.split("..")[0] || meta.start,
     to: q.d?.split("..")[1] || meta.end,
     mode: q.m === "anomalias" ? "anom" : "values",
     band: q.b !== "0",
     editing: null,
   };
-  if (!state.vars.length) state.vars = parseVars("t_max.l.1,t_min.l.4,p_sum.b.0", meta);
+  if (!state.vars.length) state.vars = parseVars(DEFAULTS.vars, meta);
 
   root.append(el("div", { class: "page-head" },
     el("h1", {}, tr("ex.title")),
@@ -58,22 +54,18 @@ export async function render(root, meta) {
   const chips = el("div", { class: "chips explore-chips", "aria-live": "polite" });
   const addBtn = el("button", { type: "button", class: "btn add-var", "aria-expanded": "false" }, tr("ex.addVar"));
   const picker = buildPicker(meta, state, () => { refreshChips(); update(); });
-  const editor = el("div", { class: "var-editor", hidden: true });
+  const editor = el("div", { class: "popover var-editor", role: "dialog", hidden: true });
   addBtn.addEventListener("click", () => {
     const open = picker.node.hidden;
     picker.node.hidden = !open;
     addBtn.setAttribute("aria-expanded", String(open));
-    if (open) picker.focus();
+    if (open) { closeEditor(); picker.focus(); }
   });
   picker.onClose = () => { picker.node.hidden = true; addBtn.setAttribute("aria-expanded", "false"); addBtn.focus(); };
 
-  const customBox = el("div", { class: "control", style: state.range === "custom" ? "" : "display:none" });
-  const fromIn = el("input", { type: "date", min: meta.start, max: meta.end, value: state.from, "aria-label": tr("ex.from") });
-  const toIn = el("input", { type: "date", min: meta.start, max: meta.end, value: state.to, "aria-label": tr("ex.to") });
-  customBox.append(el("span", { class: "label" }, tr("ex.fromTo")), el("div", { style: "display:flex;gap:6px" }, fromIn, toIn));
-  [fromIn, toIn].forEach((inp) => inp.addEventListener("change", () => {
-    state.from = fromIn.value || meta.start; state.to = toIn.value || meta.end; update();
-  }));
+  const customBox = el("div", { class: "date-range", style: state.range === "custom" ? "" : "display:none" },
+    el("span", { class: "date-range-label" }, tr("ex.from")), datePicker(tr("ex.from"), state.from, meta.start, meta.end, (d) => { state.from = d; update(); }),
+    el("span", { class: "date-range-label" }, tr("ex.to")), datePicker(tr("ex.to"), state.to, meta.start, meta.end, (d) => { state.to = d; update(); }));
   const bandCtl = el("div", { class: "control" }, el("span", { class: "label" }, tr("ex.reference")),
     checkbox(tr("ex.bandToggle", { a: meta.baseline[0], b: meta.baseline[1] }), state.band, (c) => { state.band = c; update(); }));
 
@@ -87,8 +79,19 @@ export async function render(root, meta) {
       (v) => { state.mode = v; update(); }),
     bandCtl);
 
-  root.append(el("section", { class: "card explore-toolbar" },
-    el("div", { class: "explore-vars" }, el("span", { class: "label" }, tr("ex.vars")), chips, addBtn), picker.node, editor, controls));
+  const toolbar = el("section", { class: "card explore-toolbar" },
+    el("div", { class: "explore-vars" }, el("span", { class: "label" }, tr("ex.vars")), chips, addBtn), picker.node, editor, controls);
+  root.append(toolbar);
+  // Both panels float over the chart: a click outside or Escape closes them.
+  const outside = (e) => {
+    if (!toolbar.isConnected) { document.removeEventListener("pointerdown", outside); return; }
+    if (!editor.hidden && !editor.contains(e.target) && !e.target.closest(".chip")) closeEditor();
+    if (!picker.node.hidden && !picker.node.contains(e.target) && !addBtn.contains(e.target)) {
+      picker.node.hidden = true; addBtn.setAttribute("aria-expanded", "false");
+    }
+  };
+  document.addEventListener("pointerdown", outside);
+  editor.addEventListener("keydown", (e) => { if (e.key === "Escape") closeEditor(true); });
 
   // ---------------------------------------------------------------- chart
   const legend = el("div", { class: "legend" });
@@ -108,42 +111,63 @@ export async function render(root, meta) {
     for (const sv of state.vars) {
       const v = meta.byId[sv.id];
       const gear = el("button", { type: "button", class: "chip-btn", "aria-label": tr("ex.customiseVar", { name: v.name }),
-        title: tr("ex.customise"), "aria-expanded": String(state.editing === sv.id) }, "⚙");
-      gear.addEventListener("click", () => { state.editing = state.editing === sv.id ? null : sv.id; refreshChips(); });
+        title: tr("ex.customise"), "aria-expanded": String(state.editing === sv.id), dataset: { gear: sv.id } }, icon("settings-2", { size: 15 }));
+      gear.addEventListener("click", () => { if (state.editing === sv.id) closeEditor(true); else openEditor(sv.id); });
       const rm = el("button", { type: "button", class: "chip-btn", "aria-label": tr("ex.removeVar", { name: v.name }),
-        title: tr("ex.remove") }, "×");
+        title: tr("ex.remove") }, icon("x", { size: 15 }));
       rm.addEventListener("click", () => {
         if (state.vars.length === 1) return;
         state.vars = state.vars.filter((x) => x.id !== sv.id);
-        if (state.editing === sv.id) state.editing = null;
+        if (state.editing === sv.id) closeEditor();
         picker.refresh(); refreshChips(); update();
       });
       chips.append(el("span", { class: `chip${state.editing === sv.id ? " is-editing" : ""}` },
         swatchKey(sv.type, t.series[sv.color]), v.name, v.unit ? el("span", { class: "unit" }, v.unit) : null, gear, rm));
     }
-    renderEditor();
   }
 
-  function renderEditor() {
-    clear(editor);
-    const sv = state.vars.find((x) => x.id === state.editing);
-    editor.hidden = !sv;
-    if (!sv) return;
-    const t = tokens();
-    const v = meta.byId[sv.id];
-    const swatches = el("div", { class: "swatches", role: "radiogroup", "aria-label": tr("ex.colour") },
-      ...t.series.map((c, k) => {
-        const b = el("button", { type: "button", class: "swatch", role: "radio", "aria-checked": String(sv.color === k),
-          "aria-label": tr("ex.colourN", { n: k + 1 }), style: `background:${c}` });
-        b.addEventListener("click", () => { sv.color = k; refreshChips(); update(); });
-        return b;
-      }));
-    editor.append(el("strong", {}, v.name),
+  function closeEditor(backToChip = false) {
+    const id = state.editing;
+    state.editing = null;
+    editor.hidden = true;
+    refreshChips();
+    if (backToChip && id) chips.querySelector(`[data-gear="${id}"]`)?.focus();
+  }
+
+  /** The settings of one variable, in a small panel that floats under its chip. */
+  function openEditor(id) {
+    state.editing = id;
+    picker.node.hidden = true;
+    addBtn.setAttribute("aria-expanded", "false");
+    refreshChips();
+    const sv = state.vars.find((x) => x.id === id), v = meta.byId[id], t = tokens();
+    const swatches = el("div", { class: "swatches", role: "radiogroup", "aria-label": tr("ex.colour") });
+    t.series.forEach((c, k) => {
+      const b = el("button", { type: "button", class: "swatch", role: "radio", "aria-checked": String(sv.color === k),
+        "aria-label": tr("ex.colourN", { n: k + 1 }), style: `background:${c}` });
+      b.addEventListener("click", () => {
+        sv.color = k;
+        swatches.querySelectorAll(".swatch").forEach((x, n) => x.setAttribute("aria-checked", String(n === k)));
+        refreshChips(); update();
+      });
+      swatches.append(b);
+    });
+    const done = el("button", { type: "button", class: "btn btn-primary" }, icon("check", { size: 16 }), tr("ex.done"));
+    done.addEventListener("click", () => closeEditor(true));
+    editor.setAttribute("aria-label", tr("ex.customiseVar", { name: v.name }));
+    editor.replaceChildren(el("strong", {}, v.name),
       segmented(tr("ex.chartType"), TYPES.filter((ty) => v.kind !== "direction" || ty.value === "p" || ty.value === "l"), sv.type,
         (val) => { sv.type = val; refreshChips(); update(); }),
-      el("div", { class: "control" }, el("span", { class: "label" }, tr("ex.colour")), swatches),
-      el("button", { type: "button", class: "btn btn-ghost", style: "align-self:flex-end" }, tr("ex.done")));
-    editor.lastChild.addEventListener("click", () => { state.editing = null; refreshChips(); });
+      el("div", { class: "control" }, el("span", { class: "label" }, tr("ex.colour")), swatches), done);
+    editor.hidden = false;
+    // under the chip, kept inside the toolbar's width
+    const chip = chips.querySelector(`[data-gear="${id}"]`).closest(".chip").getBoundingClientRect();
+    const box = toolbar.getBoundingClientRect();
+    const left = Math.max(8, Math.min(chip.left - box.left, box.width - editor.offsetWidth - 8));
+    editor.style.left = `${left}px`;
+    editor.style.top = `${chip.bottom - box.top + 10}px`;
+    editor.style.setProperty("--arrow", `${Math.max(14, Math.min(chip.left - box.left - left + 22, editor.offsetWidth - 24))}px`);
+    done.focus({ preventScroll: true });
   }
 
   // ---------------------------------------------------------------- update
@@ -174,23 +198,11 @@ function parseVars(text, meta) {
     const [id, type, color] = part.split(".");
     const v = meta.byId[id];
     if (!v || out.some((x) => x.id === id) || out.length >= MAX_VARS) continue;
-    const c = Number.isInteger(+color) && +color >= 0 && +color < 8 && !used.has(+color) ? +color : freeColor(v, used);
+    const c = Number.isInteger(+color) && +color >= 0 && +color < 8 && !used.has(+color) ? +color : defaultColor(v, used);
     used.add(c);
     out.push({ id, type: TYPES.some((t) => t.value === type) ? type : defaultType(v), color: c });
   }
   return out;
-}
-
-function defaultType(v) {
-  if (v.kind === "direction") return "p";
-  return v.resample === "sum" ? "b" : "l";
-}
-
-function freeColor(v, used) {
-  const pref = CAT_COLOR[v.category] ?? 0;
-  if (!used.has(pref)) return pref;
-  for (let k = 0; k < 8; k++) if (!used.has(k)) return k;
-  return 0;
 }
 
 function syncQuery(state) {
@@ -218,9 +230,9 @@ function indexRange(state) {
 function buildPicker(meta, state, onChange) {
   const search = el("input", { type: "search", placeholder: tr("ex.searchHint"), "aria-label": tr("ex.search") });
   const note = el("span", { class: "small muted", "aria-live": "polite" });
-  const done = el("button", { type: "button", class: "btn" }, tr("ex.done"));
+  const done = el("button", { type: "button", class: "btn btn-primary" }, icon("check", { size: 16 }), tr("ex.done"));
   const cols = el("div", { class: "picker-cols" });
-  const node = el("div", { class: "picker-panel", hidden: true },
+  const node = el("div", { class: "popover picker-panel", hidden: true },
     el("div", { class: "picker-top" }, search, note, done), cols);
   const api = { node, onClose: null, focus: () => search.focus(), refresh };
   done.addEventListener("click", () => api.onClose?.());
@@ -235,7 +247,7 @@ function buildPicker(meta, state, onChange) {
         if (input.checked) {
           if (state.vars.length >= MAX_VARS) { input.checked = false; return; }
           const used = new Set(state.vars.map((x) => x.color));
-          state.vars.push({ id: v.id, type: defaultType(v), color: freeColor(v, used) });
+          state.vars.push({ id: v.id, type: defaultType(v), color: defaultColor(v, used) });
         } else {
           if (state.vars.length === 1) { input.checked = true; return; }
           state.vars = state.vars.filter((x) => x.id !== v.id);

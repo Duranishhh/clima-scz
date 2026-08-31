@@ -8,9 +8,9 @@
 import { alpha, bandSeries, baseOption, categoryAxis, createChart, lineSeries, tokens, valueAxis } from "../charts.js";
 import { icon } from "../icons.js";
 import { t as tr } from "../i18n.js";
-import { MONTHS, MONTHS_LONG, compass, fmtDayMonth, fmtLongDate, fmtNum, fmtSigned, getTimeIndex, isoDate, loadJSON, loadVars, locale } from "../data.js";
+import { MONTHS, compass, fmtDayMonth, fmtLongDate, fmtNum, fmtSigned, getTimeIndex, isoDate, loadJSON, loadVars, locale } from "../data.js";
 import { dailyClimatology } from "../stats.js";
-import { control, el, readQuery, segmented, select, writeQuery } from "../ui.js";
+import { datePicker, el, readQuery, segmented, writeQuery } from "../ui.js";
 
 const VARS = ["t_max", "t_min", "t_mean", "p_sum", "ws_mean", "wg_max", "wd_dom", "rh_mean", "sun_hours", "pmsl_mean"];
 const DAY = 86400000;
@@ -39,7 +39,7 @@ export async function render(root, meta) {
   }
 
   // ---------------------------------------------------------------- skeleton
-  const picker = datePicker(state.d, first, last, (d) => { state.d = d; save(); update(); });
+  const picker = datePicker(tr("day.pick"), state.d, first, last, (d) => { state.d = d; save(); update(); });
   const weekday = el("p", { class: "day-weekday" });
   const dateH = el("h2", { class: "day-date" });
   const summary = el("p", { class: "day-summary" });
@@ -382,37 +382,6 @@ export async function render(root, meta) {
   }
 
   update();
-}
-
-/**
- * Day, month and year lists, each with its label, in the order the language
- * writes dates. A native date field would use the browser's own format (often
- * month/day/year) whatever the page language. Impossible dates (31 February,
- * after the last data) move to the nearest valid one.
- */
-function datePicker(value, first, last, onChange) {
-  let [y, m, d] = value.split("-").map(Number);
-  const [y0] = first.split("-").map(Number), [y1] = last.split("-").map(Number);
-  const daysIn = () => new Date(Date.UTC(y, m, 0)).getUTCDate();
-  const opts = (a, b, label = String) => Array.from({ length: b - a + 1 }, (_, k) => ({ value: String(a + k), label: label(a + k) }));
-  const dayHolder = el("div", { class: "control" });
-  const id = (part) => `day-pick-${part}`;
-  const field = (part, sel) => { sel.id = id(part); return [el("label", { for: id(part) }, tr(`day.pick.${part}`)), sel]; };
-  const daySelect = () => select(opts(1, daysIn()), String(d), (v) => { d = +v; commit(); });
-  const monthSel = select(opts(1, 12, (k) => MONTHS_LONG[k - 1]), String(m), (v) => { m = +v; commit(); });
-  const yearSel = select(opts(y0, y1).reverse(), String(y), (v) => { y = +v; commit(); });
-  function commit() {
-    d = Math.min(d, daysIn());
-    let iso = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-    if (iso > last) { iso = last; [y, m, d] = iso.split("-").map(Number); monthSel.value = String(m); yearSel.value = String(y); }
-    dayHolder.replaceChildren(...field("day", daySelect()));
-    onChange(iso);
-  }
-  dayHolder.append(...field("day", daySelect()));
-  const parts = { day: dayHolder, month: el("div", { class: "control" }, ...field("month", monthSel)),
-    year: el("div", { class: "control" }, ...field("year", yearSel)) };
-  const order = new Intl.DateTimeFormat(locale).formatToParts(Date.UTC(2000, 0, 1)).map((p) => p.type).filter((p) => parts[p]);
-  return el("div", { class: "controls date-picker", role: "group", "aria-label": tr("day.pick") }, ...order.map((p) => parts[p]));
 }
 
 /** Split text into lines that fit maxWidth with the context's current font. */

@@ -30,6 +30,7 @@ async function render({ force = false } = {}) {
   if (key === currentKey && !force) return;
   const isNewRoute = key !== currentKey;
   currentKey = key;
+  document.body.dataset.page = key || "inicio";
   const token = ++renderToken;
 
   document.querySelectorAll(".site-nav a").forEach((a) => {
