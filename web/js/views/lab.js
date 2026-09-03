@@ -149,7 +149,7 @@ async function compareYears(root, meta, state, save) {
   state.suave = state.suave || "7";
 
   const controls = el("div", { class: "controls" });
-  const chips = el("div", { class: "chips" });
+  const chips = el("div", { class: "chips", dataset: { exportLegend: "" } });
   const chartEl = el("div", { class: "chart chart-lg" });
   const sub = el("p", { class: "card-sub" });
   const box = el("section", { class: "card" }, el("h3", {}, toolName("comparar")), sub, el("div", { class: "legend" }), chartEl);

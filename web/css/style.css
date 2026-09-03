@@ -509,3 +509,16 @@ input[type="number"] { width: 120px; }
 /* ---------------------------------------------------------------- lab: centred tools and options */
 .tabs-center { justify-content: safe center; width: fit-content; max-width: 100%; margin-inline: auto; }
 [data-page="laboratorio"] :is(.controls, .chips) { justify-content: center; }
+
+/* ---------------------------------------------------------------- chart tools (grid, download) */
+.has-chart-tools { position: relative; }
+.chart-tools { position: absolute; top: 12px; right: 12px; display: flex; gap: 2px; z-index: 4; opacity: 0.5; transition: opacity 0.18s; }
+.has-chart-tools:hover > .chart-tools, .chart-tools:focus-within { opacity: 1; }
+.chart-tool { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+  background: transparent; color: var(--text-2); }
+.chart-tool:hover { background: var(--surface-3); color: var(--text); }
+.chart-tool[aria-pressed="true"] { background: var(--accent-wash); color: var(--accent); }
+.card.has-chart-tools > :is(h3, .card-head, .chart-head):first-child { padding-right: 70px; }
+[data-chart-host] > .chart-tools { top: -6px; right: 0; }
+@media (hover: none) { .chart-tools { opacity: 0.85; } }
+@media print { .chart-tools { display: none; } }

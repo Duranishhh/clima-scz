@@ -5,6 +5,7 @@
 import { fmtDate, fmtInt, fmtNum } from "./data.js";
 import { t as tr } from "./i18n.js";
 import { el } from "./ui.js";
+import { addChartTools } from "./charttools.js";
 
 const live = new Set();
 let resizeObserver = null;
@@ -48,6 +49,7 @@ export function createChart(container) {
     });
   }
   resizeObserver.observe(container);
+  addChartTools(chart, container, tokens);
   return chart;
 }
 

@@ -8,7 +8,7 @@
 import {
   alpha, bandSeries, baseOption, chartFooter, createChart, downloadCSV, fade, tableView, timeAxis, tokens, valueAxis,
 } from "../charts.js";
-import { DIRS, fmtDate, fmtNum, fmtSigned, getTimeIndex, indexOfDate, isoDate, loadVars } from "../data.js";
+import { DIRS, fmtDate, fmtNum, fmtSigned, getTimeIndex, indexOfDate, isoDate, listJoin, loadVars } from "../data.js";
 import { anomalies, dailyClimatology, monthlyClimatology, resample } from "../stats.js";
 import { checkbox, clear, datePicker, el, readQuery, segmented, writeQuery } from "../ui.js";
 import { icon } from "../icons.js";
@@ -181,6 +181,7 @@ export async function render(root, meta) {
     const values = await loadVars(state.vars.map((sv) => sv.id));
     if (my !== token) return;
     const byId = Object.fromEntries(state.vars.map((sv, k) => [sv.id, values[k]]));
+    chartEl.dataset.exportTitle = listJoin(state.vars.map((sv) => meta.byId[sv.id].name));
     draw(chart, legend, help, footSlot, state, meta, byId);
     chartEl.classList.remove("is-loading");
   }

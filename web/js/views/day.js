@@ -49,7 +49,7 @@ export async function render(root, meta) {
   const yearChart = el("div", { class: "chart day-year-chart" });
   const dayCard = el("section", { class: "card day-card span-7", "aria-live": "polite" },
     picker, weekday, dateH, summary, surazo, facts,
-    el("div", { class: "day-year" }, el("p", { class: "day-year-title" }, tr("day.yearChart")), yearLegend, yearChart));
+    el("div", { class: "day-year", dataset: { chartHost: "" } }, el("p", { class: "day-year-title" }, tr("day.yearChart")), yearLegend, yearChart));
 
   const canvas = el("canvas", { class: "day-canvas", width: CARD.w, height: CARD.h, role: "img" });
   const copyBtn = el("button", { class: "btn", type: "button" }, icon("link", { size: 16 }), tr("day.share.copy"));
