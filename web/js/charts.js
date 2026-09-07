@@ -18,7 +18,7 @@ export function tokens() {
   return {
     surface: css("--surface"), surface2: css("--surface-2"), surface3: css("--surface-3"),
     text: css("--text"), text2: css("--text-2"), grid: css("--grid"), axis: css("--axis"),
-    accent: css("--accent"), page: css("--page"),
+    accent: css("--accent"), page: css("--page"), brass: css("--brass"), starFill: +css("--star"),
     ttBg: css("--tt-bg"), ttText: css("--tt-text"), ttText2: css("--tt-text-2"),
     series: [1, 2, 3, 4, 5, 6, 7, 8].map((k) => css(`--s${k}`)),
     seq: [1, 2, 3, 4, 5, 6, 7].map((k) => css(`--q${k}`)),

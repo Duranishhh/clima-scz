@@ -7,8 +7,9 @@
 
 import { baseOption, categoryAxis, chartFooter, createChart, fade, lineSeries, scaleLegend, tableView, tokens, valueAxis } from "../charts.js";
 import { icon } from "../icons.js";
-import { DIRS, MONTHS, compass, fmtDate, fmtDayMonth, fmtInt, fmtLongDate, fmtNum, fmtSigned, getTimeIndex, locale, loadJSON, loadVar, loadVars, siteUrl } from "../data.js";
+import { MONTHS, compass, fmtDate, fmtDayMonth, fmtInt, fmtLongDate, fmtNum, fmtSigned, getTimeIndex, locale, loadJSON, loadVar, loadVars, siteUrl } from "../data.js";
 import { STATIONS, getForecast, getObservation } from "../live.js";
+import { applyCompass } from "../compass.js";
 import { roseData, roseLegend, roseOption } from "../windrose.js";
 import { anomalies, mean, quantile, resample, sortedFinite } from "../stats.js";
 import { checkbox, control, el, segmented, select, varSelect } from "../ui.js";
@@ -542,7 +543,7 @@ function dayPrint(sec, meta) {
 // ================================================================== 4. wind scatter
 function windScatter(sec, meta) {
   const ti = getTimeIndex();
-  const chartEl = el("div", { class: "chart", style: "height:340px" });
+  const chartEl = el("div", { class: "chart", style: "height:420px" });
   const note = el("p", { class: "card-sub", style: "margin:8px 0 0" });
   sec.body.append(chartEl, note);
   const lastYear = ti.year[ti.n - 1];
@@ -577,15 +578,11 @@ function windScatter(sec, meta) {
       south: fmtSigned(mean(south.map((d) => d[2])), 1) });
     const dense = data.length > 3000;
     const o = baseOption(t);
-    o.polar = { radius: ["0%", "78%"], center: ["50%", "48%"] };
-    o.angleAxis = { type: "value", min: 0, max: 360, interval: 45, startAngle: 90, clockwise: true,
-      axisLine: { lineStyle: { color: t.axis } }, axisTick: { show: false }, splitLine: { show: true, lineStyle: { color: t.grid } },
-      axisLabel: { color: t.text2, fontSize: 12, formatter: (d) => (d % 45 === 0 && d < 360 ? DIRS[d / 22.5] : "") } };
-    o.radiusAxis = { type: "value", min: 0, axisLine: { show: false }, axisTick: { show: false }, splitLine: { lineStyle: { color: t.grid } },
-      axisLabel: { color: t.text2, fontSize: 10, formatter: (x) => `${fmtNum(x, 0)} km/h` } };
+    o.angleAxis = { type: "value", min: 0, max: 360, interval: 45, startAngle: 90, clockwise: true };
     o.visualMap = scaleLegend(t, -6, 6, t.div, { decimals: 0, unit: "°C", signed: true, dimension: 2, seriesIndex: 0 });
     o.series = [{ type: "scatter", coordinateSystem: "polar", data, symbolSize: dense ? 4 : 7, large: dense, largeThreshold: 3000,
-      itemStyle: { opacity: dense ? 0.55 : 0.85, borderColor: dense ? undefined : t.surface, borderWidth: dense ? 0 : 1 }, emphasis: { scale: 1.8 } }];
+      itemStyle: { opacity: dense ? 0.55 : 0.85, borderColor: dense ? undefined : t.surface, borderWidth: dense ? 0 : 1 }, emphasis: { scale: 1.8 }, z: 3 }];
+    applyCompass(o, t, { max: Math.max(...data.map((d) => d[0])), unit: " km/h", radius: "69%", center: ["50%", "46%"] });
     o.tooltip = { ...o.tooltip, trigger: "item", formatter: (p) => el("div", { class: "tt" }, el("div", { class: "tt-title" }, fmtDate(p.value[3])),
       el("div", { class: "tt-row" }, el("b", {}, `${fmtNum(p.value[0], 0)} km/h`), el("span", {}, tr("wind.from", { dir: compass(p.value[1]) }))),
       el("div", { class: "tt-row" }, el("b", {}, `${fmtNum(p.value[4], 1)} °C`), el("span", {}, tr("wind.meanVs", { anom: fmtSigned(p.value[2], 1) })))) };
@@ -605,7 +602,7 @@ const ROSE_PERIODS = [
 
 async function quickRose(sec) {
   const rose = await loadJSON("windrose.json");
-  const chartEl = el("div", { class: "chart", style: "height:340px" });
+  const chartEl = el("div", { class: "chart", style: "height:420px" });
   const more = el("p", { class: "card-sub", style: "margin:8px 0 0" }, tr("rose.moreBefore"),
     el("a", { href: "#/laboratorio?tool=viento" }, tr("rose.moreLink")), tr("rose.moreAfter"));
   sec.body.append(chartEl, more);
@@ -617,7 +614,7 @@ async function quickRose(sec) {
     const t = tokens();
     const data = roseData(rose, period.months);
     sec.legend.replaceChildren(...roseLegend(data, t));
-    (window.echarts.getInstanceByDom(chartEl) || createChart(chartEl)).setOption(roseOption(data, t, { radius: "76%" }), true);
+    (window.echarts.getInstanceByDom(chartEl) || createChart(chartEl)).setOption(roseOption(data, t, { radius: "71%" }), true);
   }
   draw();
 }

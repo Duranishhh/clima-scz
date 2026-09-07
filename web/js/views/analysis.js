@@ -4,6 +4,7 @@
 // The sentences live in the catalogs (i18n/*/analysis.js) as functions, so each
 // language owns its grammar; this file only picks and formats the figures.
 
+import { applyCompass } from "../compass.js";
 import {
   axisTooltip, baseOption, categoryAxis, chartFooter, createChart, lineSeries, refLine, tableView, tokens, valueAxis,
 } from "../charts.js";
@@ -246,7 +247,7 @@ export async function render(root, meta) {
   // ================================================================ 4. wind
   {
     const rose = await loadJSON("windrose.json");
-    const c1 = chartCard(tr("an.ch4.c1.title"), tr("an.ch4.c1.sub"), 360,
+    const c1 = chartCard(tr("an.ch4.c1.title"), tr("an.ch4.c1.sub"), 440,
       [legendRect(t.series[0], tr("season.rainy")), legendRect(t.series[1], tr("season.dry"))]);
     const ss = V.seasons;
     art.append(chapter("viento", tr("an.chapter", { n: 4 }), tr("an.ch4.title"),
@@ -263,17 +264,14 @@ export async function render(root, meta) {
         return tot.map((x) => +((x / all) * 100).toFixed(1));
       };
       const wet = share([11, 12, 1, 2, 3]), dry = share([5, 6, 7, 8, 9]);
-      o.polar = { radius: ["5%", "75%"] };
-      o.angleAxis = { type: "category", data: DIRS, startAngle: 90 + 11.25, axisLine: { lineStyle: { color: t.axis } }, axisTick: { show: false },
-        axisLabel: { color: t.text2, fontSize: 11 }, splitLine: { show: true, lineStyle: { color: t.grid } } };
-      o.radiusAxis = { axisLine: { show: false }, axisTick: { show: false }, axisLabel: { color: t.text2, fontSize: 10, formatter: (v) => pct(N(v, Number.isInteger(v) ? 0 : 1)) },
-        splitLine: { lineStyle: { color: t.grid } } };
+      o.angleAxis = { type: "category", data: DIRS, startAngle: 90 + 11.25 };
       o.series = [
         { name: tr("an.ch4.rainy"), type: "bar", coordinateSystem: "polar", data: wet, barGap: "0%", itemStyle: { color: t.series[0], borderColor: t.surface, borderWidth: 1 } },
         { name: tr("an.ch4.dry"), type: "bar", coordinateSystem: "polar", data: dry, itemStyle: { color: t.series[1], borderColor: t.surface, borderWidth: 1 } }];
+      applyCompass(o, t, { max: Math.max(...wet, ...dry), unit: " %", radius: "74%", all16: true });
       o.tooltip = { ...o.tooltip, trigger: "axis", axisPointer: { type: "shadow" } };
-      o.tooltip.formatter = titled(axisTooltip({ rows: (list) => list.map((q) => ({ color: t.series[q.seriesIndex], value: pct(N(q.value, 1)),
-        label: q.seriesName.toLowerCase() })) }), (list) => tr("an.ch4.from", { dir: list[0].name }));
+      o.tooltip.formatter = titled(axisTooltip({ rows: (list) => list.filter((q) => q.seriesType === "bar").map((q) => ({ color: t.series[q.seriesIndex],
+        value: pct(N(q.value, 1)), label: q.seriesName.toLowerCase() })) }), (list) => tr("an.ch4.from", { dir: list[0].name }));
       ch.setOption(o);
       c1.card.append(chartFooter({ onTable: () => tableView([tr("an.ch4.col.dir"), tr("an.ch4.col.rainy"), tr("an.ch4.col.dry")],
         DIRS.map((d, k) => [d, N(wet[k], 1), N(dry[k], 1)])) }));

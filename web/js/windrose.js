@@ -5,6 +5,7 @@ import { t as tr } from "./i18n.js";
 import { baseOption } from "./charts.js";
 import { DIRS, fmtNum } from "./data.js";
 import { el } from "./ui.js";
+import { applyCompass } from "./compass.js";
 
 /** Hours by direction (16 sectors) and speed bin for the given months, from windrose.json. */
 export function roseData(rose, months) {
@@ -28,20 +29,17 @@ export function roseLegend(data, t) {
     el("i", { class: "key-rect", style: `background:${ramp[b]}` }), data.binLabel(b)));
 }
 
-export function roseOption(data, t, { radius = "78%" } = {}) {
+export function roseOption(data, t, { radius = "76%" } = {}) {
   const { counts, total, nb, binLabel } = data;
   const ramp = roseRamp(t);
   const option = baseOption(t);
-  option.polar = { radius: ["6%", radius] };
-  option.angleAxis = { type: "category", data: DIRS, startAngle: 90 + 11.25, clockwise: true, boundaryGap: true,
-    axisLine: { lineStyle: { color: t.axis } }, axisTick: { show: false }, axisLabel: { color: t.text2, fontSize: 11 },
-    splitLine: { show: true, lineStyle: { color: t.grid } } };
-  option.radiusAxis = { axisLine: { show: false }, axisTick: { show: false },
-    axisLabel: { color: t.text2, fontSize: 10, formatter: (v) => `${fmtNum(v, Number.isInteger(v) ? 0 : 1)} %` },
-    splitLine: { lineStyle: { color: t.grid } } };
+  option.angleAxis = { type: "category", data: DIRS, startAngle: 90 + 11.25, clockwise: true, boundaryGap: true };
   option.series = Array.from({ length: nb }, (_, b) => ({ type: "bar", coordinateSystem: "polar", stack: "v", name: binLabel(b),
-    data: counts.map((row) => +((row[b] / total) * 100).toFixed(2)), itemStyle: { color: ramp[b], borderColor: t.surface, borderWidth: 1 } }));
-  option.tooltip = { ...option.tooltip, trigger: "axis", axisPointer: { type: "shadow" }, formatter: (list) => {
+    data: counts.map((row) => +((row[b] / total) * 100).toFixed(2)), itemStyle: { color: ramp[b], borderColor: t.surface, borderWidth: 1 }, barWidth: "78%", z: 3 }));
+  applyCompass(option, t, { max: Math.max(...counts.map((row) => row.reduce((a, c) => a + c, 0))) / total * 100, unit: " %", radius, all16: true });
+  option.tooltip = { ...option.tooltip, trigger: "axis", axisPointer: { type: "shadow" }, formatter: (points) => {
+    const list = points.filter((pp) => pp.seriesType === "bar"); // not the compass drawing
+    if (!list.length) return "";
     const s = list[0].dataIndex;
     const all = counts[s].reduce((a, c) => a + c, 0) / total * 100;
     return el("div", { class: "tt" }, el("div", { class: "tt-title" }, tr("rose.tooltip", { dir: DIRS[s], pct: fmtNum(all, 1) })),

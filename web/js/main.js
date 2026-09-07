@@ -1,5 +1,6 @@
 // Entry point: theme toggle and a tiny hash router (#/route?state).
 
+import { loadCompassFont } from "./compass.js";
 import { disposeAll } from "./charts.js";
 import { fmtLongDate, fmtNum, getMeta, siteUrl } from "./data.js";
 import { lang, otherLanguageUrl, t as tr } from "./i18n.js";
@@ -162,7 +163,7 @@ function start() {
   }).catch(() => {});
   // Charts draw text on a canvas: wait (briefly) for the web fonts so the
   // first render already uses them.
-  Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]).then(() => render());
+  Promise.race([Promise.all([document.fonts.ready, loadCompassFont()]), new Promise((r) => setTimeout(r, 1500))]).then(() => render());
 }
 
 if (window.echarts) start();
