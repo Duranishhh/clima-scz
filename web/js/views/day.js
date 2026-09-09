@@ -43,7 +43,7 @@ export async function render(root, meta) {
   const weekday = el("p", { class: "day-weekday" });
   const dateH = el("h2", { class: "day-date" });
   const summary = el("p", { class: "day-summary" });
-  const surazo = el("p", { class: "day-surazo" });
+  const surazo = el("p", { class: "day-surazo", hidden: true });
   const facts = el("dl", { class: "day-facts" });
   const yearLegend = el("div", { class: "legend" });
   const yearChart = el("div", { class: "chart day-year-chart" });

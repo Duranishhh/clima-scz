@@ -11,12 +11,16 @@
 // never breaks the English site; tools/check_i18n.mjs lists what still needs
 // translating on every deploy.
 
-import en from "../i18n/en.js";
 import es from "../i18n/es.js";
 import { lang } from "./format.js";
 
 export { lang };
-const CATALOG = { es, en };
+const CATALOG = { es };
+/** Download a language's texts (once). Spanish is always there: it is the fallback. */
+export async function loadCatalog(l) {
+  CATALOG[l] ??= (await import(`../i18n/${l}.js`)).default;
+}
+await loadCatalog(lang);
 
 export function t(key, vars = {}) {
   let v = CATALOG[lang][key];

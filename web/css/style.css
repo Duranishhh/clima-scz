@@ -123,7 +123,6 @@ p { margin: 0 0 1em; }
 .skip:focus { left: 8px; }
 .muted { color: var(--text-2); }
 .small { font-size: 0.86rem; }
-.loading { color: var(--text-2); padding: 48px 0; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .icon { flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
@@ -245,7 +244,8 @@ p { margin: 0 0 1em; }
 .chart-md { height: 270px; }
 .chart-lg { height: 360px; }
 .chart-xl { height: 440px; }
-.chart.is-loading { opacity: 0.45; transition: opacity 0.15s; }
+.chart { transition: opacity 0.2s; }
+.chart.is-loading { opacity: 0.45; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.84rem; color: var(--text-2); margin: 2px 0 6px; }
 .legend:empty { display: none; }
 .legend-item { display: inline-flex; align-items: center; gap: 6px; }
@@ -428,7 +428,7 @@ input[type="number"] { width: 120px; }
 .now-src { margin: 12px 0 0; min-height: 3.1em; }
 .now-src abbr { cursor: help; text-decoration: underline dotted; }
 .now-card.is-loading :is(.now-temp, .now-main .muted, .now-sky, dd, .forecast div, .forecast strong, .now-src, .live-badge) { color: transparent; }
-.now-card.is-loading :is(.now-temp, .now-sky, dd, .forecast strong) { background: var(--surface-3); border-radius: 6px; width: fit-content; }
+.now-card.is-loading :is(.now-temp, .now-sky, dd, .forecast strong) { width: fit-content; }
 .now-sub { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--grid); font-size: 0.84rem; font-weight: 600; color: var(--text-2); }
 .forecast { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-top: 10px; border-top: 1px solid var(--grid); padding-top: 12px; }
 .forecast div { text-align: center; font-size: 0.78rem; color: var(--text-2); }
@@ -437,7 +437,6 @@ input[type="number"] { width: 120px; }
 
 /* KPI tiles with a small chart of their own */
 .card.tile { min-height: 196px; display: flex; flex-direction: column; overflow: hidden; }
-.tile-skeleton { background: linear-gradient(100deg, var(--surface) 30%, var(--surface-2) 50%, var(--surface) 70%); }
 .tile .tile-label { color: var(--text-2); font-size: 0.88rem; margin: 2px 0 0; }
 .tile .tile-value { font: 500 2.2rem/1.05 var(--font-display); letter-spacing: -0.045em; }
 .tile .tile-note { color: var(--text-2); font-size: 0.82rem; margin-top: 8px; }
@@ -520,5 +519,50 @@ input[type="number"] { width: 120px; }
 .chart-tool[aria-pressed="true"] { background: var(--accent-wash); color: var(--accent); }
 .card.has-chart-tools > :is(h3, .card-head, .chart-head):first-child { padding-right: 70px; }
 [data-chart-host] > .chart-tools { top: -6px; right: 0; }
+.now-card [data-chart-host] > .chart-tools { top: 7px; }
 @media (hover: none) { .chart-tools { opacity: 0.85; } }
 @media print { .chart-tools { display: none; } }
+
+/* ---------------------------------------------------------------- loading
+   Anything still waiting for data is a grey block crossed by a sheen, in the
+   place and size of what is coming. */
+.sk, .tile-skeleton, .chart:empty, .day-facts:empty, .day-summary:empty, .day-date:empty,
+.now-card.is-loading :is(.now-temp, .now-sky, dd, .forecast strong) {
+  background: linear-gradient(100deg, var(--surface-2) 38%, var(--sheen) 50%, var(--surface-2) 62%) 120% 0 / 220% 100% no-repeat var(--surface-2);
+  animation: sheen 1.5s ease-in-out infinite;
+}
+@keyframes sheen { to { background-position: -60% 0; } }
+:root { --sheen: #ffffff; }
+:root[data-theme="dark"] { --sheen: #242c37; }
+@media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) { --sheen: #242c37; } }
+.page-skeleton { display: grid; gap: 16px; }
+.page-skeleton:not(:only-child) { display: none; }
+.sk { display: block; background-color: var(--surface-2); }
+.sk-title { height: 44px; width: min(520px, 70%); margin-top: 8px; }
+.sk-line { height: 18px; width: min(680px, 88%); margin-bottom: 10px; }
+.sk-card { height: 320px; }
+.day-facts:empty { min-height: 244px; }
+.day-date:empty { width: 60%; }
+.chart canvas { animation: appear 0.45s ease-out; }
+@keyframes appear { from { opacity: 0; } }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.site-header::after { content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 2px; opacity: 0; transition: opacity 0.25s;
+  background: linear-gradient(90deg, transparent, var(--accent), var(--s3), transparent) 0 0 / 45% 100% no-repeat; }
+.is-busy .site-header::after { opacity: 1; animation: busy 1.1s ease-in-out infinite; }
+@keyframes busy { from { background-position: -80% 0; } to { background-position: 180% 0; } }
+
+/* ---------------------------------------------------------------- changing section, theme or language */
+[data-vt="page"] #app { view-transition-name: page; }
+[data-vt="page"] .site-header { view-transition-name: site-header; }
+[data-vt="page"] .site-nav a[aria-current="page"]::after { view-transition-name: nav-line; }
+::view-transition-group(*) { animation-duration: 0.28s; animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1); }
+::view-transition-old(page) { animation: page-out 0.14s ease-in both; }
+::view-transition-new(page) { animation: page-in 0.32s 0.06s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+::view-transition-group(page) { animation: none; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.24s; }
+@keyframes page-out { to { opacity: 0; } }
+@keyframes page-in { from { opacity: 0; transform: translateY(14px); } }
+@media (prefers-reduced-motion: reduce) {
+  .sk, .tile-skeleton, .chart:empty, .chart canvas, .day-facts:empty, .is-busy .site-header::after { animation: none; }
+}

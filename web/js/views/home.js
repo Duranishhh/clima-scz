@@ -7,7 +7,7 @@
 
 import { baseOption, categoryAxis, chartFooter, createChart, fade, lineSeries, scaleLegend, tableView, tokens, valueAxis } from "../charts.js";
 import { icon } from "../icons.js";
-import { MONTHS, compass, fmtDate, fmtDayMonth, fmtInt, fmtLongDate, fmtNum, fmtSigned, getTimeIndex, locale, loadJSON, loadVar, loadVars, siteUrl } from "../data.js";
+import { MONTHS, compass, fmtDate, fmtDayMonth, fmtInt, fmtLongDate, fmtNum, fmtSigned, getTimeIndex, lang, locale, loadJSON, loadVar, loadVars, siteUrl } from "../data.js";
 import { STATIONS, getForecast, getObservation } from "../live.js";
 import { applyCompass } from "../compass.js";
 import { roseData, roseLegend, roseOption } from "../windrose.js";
@@ -17,6 +17,8 @@ import { t as tr } from "../i18n.js";
 
 const MONTH_STARTS = [1, 32, 61, 92, 122, 153, 183, 214, 245, 275, 306, 336];
 let refreshTimer = null;
+// What the person chose in each card: kept when the page is redrawn in another language or theme.
+const chosen = {};
 
 export async function render(root, meta) {
   const ti = getTimeIndex();
@@ -108,8 +110,9 @@ const BLANK = "\u00a0";
 // Placeholder texts of realistic length, drawn transparent: they wrap exactly
 // like the real values, so the card's height is identical on every screen.
 // Built on first use, because the texts depend on the page language.
-let skeleton = null;
+let skeleton = null, skeletonLang = null;
 function SKELETON_VM() {
+  if (skeletonLang !== lang) { skeleton = null; skeletonLang = lang; }
   skeleton ??= {
     loading: true, temp: "28°", feel: tr("now.feel", { v: 32 }), today: tr("now.todayMeasured", { max: 34, min: 26 }), sky: tr("live.sky.FEW"),
     facts: [[tr("now.f.rh"), "79 %"], [tr("now.f.dew"), "24 °C"], [tr("now.f.wind"), tr("now.windFrom", { speed: 11, dir: "NNO" })],
@@ -326,13 +329,13 @@ function historicCurve(sec, meta) {
   const ti = getTimeIndex();
   const years = [];
   for (let y = ti.year[0]; y <= ti.year[ti.n - 1]; y++) years.push(y);
-  const state = { v: "t_max", year: ti.year[ti.n - 1], smooth: 15 };
+  const state = chosen.curve ??= { v: "t_max", year: ti.year[ti.n - 1], smooth: 15 };
   const chartEl = el("div", { class: "chart", style: "height:330px" });
   sec.body.append(chartEl);
 
   const yearSel = select(years.slice().reverse().map((y) => ({ value: String(y), label: String(y) })), String(state.year), (v) => { state.year = +v; draw(); });
   const smoothSel = select([{ value: "1", label: tr("ctl.none") }, ...[7, 15, 31].map((n) => ({ value: String(n), label: tr("ctl.days", { n }) }))],
-    "15", (v) => { state.smooth = +v; draw(); });
+    String(state.smooth), (v) => { state.smooth = +v; draw(); });
   const smoothCtl = control(tr("ctl.smoothing"), smoothSel);
   sec.controls.append(control(tr("ctl.variable"), varSelect(meta, state.v, (v) => { state.v = v; draw(); }, { filter: (v) => v.kind === "numeric" })),
     control(tr("curve.year"), yearSel), smoothCtl);
@@ -445,9 +448,9 @@ function climateStripes(sec, meta) {
   const chartEl = el("div", { class: "chart", style: "height:190px" });
   const note = el("p", { class: "card-sub", style: "margin:8px 0 0" });
   sec.body.append(chartEl, note);
-  let cur = STRIPE_VARS[0];
+  let cur = STRIPE_VARS.find((s) => s.value === chosen.stripes) || STRIPE_VARS[0];
   sec.controls.append(control(tr("ctl.variable"), select(STRIPE_VARS.map(({ value, label }) => ({ value, label })), cur.value, (v) => {
-    cur = STRIPE_VARS.find((s) => s.value === v); draw();
+    cur = STRIPE_VARS.find((s) => s.value === v); chosen.stripes = v; draw();
   })));
   let foot = null;
   async function draw() {
@@ -491,7 +494,7 @@ function dayPrint(sec, meta) {
   const ti = getTimeIndex();
   const chartEl = el("div", { class: "chart", style: "height:360px" });
   sec.body.append(chartEl);
-  const state = { v: "t_mean", smooth: true };
+  const state = chosen.print ??= { v: "t_mean", smooth: true };
   sec.controls.append(
     control(tr("ctl.variable"), varSelect(meta, state.v, (v) => { state.v = v; draw(); }, { filter: (v) => PRINT_VARS.includes(v.id) })),
     el("div", { class: "control" }, el("span", { class: "label" }, tr("ctl.detail")), checkbox(tr("print.smooth"), state.smooth, (c) => { state.smooth = c; draw(); })));
@@ -553,8 +556,8 @@ function windScatter(sec, meta) {
     ...Array.from({ length: lastYear - ti.year[0] }, (_, k) => ({ value: `y${lastYear - 1 - k}`, label: String(lastYear - 1 - k) })),
     { value: "all", label: tr("wind.all", { a: ti.year[0], b: lastYear }) },
   ];
-  let period = "365";
-  sec.controls.append(control(tr("ctl.period"), select(periods, period, (v) => { period = v; draw(); })));
+  let period = chosen.wind ?? "365";
+  sec.controls.append(control(tr("ctl.period"), select(periods, period, (v) => { period = chosen.wind = v; draw(); })));
 
   async function draw() {
     const [wd, ws, tm] = await loadVars(["wd_dom", "ws_mean", "t_mean"]);
@@ -606,9 +609,9 @@ async function quickRose(sec) {
   const more = el("p", { class: "card-sub", style: "margin:8px 0 0" }, tr("rose.moreBefore"),
     el("a", { href: "#/laboratorio?tool=viento" }, tr("rose.moreLink")), tr("rose.moreAfter"));
   sec.body.append(chartEl, more);
-  let period = ROSE_PERIODS[0];
+  let period = ROSE_PERIODS.find((x) => x.value === chosen.rose) || ROSE_PERIODS[0];
   sec.controls.append(segmented(tr("ctl.period"), ROSE_PERIODS.map(({ value, key }) => ({ value, label: tr(key) })), period.value, (v) => {
-    period = ROSE_PERIODS.find((x) => x.value === v); draw();
+    period = ROSE_PERIODS.find((x) => x.value === v); chosen.rose = v; draw();
   }));
   function draw() {
     const t = tokens();

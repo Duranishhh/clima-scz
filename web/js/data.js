@@ -6,19 +6,33 @@ const cache = new Map();
 let metaPromise = null;
 let timeIndex = null;
 
+/** Put the names of the current language in name, desc and agg_text (Spanish where there is no English). */
+export function localizeMeta(meta) {
+  for (const item of [...meta.variables, ...meta.categories, ...meta.diurnal]) {
+    for (const f of ["name", "desc", "agg_text"]) {
+      if (item[f] === undefined) continue;
+      item[`${f}_es`] ??= item[f];
+      item[f] = (lang === "en" && item[`${f}_en`]) || item[`${f}_es`];
+    }
+  }
+}
+
+// How many downloads are in progress, so the page can show that it is working.
+let pending = 0;
+function track(promise) {
+  const tell = (d) => { pending += d; document.dispatchEvent(new CustomEvent("busy", { detail: pending })); };
+  tell(1);
+  promise.then(() => tell(-1), () => tell(-1));
+  return promise;
+}
+
 export function getMeta() {
   if (!metaPromise) {
-    metaPromise = fetch(siteUrl("data/meta.json"), { cache: "no-cache" }).then((r) => {
+    metaPromise = track(fetch(siteUrl("data/meta.json"), { cache: "no-cache" })).then((r) => {
       if (!r.ok) throw new Error("No se pudo cargar meta.json");
       return r.json();
     }).then((meta) => {
-      if (document.documentElement.lang === "en") {
-        for (const v of meta.variables) {
-          v.name = v.name_en || v.name; v.desc = v.desc_en || v.desc; v.agg_text = v.agg_text_en || v.agg_text;
-        }
-        for (const c of meta.categories) c.name = c.name_en || c.name;
-        for (const d of meta.diurnal) d.name = d.name_en || d.name;
-      }
+      localizeMeta(meta);
       meta.byId = Object.fromEntries(meta.variables.map((v) => [v.id, v]));
       meta.catById = Object.fromEntries(meta.categories.map((c) => [c.id, c]));
       timeIndex = buildTimeIndex(meta.start, meta.n_days);
@@ -32,7 +46,7 @@ export function getMeta() {
 export function loadVar(id) {
   if (!cache.has(id)) {
     const p = getMeta().then((meta) =>
-      fetch(siteUrl(`data/daily/${id}.json?v=${encodeURIComponent(meta.end)}`))
+      track(fetch(siteUrl(`data/daily/${id}.json?v=${encodeURIComponent(meta.end)}`)))
         .then((r) => {
           if (!r.ok) throw new Error(`No se pudo cargar ${id}`);
           return r.json();
@@ -52,7 +66,7 @@ const jsonCache = new Map();
 export function loadJSON(name) {
   if (!jsonCache.has(name)) {
     jsonCache.set(name, getMeta().then((meta) =>
-      fetch(siteUrl(`data/${name}?v=${encodeURIComponent(meta.end)}`)).then((r) => {
+      track(fetch(siteUrl(`data/${name}?v=${encodeURIComponent(meta.end)}`))).then((r) => {
         if (!r.ok) throw new Error(`No se pudo cargar ${name}`);
         return r.json();
       })));
@@ -117,7 +131,7 @@ export function siteUrl(path) {
 export {
   DIRS, MONTHS, MONTHS_LONG, compass, fmtDate, fmtDayMonth, fmtInt, fmtLongDate, fmtNum, fmtSigned, lang, listJoin, locale,
 } from "./format.js";
-import { fmtNum as _fmtNum } from "./format.js";
+import { fmtNum as _fmtNum, lang } from "./format.js";
 
 export function fmtVal(x, v, extra = 0) {
   const s = _fmtNum(x, Math.max(0, (v.decimals ?? 1) + extra));
