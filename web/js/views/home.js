@@ -5,8 +5,11 @@
 // Layout stability: every block is created at once with its final size, and
 // only its contents are filled in when data arrives, so nothing below moves.
 
-import { baseOption, categoryAxis, chartFooter, createChart, fade, lineSeries, scaleLegend, tableView, tokens, valueAxis } from "../charts.js";
-import { icon } from "../icons.js";
+import { alpha, baseOption, categoryAxis, chartFooter, createChart, fade, lineSeries, scaleLegend, tableView, tokens, valueAxis } from "../charts.js";
+import { brandIcon } from "../icons.js";
+import { LINKS } from "../config.js";
+import { animate, whenVisible } from "../reveal.js";
+import { iconForCode, iconForObservation, weatherIcon } from "../weather-icons.js";
 import { MONTHS, compass, fmtDate, fmtDayMonth, fmtInt, fmtLongDate, fmtNum, fmtSigned, getTimeIndex, lang, locale, loadJSON, loadVar, loadVars, siteUrl } from "../data.js";
 import { STATIONS, getForecast, getObservation } from "../live.js";
 import { applyCompass } from "../compass.js";
@@ -28,18 +31,19 @@ export async function render(root, meta) {
   // One bento grid: every block is created now, at its final size.
   const nowCard = el("section", { class: "card now-card", "aria-live": "polite", "aria-busy": "true" });
   const tiles = Array.from({ length: 4 }, () => el("div", { class: "card tile tile-skeleton span-3" }));
-  const curve = section("home.curve", "span-12");
-  const stripes = section("home.stripes", "span-12");
-  const print = section("home.print", "span-12");
-  const wind = section("home.wind", "span-6");
-  const rose = section("home.rose", "span-6");
+  const curve = section("home.curve", "span-12", "thermometer", "--s2");
+  const stripes = section("home.stripes", "span-12", "horizon", "--s6");
+  const print = section("home.print", "span-12", "sunrise", "--s7");
+  const wind = section("home.wind", "span-6", "windsock", "--s3");
+  const rose = section("home.rose", "span-6", "compass", "--brass");
   root.append(el("div", { class: "bento" },
     el("section", { class: "hero hero-text" },
       el("h1", {}, tr("home.title")),
-      el("p", { class: "lead" }, tr("home.lead", { years, n: meta.variables.length })),
-      el("div", { class: "hero-actions" },
-        el("a", { class: "btn btn-primary", href: "#/explorar" }, icon("chart-spline", { size: 16 }), tr("home.cta.explore")),
-        el("a", { class: "btn", href: "#/laboratorio" }, icon("flask-conical", { size: 16 }), tr("home.cta.lab"))),
+      el("div", { class: "hero-row" },
+        el("p", { class: "lead" }, tr("home.lead", { years, n: meta.variables.length })),
+        el("div", { class: "hero-actions" },
+          el("a", { class: "btn btn-halo btn-github", href: LINKS.github, rel: "noopener" }, brandIcon("github", 19), tr("home.cta.github")),
+          linkedinButton())),
       cityMap()),
     nowCard,
     ...tiles,
@@ -59,6 +63,13 @@ export async function render(root, meta) {
   dayPrint(print, meta);
   windScatter(wind, meta);
   quickRose(rose);
+}
+
+/** The post does not exist yet: until config.js has its address, the button says so instead of leading nowhere. */
+function linkedinButton() {
+  const inside = [brandIcon("linkedin", 18), tr("home.cta.linkedin")];
+  if (LINKS.linkedin) return el("a", { class: "btn btn-halo btn-linkedin", href: LINKS.linkedin, rel: "noopener" }, ...inside);
+  return el("span", { class: "btn btn-halo btn-linkedin is-soon", "aria-disabled": "true" }, ...inside, el("small", {}, tr("home.cta.soon")));
 }
 
 // ================================================================== city map
@@ -88,14 +99,15 @@ function cityMap() {
         el("a", { href: "https://www.openstreetmap.org/copyright", rel: "noopener" }, "OpenStreetMap"), tr("map.creditAfter"))));
 }
 
-/** A card whose title and subtitle are the catalog keys `${key}.title` and `${key}.sub`. */
-function section(key, span) {
+/** A card whose title and subtitle are the catalog keys `${key}.title` and `${key}.sub`, with its icon and tint. */
+function section(key, span, iconName, tint) {
   const title = tr(`${key}.title`), sub = tr(`${key}.sub`);
   const controls = el("div", { class: "controls" });
   const legend = el("div", { class: "legend" });
   const body = el("div", {});
-  const card = el("section", { class: `card ${span}` },
-    el("div", { class: "card-head" }, el("div", {}, el("h3", {}, title), el("p", {}, sub))), controls, legend, body);
+  const card = el("section", { class: `card home-card ${span}`, style: `--tint: var(${tint})` },
+    el("div", { class: "card-head" }, weatherIcon(iconName, { size: 54, cls: "card-icon" }), el("div", {}, el("h3", {}, title), el("p", {}, sub))),
+    controls, legend, body);
   return { node: card, card, controls, legend, body };
 }
 
@@ -123,6 +135,13 @@ function SKELETON_VM() {
   return skeleton;
 }
 
+/** Same structure with dashes: a source that failed must never leave the placeholder numbers looking like data. */
+function noData() {
+  const s = SKELETON_VM();
+  return { ...s, loading: false, temp: DASH, feel: BLANK, today: BLANK, sky: BLANK, facts: s.facts.map(([k]) => [k, DASH]),
+    forecast: s.forecast.map(() => ({ day: BLANK, max: DASH, min: BLANK, rain: BLANK })) };
+}
+
 function weekday(isoDay) {
   return new Date(isoDay + "T12:00:00").toLocaleDateString(locale, { weekday: "short" }).replace(".", "");
 }
@@ -138,6 +157,7 @@ function nowView(card, vm, fc) {
   card.replaceChildren(
     el("div", { class: "now-head" }, el("h3", {}, tr("now.title")), badge),
     el("div", { class: "now-main" },
+      vm.icon ? weatherIcon(vm.icon, { size: 92, cls: "now-icon" }) : el("span", { class: "now-icon" }),
       el("div", { class: "now-temp" }, vm.temp),
       el("div", { class: "muted" }, vm.feel, el("br"), vm.today)),
     el("p", { class: "now-sky", title: vm.sky }, vm.sky),
@@ -145,7 +165,8 @@ function nowView(card, vm, fc) {
     el("p", { class: "small muted now-src" }, ...vm.source),
     el("div", { dataset: { chartHost: "" } }, el("div", { class: "now-sub" }, tr("now.next24")), chart24),
     el("div", { class: "forecast", role: "list", "aria-label": tr("now.forecast7") },
-      ...vm.forecast.map((f) => el("div", { role: "listitem" }, f.day, el("strong", {}, f.max), f.min, el("br"), f.rain))),
+      ...vm.forecast.map((f) => el("div", { role: "listitem" }, f.day,
+        f.icon ? weatherIcon(f.icon, { size: 38 }) : el("span", { class: "wx-icon" }), el("strong", {}, f.max), f.min, el("br"), f.rain))),
     el("p", { class: "small muted", style: "margin:10px 0 0" }, tr("now.forecastBefore"),
       el("a", { href: "https://open-meteo.com/", rel: "noopener" }, "Open-Meteo.com"), tr("now.forecastAfter")));
   if (fc) draw24h(chart24, fc);
@@ -158,7 +179,7 @@ async function fillNow(card) {
   const fc = fcR.status === "fulfilled" ? fcR.value : null;
   card.removeAttribute("aria-busy");
   if (!obs && !fc) {
-    nowView(card, { ...SKELETON_VM(), loading: false, source: [tr("now.error"), BLANK] }, null);
+    nowView(card, { ...noData(), source: [tr("now.error"), BLANK] }, null);
     return;
   }
   const now = obs ? {
@@ -170,8 +191,10 @@ async function fillNow(card) {
     pressure: fc.current.pressure_msl, vis: null, sky: tr("now.cloudPct", { pct: fmtNum(fc.current.cloud_cover, 0) }),
   };
   const has = (x) => x !== null && x !== undefined && !Number.isNaN(x);
+  const day = fc ? Boolean(fc.current.is_day) : isDayInSantaCruz();
   const vm = {
     obs,
+    icon: obs ? iconForObservation(obs, day) : iconForCode(fc.current.weather_code, day),
     temp: `${fmtNum(now.temp, 0)}°`,
     feel: has(now.feel) ? tr("now.feel", { v: fmtNum(now.feel, 0) }) : BLANK,
     today: obs && has(obs.maxToday) ? tr("now.todayMeasured", { max: fmtNum(obs.maxToday, 0), min: fmtNum(obs.minToday, 0) })
@@ -193,13 +216,19 @@ async function fillNow(card) {
         el("abbr", { title: obs.raw, tabindex: "0" }, tr("now.srcReport"))]
       : [tr("now.srcModel"),
         el("a", { href: "https://open-meteo.com/", rel: "noopener" }, "Open-Meteo"), "."],
-    forecast: fc ? fc.daily.time.map((day, k) => ({
-      day: weekday(day),
+    forecast: fc ? fc.daily.time.map((date, k) => ({
+      day: weekday(date), icon: iconForCode(fc.daily.weather_code[k]),
       max: `${fmtNum(fc.daily.temperature_2m_max[k], 0)}°`, min: `${fmtNum(fc.daily.temperature_2m_min[k], 0)}°`,
       rain: fc.daily.precipitation_probability_max[k] >= 30 ? `${fc.daily.precipitation_probability_max[k]} %` : BLANK,
-    })) : SKELETON_VM().forecast,
+    })) : noData().forecast,
   };
   nowView(card, vm, fc);
+}
+
+/** Without a forecast to tell: daylight is roughly 6 to 18 h all year at this latitude. */
+function isDayInSantaCruz() {
+  const h = +new Date().toLocaleString("en-GB", { hour: "2-digit", hour12: false, timeZone: "America/La_Paz" });
+  return h >= 6 && h < 18;
 }
 
 function ageText(min) {
@@ -246,7 +275,7 @@ function sparkline(values, color, id) {
   grad.append(svgEl("stop", { offset: 0, "stop-color": color, "stop-opacity": 0.35 }), svgEl("stop", { offset: 1, "stop-color": color, "stop-opacity": 0 }));
   const defs = svgEl("defs"); defs.append(grad);
   svg.append(defs, svgEl("path", { d: `${line}L100 30L0 30Z`, fill: `url(#${id})` }),
-    svgEl("path", { d: line, fill: "none", stroke: color, "stroke-width": 1.6, "vector-effect": "non-scaling-stroke", "stroke-linejoin": "round" }));
+    svgEl("path", { class: "spark-line", d: line, fill: "none", stroke: color, "stroke-width": 1.6, "vector-effect": "non-scaling-stroke", "stroke-linejoin": "round" }));
   return svg;
 }
 
@@ -272,25 +301,34 @@ async function fillTiles(tiles, meta) {
   const lim = Math.max(...anom.map(Math.abs));
   const divColor = (x) => t.div[Math.max(0, Math.min(6, Math.round(3 + (x / lim) * 3)))];
   const specs = [
-    { icon: "thermometer-sun", color: t.series[1], kicker: tr("tiles.warming"), value: `${fmtSigned(trend.total, 1)} °C`, label: tr("tiles.since", { y: trend.from }),
+    { icon: "thermometer-warmer", color: t.series[1], kicker: tr("tiles.warming"), num: trend.total, fmt: (x) => `${fmtSigned(x, 1)} °C`, label: tr("tiles.since", { y: trend.from }),
       note: tr("tiles.warmingNote", { pd: fmtSigned(trend.per_decade, 2) }), viz: sparkline(w.annual.t_mean, t.series[1], "spark-temp") },
-    { icon: "sun", color: t.series[5], kicker: tr("tiles.record"), value: String(hottest.year), label: tr("tiles.hottest"),
+    { icon: "clear-day", color: t.series[5], kicker: tr("tiles.record"), num: hottest.year, from: hottest.year - 40, fmt: (x) => String(Math.round(x)), label: tr("tiles.hottest"),
       note: tr("tiles.hottestNote", { mean: fmtNum(hottest.t_mean, 1), anom: fmtSigned(hottest.anom, 1) }), viz: minibars(anom, anom.map(divColor)) },
-    { icon: "droplets", color: t.series[0], kicker: tr("tiles.rain"), value: `${fmtNum(r.normal_total, 0)} mm`, label: tr("tiles.normalYear"),
+    { icon: "raindrops", color: t.series[0], kicker: tr("tiles.rain"), num: r.normal_total, fmt: (x) => `${fmtNum(x, 0)} mm`, label: tr("tiles.normalYear"),
       note: tr("tiles.rainNote", { a: meta.baseline[0], b: meta.baseline[1] }), viz: minibars(r.monthly_normal, t.series[0]) },
-    { icon: "moon", color: t.series[2], kicker: tr("tiles.nights"), value: `${fmtNum(ex.last_decade.tn90p, 0)}`, label: tr("tiles.perYearIn", { label: ex.last_label }),
+    { icon: "starry-night", color: t.series[2], kicker: tr("tiles.nights"), num: ex.last_decade.tn90p, fmt: (x) => fmtNum(x, 0), label: tr("tiles.perYearIn", { label: ex.last_label }),
       note: tr("tiles.nightsNote", { n: fmtNum(ex.first_decade.tn90p, 0), label: ex.first_label }), viz: sparkline(ex.tn90p, t.series[2], "spark-nights") },
   ];
   tiles.forEach((tile, k) => {
     const sp = specs[k];
     tile.classList.remove("tile-skeleton");
     tile.style.setProperty("--tile-color", sp.color);
+    const value = el("div", { class: "tile-value" }, sp.fmt(sp.num));
     tile.replaceChildren(
-      el("div", { class: "tile-kicker" }, icon(sp.icon, { size: 16 }), sp.kicker),
-      el("div", { class: "tile-value" }, sp.value),
+      weatherIcon(sp.icon, { size: 62, cls: "tile-icon" }),
+      el("div", { class: "tile-kicker" }, sp.kicker),
+      value,
       el("div", { class: "tile-label" }, sp.label),
       el("div", { class: "tile-note" }, sp.note),
       el("div", { class: "tile-viz" }, sp.viz));
+    // The figure counts up and its little chart draws itself, only on the first visit.
+    whenVisible(`tile-${k}`, tile, (entering) => {
+      if (!entering) return;
+      tile.classList.add("is-entering");
+      const from = sp.from ?? 0;
+      animate(1100 + k * 120, (x) => { value.textContent = sp.fmt(from + (sp.num - from) * x); });
+    });
   });
 }
 
@@ -330,7 +368,7 @@ function historicCurve(sec, meta) {
   const years = [];
   for (let y = ti.year[0]; y <= ti.year[ti.n - 1]; y++) years.push(y);
   const state = chosen.curve ??= { v: "t_max", year: ti.year[ti.n - 1], smooth: 15 };
-  const chartEl = el("div", { class: "chart", style: "height:330px" });
+  const chartEl = el("div", { class: "chart", style: "height:380px" });
   sec.body.append(chartEl);
 
   const yearSel = select(years.slice().reverse().map((y) => ({ value: String(y), label: String(y) })), String(state.year), (v) => { state.year = +v; draw(); });
@@ -341,7 +379,7 @@ function historicCurve(sec, meta) {
     control(tr("curve.year"), yearSel), smoothCtl);
 
   let chart = null;
-  async function draw() {
+  async function draw(entering = false) {
     const v = meta.byId[state.v];
     const values = await loadVar(state.v);
     const t = tokens();
@@ -386,23 +424,49 @@ function historicCurve(sec, meta) {
     const xs = Array.from({ length: 366 }, (_, k) => k + 1);
     const pts = (arr) => xs.map((d) => [d, arr[d] === null || arr[d] === undefined ? null : +arr[d].toFixed(3)]);
 
+    // More rain than normal is blue and less is red; for everything else, more is red.
+    const [cold, hot] = v.category === "lluvia" ? [t.div[5], t.div[1]] : [t.div[1], t.div[5]];
+    const mine = shaped.get(state.year);
+    const days = xs.filter((d) => mine[d] !== null && mine[d] !== undefined && normLine[d] !== null);
+    // The gap between the year and normal, filled by sign: an invisible base and the difference on top of it.
+    const gap = (sign, color) => {
+      const base = days.map((d) => [d, +Math.min(mine[d], normLine[d]).toFixed(3)]);
+      const size = days.map((d) => [d, +Math.max(0, sign * (mine[d] - normLine[d])).toFixed(3)]);
+      const common = { type: "line", stack: `gap${sign}`, stackStrategy: "all", symbol: "none", lineStyle: { opacity: 0 }, silent: true,
+        tooltip: { show: false }, emphasis: { disabled: true }, z: 2 };
+      return [{ ...common, name: "gap", data: base }, { ...common, name: "gap", data: size, areaStyle: { color: alpha(color, 0.34), opacity: 1 } }];
+    };
+    const lastDay = days.at(-1);
+
     sec.legend.replaceChildren(
       el("span", { class: "legend-item" }, el("i", { class: "key-line", style: `color:${t.series[1]}` }), String(state.year)),
       el("span", { class: "legend-item" }, el("i", { class: "key-line", style: `color:${t.series[0]}` }), tr("curve.normal", { a: meta.baseline[0], b: meta.baseline[1] })),
+      el("span", { class: "legend-item" }, el("i", { class: "key-rect", style: `background:${alpha(hot, 0.45)}` }), tr("curve.above")),
+      el("span", { class: "legend-item" }, el("i", { class: "key-rect", style: `background:${alpha(cold, 0.45)}` }), tr("curve.below")),
       el("span", { class: "legend-item" }, el("i", { class: "key-line", style: `color:${t.axis}` }), tr("curve.others")));
 
     const o = baseOption(t);
     o.grid = { left: 8, right: 16, top: 28, bottom: 8, containLabel: true };
     o.xAxis = monthAxis(t);
     o.yAxis = valueAxis(t, { name: `${cumulative ? tr("curve.cumulative", { name: v.name }) : v.name} (${v.unit})`, nameTextStyle: { color: t.text2, fontSize: 12, align: "left" } });
+    o.animation = entering;
+    o.animationDuration = 1700;
+    o.animationEasing = "cubicInOut";
     o.series = [
+      ...gap(1, hot), ...gap(-1, cold),
       ...years.filter((y) => y !== state.year).map((y) => ({
-        name: String(y), type: "line", data: pts(shaped.get(y)), showSymbol: false, triggerLineEvent: true, connectNulls: true,
+        name: String(y), type: "line", animation: false, data: pts(shaped.get(y)), showSymbol: false, triggerLineEvent: true, connectNulls: true,
         lineStyle: { width: 1, color: t.axis, opacity: 0.45 }, emphasis: { focus: "none", lineStyle: { width: 2, color: t.text2, opacity: 1 } },
         tooltip: { show: false }, z: 1,
       })),
       lineSeries("norm", pts(normLine), t.series[0], { lineStyle: { width: 2.5, color: t.series[0] }, z: 3, connectNulls: true }),
-      lineSeries("year", pts(shaped.get(state.year)), t.series[1], { lineStyle: { width: 2.5, color: t.series[1] }, z: 4, connectNulls: true }),
+      lineSeries("year", pts(mine), t.series[1], { z: 4, connectNulls: true,
+        lineStyle: { width: 3, color: t.series[1], shadowColor: alpha(t.series[1], 0.55), shadowBlur: 14 } }),
+      // the latest day, beating
+      { name: "last", type: "effectScatter", data: lastDay ? [[lastDay, +mine[lastDay].toFixed(3)]] : [], symbolSize: 9, z: 5, silent: true, tooltip: { show: false },
+        rippleEffect: { scale: 4.5, brushType: "stroke", period: 3.2 }, itemStyle: { color: t.series[1] },
+        label: { show: true, position: lastDay > 330 ? "left" : "right", distance: 12, formatter: lastDay ? `${fmtNum(mine[lastDay], v.decimals)} ${v.unit}` : "",
+          fontFamily: t.display, fontSize: 13, fontWeight: 600, color: t.text, textBorderColor: t.surface, textBorderWidth: 4 } },
     ];
     o.tooltip.formatter = (params) => {
       const list = Array.isArray(params) ? params : [params];
@@ -431,7 +495,7 @@ function historicCurve(sec, meta) {
     }
     chart.setOption(o, true);
   }
-  draw();
+  whenVisible("curve", chartEl, draw);
 }
 
 // ================================================================== 2. stripes
@@ -445,7 +509,7 @@ const STRIPE_VARS = [
 
 function climateStripes(sec, meta) {
   const ti = getTimeIndex();
-  const chartEl = el("div", { class: "chart", style: "height:190px" });
+  const chartEl = el("div", { class: "chart bleed", style: "height:270px" });
   const note = el("p", { class: "card-sub", style: "margin:8px 0 0" });
   sec.body.append(chartEl, note);
   let cur = STRIPE_VARS.find((s) => s.value === chosen.stripes) || STRIPE_VARS[0];
@@ -453,7 +517,7 @@ function climateStripes(sec, meta) {
     cur = STRIPE_VARS.find((s) => s.value === v); chosen.stripes = v; draw();
   })));
   let foot = null;
-  async function draw() {
+  async function draw(entering = false) {
     const values = await loadVar(cur.value);
     const t = tokens();
     const annual = resample(values, 0, ti.n - 1, "year", cur.how);
@@ -466,14 +530,23 @@ function climateStripes(sec, meta) {
       + tr(cur.invert ? "stripes.colorsRain" : "stripes.colors") + tr("stripes.fullYears");
     const chart = window.echarts.getInstanceByDom(chartEl) || createChart(chartEl);
     const o = baseOption(t);
-    o.grid = { left: 0, right: 0, top: 0, bottom: 22, containLabel: false };
+    o.grid = { left: 0, right: 0, top: 0, bottom: 26, containLabel: false };
     o.xAxis = categoryAxis(t, yrs.map(String), { axisLine: { show: false },
       axisLabel: { color: t.text2, fontSize: 11, interval: (i, v) => +v % 10 === 0 || i === yrs.length - 1 } });
-    o.yAxis = { type: "value", show: false, min: 0, max: 1 };
+    const [low, high] = [Math.min(...annual.y), Math.max(...annual.y)], room = high - low;
+    o.yAxis = [{ type: "value", show: false, min: 0, max: 1 }, { type: "value", show: false, min: low - room * 0.35, max: high + room * 0.35 }];
+    o.animation = entering;
     o.visualMap = { show: false, type: "continuous", dimension: 2, min: -maxAbs, max: maxAbs,
       inRange: { color: cur.invert ? [...t.div].reverse() : t.div }, seriesIndex: 0 };
     o.series = [{ type: "bar", data: yrs.map((y, k) => [k, 1, anom[k]]), barWidth: "100%", barCategoryGap: 0,
-      emphasis: { itemStyle: { borderColor: t.text, borderWidth: 1 } } }];
+      animationDuration: 520, animationDelay: (k) => k * 26, emphasis: { itemStyle: { borderColor: t.text, borderWidth: 1 } } },
+    // the value of each year, drawn over its stripe
+    { type: "line", yAxisIndex: 1, data: annual.y.map((y) => +y.toFixed(3)), smooth: 0.25, showSymbol: false, silent: true, tooltip: { show: false }, z: 4,
+      lineStyle: { color: "#fff", width: 3, shadowColor: "rgba(0,0,0,.6)", shadowBlur: 8, shadowOffsetY: 1 }, animationDuration: 1500, animationDelay: 400,
+      markPoint: { symbol: "circle", symbolSize: 10, silent: true, itemStyle: { color: "#fff", shadowColor: "rgba(0,0,0,.6)", shadowBlur: 6 },
+        data: [0, yrs.length - 1].map((k) => ({ coord: [k, annual.y[k]],
+          label: { show: true, position: "top", offset: [k ? -28 : 28, -6], distance: 10, formatter: `${fmtNum(annual.y[k], d)} ${cur.unit}`,
+            fontFamily: t.display, fontSize: 15, fontWeight: 600, color: "#fff", textShadowColor: "rgba(0,0,0,.75)", textShadowBlur: 7 } })) } }];
     o.tooltip = { ...o.tooltip, trigger: "item", formatter: (p) => el("div", { class: "tt" }, el("div", { class: "tt-title" }, String(yrs[p.dataIndex])),
       el("div", { class: "tt-row" }, el("b", {}, `${fmtNum(annual.y[p.dataIndex], d)} ${cur.unit}`), el("span", {}, cur.label.toLowerCase())),
       el("div", { class: "tt-row" }, el("b", {}, `${fmtSigned(anom[p.dataIndex], cur.dec === 0 ? 0 : 2)} ${cur.unit}`), el("span", {}, tr("vsNormal")))) };
@@ -484,7 +557,7 @@ function climateStripes(sec, meta) {
       yrs.map((y, k) => [String(y), fmtNum(annual.y[k], 1), fmtSigned(anom[k], cur.dec === 0 ? 0 : 2)])) });
     sec.card.append(foot);
   }
-  draw();
+  whenVisible("stripes", chartEl, draw);
 }
 
 // ================================================================== 3. daily fingerprint
@@ -492,7 +565,7 @@ const PRINT_VARS = ["t_mean", "t_max", "t_min", "dp_mean", "rh_mean", "sw_sum", 
 
 function dayPrint(sec, meta) {
   const ti = getTimeIndex();
-  const chartEl = el("div", { class: "chart", style: "height:360px" });
+  const chartEl = el("div", { class: "chart", style: "height:400px" });
   sec.body.append(chartEl);
   const state = chosen.print ??= { v: "t_mean", smooth: true };
   sec.controls.append(
@@ -540,7 +613,7 @@ function dayPrint(sec, meta) {
     } };
     (window.echarts.getInstanceByDom(chartEl) || createChart(chartEl)).setOption(o, true);
   }
-  draw();
+  whenVisible("print", chartEl, draw);
 }
 
 // ================================================================== 4. wind scatter
@@ -559,7 +632,7 @@ function windScatter(sec, meta) {
   let period = chosen.wind ?? "365";
   sec.controls.append(control(tr("ctl.period"), select(periods, period, (v) => { period = chosen.wind = v; draw(); })));
 
-  async function draw() {
+  async function draw(entering = false) {
     const [wd, ws, tm] = await loadVars(["wd_dom", "ws_mean", "t_mean"]);
     const t = tokens();
     const anom = anomalies(tm, meta.baseline);
@@ -585,13 +658,17 @@ function windScatter(sec, meta) {
     o.visualMap = scaleLegend(t, -6, 6, t.div, { decimals: 0, unit: "°C", signed: true, dimension: 2, seriesIndex: 0 });
     o.series = [{ type: "scatter", coordinateSystem: "polar", data, symbolSize: dense ? 4 : 7, large: dense, largeThreshold: 3000,
       itemStyle: { opacity: dense ? 0.55 : 0.85, borderColor: dense ? undefined : t.surface, borderWidth: dense ? 0 : 1 }, emphasis: { scale: 1.8 }, z: 3 }];
+    o.animation = entering;
+    // the latest day stands out with a ripple
+    if (data.length) o.series.push({ type: "effectScatter", coordinateSystem: "polar", data: [data.at(-1)], symbolSize: 10, z: 4, silent: true, tooltip: { show: false },
+      itemStyle: { color: t.brass }, rippleEffect: { scale: 5, brushType: "stroke", period: 3 } });
     applyCompass(o, t, { max: Math.max(...data.map((d) => d[0])), unit: " km/h", radius: "69%", center: ["50%", "46%"] });
     o.tooltip = { ...o.tooltip, trigger: "item", formatter: (p) => el("div", { class: "tt" }, el("div", { class: "tt-title" }, fmtDate(p.value[3])),
       el("div", { class: "tt-row" }, el("b", {}, `${fmtNum(p.value[0], 0)} km/h`), el("span", {}, tr("wind.from", { dir: compass(p.value[1]) }))),
       el("div", { class: "tt-row" }, el("b", {}, `${fmtNum(p.value[4], 1)} °C`), el("span", {}, tr("wind.meanVs", { anom: fmtSigned(p.value[2], 1) })))) };
     (window.echarts.getInstanceByDom(chartEl) || createChart(chartEl)).setOption(o, true);
   }
-  draw();
+  whenVisible("wind", chartEl, draw);
 }
 
 // ================================================================== 5. quick wind rose
@@ -613,11 +690,13 @@ async function quickRose(sec) {
   sec.controls.append(segmented(tr("ctl.period"), ROSE_PERIODS.map(({ value, key }) => ({ value, label: tr(key) })), period.value, (v) => {
     period = ROSE_PERIODS.find((x) => x.value === v); chosen.rose = v; draw();
   }));
-  function draw() {
+  function draw(entering = false) {
     const t = tokens();
     const data = roseData(rose, period.months);
     sec.legend.replaceChildren(...roseLegend(data, t));
-    (window.echarts.getInstanceByDom(chartEl) || createChart(chartEl)).setOption(roseOption(data, t, { radius: "71%" }), true);
+    const o = roseOption(data, t, { radius: "71%" });
+    Object.assign(o, { animation: entering, animationDuration: 900, animationDelay: (k) => k * 45, animationEasing: "cubicOut" });
+    (window.echarts.getInstanceByDom(chartEl) || createChart(chartEl)).setOption(o, true);
   }
-  draw();
+  whenVisible("rose", chartEl, draw);
 }

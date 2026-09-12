@@ -14,6 +14,7 @@
 import { t as tr } from "./i18n.js";
 
 const TTL = 10 * 60 * 1000;
+const TIMEOUT = 8000; // a source that does not answer must not keep the card waiting
 const mem = new Map();
 
 function readCache(key, ttl) {
@@ -30,7 +31,7 @@ function readCache(key, ttl) {
 async function cachedJSON(key, url, ttl = TTL) {
   const hit = readCache(key, ttl);
   if (hit !== undefined) return hit;
-  const r = await fetch(url);
+  const r = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT) });
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
   const data = await r.json();
   const rec = { t: Date.now(), data };
@@ -70,8 +71,10 @@ function parseObs(row) {
     visKm: row.vsby !== null && row.vsby !== undefined ? row.vsby * 1.609 : null,
     maxToday: row.max_tmpf !== null && row.max_tmpf !== undefined ? fToC(row.max_tmpf) : null,
     minToday: row.min_tmpf !== null && row.min_tmpf !== undefined ? fToC(row.min_tmpf) : null,
+    skyKey: skyLayer(raw).key,
+    wxKey: weatherKey(raw),
     sky: skyText(raw),
-    weather: weatherText(raw),
+    weather: weatherKey(raw) ? tr(`live.wx.${weatherKey(raw)}`) : null,
     raw,
   };
 }
@@ -81,14 +84,19 @@ function gustFromRaw(raw) {
   return m ? Number(m[1]) * 1.852 : null;
 }
 
-function skyText(raw) {
-  if (/\b(CAVOK|SKC|CLR|NSC|NCD)\b/.test(raw)) return tr("live.sky.clear");
+/** The most covered layer of the report, and whether there are storm clouds. */
+function skyLayer(raw) {
+  if (/\b(CAVOK|SKC|CLR|NSC|NCD)\b/.test(raw)) return { key: "clear" };
   const layers = [...raw.matchAll(/\b(FEW|SCT|BKN|OVC)(\d{3})(CB|TCU)?\b/g)];
-  if (!layers.length) return null;
+  if (!layers.length) return { key: null };
   const rank = ["FEW", "SCT", "BKN", "OVC"];
   const top = layers.reduce((a, b) => (rank.indexOf(b[1]) > rank.indexOf(a[1]) ? b : a));
-  const convective = layers.some((l) => l[3]);
-  return tr(`live.sky.${top[1]}`) + (convective ? tr("live.sky.storms") : "");
+  return { key: top[1], storms: layers.some((l) => l[3]) };
+}
+
+function skyText(raw) {
+  const { key, storms } = skyLayer(raw);
+  return key && tr(`live.sky.${key}`) + (storms ? tr("live.sky.storms") : "");
 }
 
 const WX = [
@@ -97,9 +105,9 @@ const WX = [
   [/\+RA\b/, "ra_heavy"], [/-RA\b/, "ra_light"], [/\bRA\b/, "ra"], [/\bDZ\b|-DZ\b/, "dz"],
   [/\bFG\b/, "fg"], [/\bBR\b/, "br"], [/\bFU\b/, "fu"], [/\bHZ\b/, "hz"], [/\bDU\b|\bSA\b/, "du"],
 ];
-function weatherText(raw) {
+function weatherKey(raw) {
   const body = raw.split(" RMK")[0];
-  for (const [re, key] of WX) if (re.test(body)) return tr(`live.wx.${key}`);
+  for (const [re, key] of WX) if (re.test(body)) return key;
   return null;
 }
 
@@ -119,9 +127,9 @@ export async function getObservation() {
 export function getForecast() {
   const p = new URLSearchParams({
     latitude: "-17.7833", longitude: "-63.1833", timezone: "America/La_Paz", forecast_days: "7", forecast_hours: "24",
-    current: "temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation,cloud_cover,pressure_msl",
+    current: "temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation,cloud_cover,pressure_msl,weather_code,is_day",
     hourly: "temperature_2m,precipitation_probability,precipitation",
-    daily: "temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max",
+    daily: "temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,weather_code",
   });
-  return cachedJSON("forecast", `https://api.open-meteo.com/v1/forecast?${p}`);
+  return cachedJSON("forecast-2", `https://api.open-meteo.com/v1/forecast?${p}`);
 }

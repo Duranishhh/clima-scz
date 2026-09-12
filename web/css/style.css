@@ -363,12 +363,15 @@ input[type="number"] { width: 120px; }
 .hero { grid-column: span 8; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; padding: 10px 4px 0; }
 .hero h1 { max-width: 17ch; }
 .hero-text p.lead { font: italic 400 clamp(1.15rem, 1.5vw, 1.4rem)/1.38 var(--font-serif); color: var(--text-2); max-width: 46ch; margin: 14px 0 0; }
-.hero-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+.hero-row { display: flex; align-items: center; justify-content: space-between; gap: 16px 32px; margin-top: 14px; }
+.hero-row p.lead { margin: 0; }
+.hero-actions { display: flex; flex-direction: column; gap: 12px; flex: none; }
+.hero-actions .btn { justify-content: center; min-width: 236px; }
 .now-card { grid-column: span 4; }
 @media (max-width: 1180px) { .hero, .now-card { grid-column: span 12; } }
 
 /* City map: fixed aspect ratio, so the hero never reflows when the SVG arrives. */
-.city-map { margin: 26px 0 0; display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 22px; align-items: center; }
+.city-map { margin: 14px 0 0; display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 22px; align-items: center; }
 /* must match the viewBox printed by `python -m pipeline.build_map` */
 .city-map-svg { aspect-ratio: 360 / 382; }
 .city-map-svg svg { width: 100%; height: 100%; display: block; overflow: hidden; }
@@ -418,13 +421,14 @@ input[type="number"] { width: 120px; }
   .live-dot { animation: pulse 2.4s ease-out infinite; }
   @keyframes pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--good) 60%, transparent); } 100% { box-shadow: 0 0 0 8px transparent; } }
 }
-.now-card .now-main { display: flex; align-items: flex-end; gap: 16px; margin: 14px 0 6px; flex-wrap: wrap; position: relative; }
+.now-card .now-main { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: 4px 14px; margin: 6px 0 4px -8px; }
+.now-icon { width: 92px; height: 92px; display: block; }
 .now-temp { font: 500 4.4rem/0.9 var(--font-display); letter-spacing: -0.06em; }
 .now-sky { margin: 0 0 12px; font: italic 400 1.2rem/1.3 var(--font-serif); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .now-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; font-size: 0.9rem; }
 .now-facts > div { background: var(--surface-2); border-radius: var(--radius-sm); padding: 8px 10px; }
 .now-facts dt { color: var(--text-2); font-size: 0.78rem; }
-.now-facts dd { margin: 0; font-weight: 600; }
+.now-facts dd { margin: 0; font-weight: 600; font-size: 0.84rem; line-height: 1.5; white-space: nowrap; letter-spacing: -0.015em; }
 .now-src { margin: 12px 0 0; min-height: 3.1em; }
 .now-src abbr { cursor: help; text-decoration: underline dotted; }
 .now-card.is-loading :is(.now-temp, .now-main .muted, .now-sky, dd, .forecast div, .forecast strong, .now-src, .live-badge) { color: transparent; }
@@ -566,3 +570,50 @@ input[type="number"] { width: 120px; }
 @media (prefers-reduced-motion: reduce) {
   .sk, .tile-skeleton, .chart:empty, .chart canvas, .day-facts:empty, .is-busy .site-header::after { animation: none; }
 }
+
+/* ---------------------------------------------------------------- animated weather icons */
+.wx-icon { display: block; flex: none; }
+/* pale clouds need an edge on a white card */
+:root { --wx-shadow: drop-shadow(0 1px 1.5px rgba(24, 48, 92, 0.38)); }
+:root[data-theme="dark"] { --wx-shadow: none; }
+@media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) { --wx-shadow: none; } }
+img.wx-icon { filter: var(--wx-shadow); }
+.forecast .wx-icon { margin: 1px auto; width: 38px; height: 38px; }
+
+/* ---------------------------------------------------------------- GitHub and LinkedIn buttons */
+.btn-halo { color: #fff; border: 1px solid rgba(255, 255, 255, 0.16); transition: box-shadow 0.25s, translate 0.25s; }
+.btn-halo:hover { color: #fff; translate: 0 -2px; }
+.btn-github, .btn-github:hover { background: #000; }
+.btn-github { box-shadow: 0 0 0 4px color-mix(in srgb, var(--text) 8%, transparent), 0 12px 32px -8px rgba(20, 30, 60, 0.6); }
+.btn-github:hover { box-shadow: 0 0 0 5px color-mix(in srgb, var(--text) 13%, transparent), 0 18px 40px -8px rgba(20, 30, 60, 0.75); }
+.btn-linkedin, .btn-linkedin:hover { background: #0a66c2; }
+.btn-linkedin { box-shadow: 0 0 0 4px rgba(10, 102, 194, 0.17), 0 12px 32px -8px rgba(10, 102, 194, 0.85); }
+.btn-linkedin:hover { box-shadow: 0 0 0 5px rgba(10, 102, 194, 0.25), 0 18px 40px -8px rgba(10, 102, 194, 0.95); }
+.btn-halo.is-soon { cursor: default; translate: none; }
+.btn-halo small { font: 600 0.68rem/1 var(--font); background: rgba(255, 255, 255, 0.2); padding: 4px 7px; border-radius: 99px; margin-left: 2px; }
+:root[data-theme="dark"] .btn-github { box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.07), 0 0 34px -4px rgba(160, 190, 255, 0.4); }
+@media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) .btn-github { box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.07), 0 0 34px -4px rgba(160, 190, 255, 0.4); } }
+
+/* ---------------------------------------------------------------- home charts: the face of the portal */
+.home-card { overflow: hidden; padding: 22px 24px; isolation: isolate; }
+.home-card::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(760px 260px at 0 0, color-mix(in srgb, var(--tint) 15%, transparent), transparent 72%); }
+.home-card .card-head { justify-content: flex-start; flex-wrap: nowrap; align-items: center; gap: 12px; }
+.home-card .card-head h3 { font: 500 clamp(1.1rem, 1.7vw, 1.4rem)/1.2 var(--font-display); letter-spacing: -0.025em; margin-bottom: 4px; }
+.card-icon { width: 54px; height: 54px; margin: -4px -4px -4px -8px; }
+.chart.bleed { margin: 4px -24px 0; width: calc(100% + 48px); }
+.tile-icon { position: absolute; top: 8px; right: 8px; opacity: 0.95; }
+.tile .tile-value { font-size: clamp(2rem, 2.9vw, 2.6rem); }
+.is-entering .tile-viz svg:has(.spark-line) { animation: spark 1.5s ease-out both; }
+@keyframes spark { from { clip-path: inset(-6px 100% -6px 0); } to { clip-path: inset(-6px -6px -6px 0); } }
+.is-entering .tile-viz rect { transform-box: fill-box; transform-origin: center; animation: grow 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes grow { from { transform: scaleY(0); } }
+
+@media (max-width: 760px) {
+  .hero-row { flex-direction: column; align-items: stretch; }
+  .hero-actions { flex-direction: row; flex-wrap: wrap; }
+  .hero-actions .btn { flex: 1 1 200px; min-width: 0; }
+  .home-card { padding: 18px 16px; }
+  .chart.bleed { margin-inline: -16px; width: calc(100% + 32px); }
+}
+@media (max-width: 420px) { .now-icon { width: 72px; height: 72px; } .now-temp { font-size: 3.6rem; } }
