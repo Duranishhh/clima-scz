@@ -3,6 +3,14 @@ export default {
   "dt.lead": "Where the data comes from, how it is transformed and what its limitations are. The whole process is open source and reproducible.",
 
   // ---- source
+  "dt.fig.vars": "variables for every day",
+  "dt.fig.days": ({ from }) => `days in a row, with no gaps, since ${from}`,
+  "dt.fig.hours": "hours of data processed",
+  "dt.fig.daily": "Every day",
+  "dt.fig.dailyLabel": "new data is added on its own",
+  "dt.vars.more": ({ n }) => `Show all ${n} variables`,
+  "dt.vars.less": "Show fewer",
+  "dt.dl.button": "Download everything (CSV)",
   "dt.source.title": "Source",
   "dt.source.before": "All historical values come from the ",
   "dt.source.link": "Open-Meteo Historical Weather API",
@@ -96,8 +104,8 @@ export default {
   // ---- downloads
   "dt.dl.title": "Downloads",
   "dt.dl.csv": ({ n, rows }) => `: all ${n} variables, one day per row (${rows} rows).`,
-  "dt.dl.chartsBefore": "Every chart in the portal has its own ",
-  "dt.dl.chartsAfter": " button with exactly what it shows.",
+  "dt.dl.chartsBefore": "Every chart in the portal can be saved as an image with the icon in its corner; in Explore and the Lab, ",
+  "dt.dl.chartsAfter": " gives you exactly the data it shows.",
   "dt.dl.codeBefore": "The code for the whole process (download, aggregation, validation and portal) is on ",
   "dt.dl.codeAfter": ".",
 

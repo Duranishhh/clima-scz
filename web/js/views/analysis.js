@@ -4,6 +4,7 @@
 // The sentences live in the catalogs (i18n/*/analysis.js) as functions, so each
 // language owns its grammar; this file only picks and formats the figures.
 
+import { weatherIcon } from "../weather-icons.js";
 import { applyCompass } from "../compass.js";
 import {
   axisTooltip, baseOption, categoryAxis, chartFooter, createChart, lineSeries, refLine, tableView, tokens, valueAxis,
@@ -27,12 +28,17 @@ function trendText(trend, unit, kind, decimals = 2) {
     value: sig ? N(Math.abs(trend.per_decade), decimals) : fmtSigned(trend.per_decade, decimals) });
 }
 
-function finding(value, label) {
-  return el("div", { class: "finding" }, el("strong", {}, value), el("span", {}, label));
+function finding(iconName, value, label) {
+  return el("div", { class: "finding" }, weatherIcon(iconName, { size: 50, cls: "finding-icon" }), el("strong", {}, value), el("span", {}, label));
 }
 
+const CHAPTER_ICON = { calor: "thermometer-warmer", lluvia: "rain", surazos: "wind", viento: "compass", sol: "clear-day", suelo: "humidity",
+  validacion: "barometer", resumen: "horizon" };
+
 function chapter(id, num, title, ...content) {
-  return el("section", { class: "chapter", id }, el("div", { class: "chapter-num" }, num), el("h2", {}, title), ...content);
+  return el("section", { class: "chapter", id },
+    el("header", { class: "chapter-head" }, weatherIcon(CHAPTER_ICON[id], { size: 84 }),
+      el("div", {}, el("div", { class: "chapter-num" }, num), el("h2", {}, title))), ...content);
 }
 
 function p(...parts) { return el("p", {}, ...parts); }
@@ -90,10 +96,10 @@ export async function render(root, meta) {
     el("h1", {}, tr("an.title")),
     el("p", {}, tr("an.lead", { years: y1 - y0 + 1, y0, y1 }))),
   el("div", { class: "findings" },
-    finding(`${fmtSigned(tm.total, 1)} °C`, tr("an.find.temp", { a: tm.from, b: tm.to })),
-    finding(`${N(ex.first_decade.tn90p, 0)} → ${N(ex.last_decade.tn90p, 0)}`, tr("an.find.nights", { a: ex.first_label, b: ex.last_label })),
-    finding(`${fmtSigned(R.trend.total, 0)} mm`, tr("an.find.rain", { a: R.trend.from, b: R.trend.to, sig: R.trend.significant })),
-    finding(tr("an.find.surazos", { n: N(S.mean_per_year, 0) }), tr("an.find.surazosLabel", { season: surazoSeason }))),
+    finding("thermometer-warmer", `${fmtSigned(tm.total, 1)} °C`, tr("an.find.temp", { a: tm.from, b: tm.to })),
+    finding("starry-night", `${N(ex.first_decade.tn90p, 0)} → ${N(ex.last_decade.tn90p, 0)}`, tr("an.find.nights", { a: ex.first_label, b: ex.last_label })),
+    finding("raindrops", `${fmtSigned(R.trend.total, 0)} mm`, tr("an.find.rain", { a: R.trend.from, b: R.trend.to, sig: R.trend.significant })),
+    finding("wind", tr("an.find.surazos", { n: N(S.mean_per_year, 0) }), tr("an.find.surazosLabel", { season: surazoSeason }))),
   el("nav", { class: "toc", "aria-label": tr("an.toc") },
     ...["calor", "lluvia", "surazos", "viento", "sol", "suelo", "validacion", "resumen"]
       .map((id) => el("a", { href: "#/analisis", onclick: (e) => { e.preventDefault(); document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }); } },

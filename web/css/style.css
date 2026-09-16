@@ -453,7 +453,9 @@ input[type="number"] { width: 120px; }
 .article { max-width: 940px; margin: 0 auto; }
 .article .prose { max-width: 720px; font-size: 1.04rem; }
 .article .prose p { margin-bottom: 1.1em; }
-.chapter { margin: 52px 0; padding-top: 8px; }
+.chapter { margin: 64px 0; padding-top: 8px; }
+.chapter-head { display: flex; align-items: center; gap: 10px; margin: 0 0 14px -12px; }
+.chapter-head h2 { margin: 0; }
 .chapter > p { max-width: 72ch; }
 .chapter-num { display: block; font: italic 400 1.25rem/1.2 var(--font-serif); color: var(--text-2); margin-bottom: 4px; }
 .chapter h2 { font-size: clamp(1.4rem, 2.4vw, 2rem); max-width: 26ch; }
@@ -470,9 +472,6 @@ input[type="number"] { width: 120px; }
 .chapter .note { font: italic 400 1.06rem/1.45 var(--font-serif); }
 
 /* ---------------------------------------------------------------- data page */
-.prose-block { max-width: 800px; }
-.prose-block h2 { margin-top: 40px; }
-.prose-block li { margin-bottom: 6px; }
 .cite { font-size: 0.9rem; color: var(--text-2); padding-left: 14px; border-left: 2px solid var(--accent); }
 
 @media print {
@@ -617,3 +616,51 @@ img.wx-icon { filter: var(--wx-shadow); }
   .chart.bleed { margin-inline: -16px; width: calc(100% + 32px); }
 }
 @media (max-width: 420px) { .now-icon { width: 72px; height: 72px; } .now-temp { font-size: 3.6rem; } }
+
+/* ---------------------------------------------------------------- living background (js/ambient.js) */
+.life { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; contain: strict; }
+.life > * { position: absolute; top: 0; left: 0; will-change: transform; }
+.life svg { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.life-ink { stroke: color-mix(in srgb, var(--art) 34%, transparent); }
+.life-pink { stroke: color-mix(in srgb, var(--s3) 62%, transparent); }
+.life-pink ellipse { fill: color-mix(in srgb, var(--s3) 13%, transparent); }
+.life-wing { transform-origin: 50% 30px; animation: flap var(--flap, 0.5s) ease-in-out infinite alternate; }
+@keyframes flap { from { transform: scaleY(1); } to { transform: scaleY(0.35); } }
+.life-gust path { stroke-dasharray: 0.75 1; animation: gust var(--time, 5s) ease-in-out both; animation-delay: inherit; }
+@keyframes gust { from { stroke-dashoffset: 0.75; } to { stroke-dashoffset: -1; } }
+.life-drop { width: 1.6px; height: 26px; background: linear-gradient(transparent, color-mix(in srgb, var(--s1) 60%, transparent)); }
+.life-glow { width: 5px; height: 5px; border-radius: 50%; background: #ffd66b; box-shadow: 0 0 10px 3px rgba(255, 196, 64, 0.65); }
+.is-alive .art-sun { transform-box: fill-box; transform-origin: center; animation: turn 160s linear infinite; }
+@keyframes turn { to { rotate: 360deg; } }
+.is-alive .art-spark { animation: twinkle 5s ease-in-out var(--d, 0s) infinite; }
+@keyframes twinkle { 50% { opacity: calc(var(--art-ink-o) * 6); } }
+/* the drawing lags a little behind the page when scrolling */
+@supports (animation-timeline: scroll()) {
+  .is-alive .bg-art svg { height: 112%; animation: lag linear both; animation-timeline: scroll(); }
+  @keyframes lag { to { transform: translateY(-10.7%); } }
+}
+@media print { .life { display: none; } }
+
+/* ---------------------------------------------------------------- data page: a centred column of topics */
+.doc { max-width: 900px; margin-inline: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+.doc > * { min-width: 0; }
+.doc .page-head { margin-bottom: 0; }
+.doc .findings { margin: 0 0 6px; }
+.finding { position: relative; overflow: hidden; }
+.finding-icon { position: absolute; top: 8px; right: 8px; }
+.finding strong { padding-right: 44px; }
+.doc-card { padding: 26px 34px 24px; }
+.doc-card > header { display: flex; align-items: center; gap: 8px; margin: 0 0 12px -12px; }
+.doc-card h2 { margin: 0; }
+.doc-card :is(p, li) { line-height: 1.62; }
+.doc-card > p { margin: 0 0 12px; }
+.doc-card > ul { margin: 0 0 8px; padding-left: 20px; }
+.doc-card li { margin-bottom: 7px; }
+.doc-card li::marker { color: var(--accent); }
+.doc-card > .btn-primary { margin: 2px 0 16px; }
+/* the table needs more room than the text: it grows the same on both sides */
+.doc-wide { margin-inline: min(0px, calc((100% - min(1240px, 100vw - 2 * var(--gutter) - 4px)) / 2)); }
+.doc-wide :is(th, td) { text-align: left; }
+.doc-search { width: 100%; max-width: 360px; margin: 4px 0 12px; }
+.doc-more { display: flex; justify-content: center; margin: 14px 0; }
+@media (max-width: 620px) { .doc-card { padding: 18px 18px 16px; } .chapter-head .wx-icon { width: 64px; height: 64px; } }

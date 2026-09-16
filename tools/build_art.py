@@ -79,7 +79,7 @@ def sun(cx, cy):
             rays.append("M" + "L".join(f"{f(x)} {f(y)}" for x, y in pts))
     body = (f'<circle cx="{cx}" cy="{cy}" r="48"/><circle cx="{cx}" cy="{cy}" r="34" stroke-dasharray="3 6"/>'
             + "".join(f'<path d="{d}"/>' for d in rays))
-    return f'<g class="art-amber">{body}</g>'
+    return f'<g class="art-amber art-sun">{body}</g>'
 
 
 def storm(x, y):
@@ -124,7 +124,7 @@ def rings(cx, cy):
 
 def sparkle(x, y, s=1.0):
     d = "M0 -12C2 -2 2 -2 12 0C2 2 2 2 0 12C-2 2 -2 2 -12 0C-2 -2 -2 -2 0 -12Z"
-    return f'<path class="art-spark" d="{d}" transform="translate({x} {y}) scale({s})"/>'
+    return f'<path class="art-spark" style="--d:{(x * 7 + y) % 50 / 10:.1f}s" d="{d}" transform="translate({x} {y}) scale({s})"/>'
 
 
 def main():

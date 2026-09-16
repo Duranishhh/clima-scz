@@ -1,5 +1,6 @@
 // Entry point: theme toggle and a tiny hash router (#/route?state).
 
+import { ambient } from "./ambient.js";
 import { loadCompassFont } from "./compass.js";
 import { disposeAll } from "./charts.js";
 import { fmtLongDate, fmtNum, getMeta, localizeMeta, siteUrl } from "./data.js";
@@ -61,6 +62,7 @@ document.addEventListener("busy", (e) => {
 
 function markSection(key) {
   document.body.dataset.page = key || "inicio";
+  ambient(document.body.dataset.page);
   document.querySelectorAll(".site-nav a").forEach((a) => {
     const active = (a.dataset.route === "inicio" ? "" : a.dataset.route) === key;
     if (active) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");

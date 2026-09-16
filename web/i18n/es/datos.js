@@ -3,6 +3,14 @@ export default {
   "dt.lead": "De dónde salen los datos, cómo se transforman y qué limitaciones tienen. Todo el proceso es código abierto y reproducible.",
 
   // ---- source
+  "dt.fig.vars": "variables de cada día",
+  "dt.fig.days": ({ from }) => `días seguidos, sin huecos, desde ${from}`,
+  "dt.fig.hours": "horas de datos procesadas",
+  "dt.fig.daily": "Cada día",
+  "dt.fig.dailyLabel": "se agregan los datos nuevos, solos",
+  "dt.vars.more": ({ n }) => `Ver las ${n} variables`,
+  "dt.vars.less": "Ver menos",
+  "dt.dl.button": "Descargar todo (CSV)",
   "dt.source.title": "Fuente",
   // before <link> mid <ERA5> and <ERA5-Land> after
   "dt.source.before": "Todos los valores históricos provienen de la ",
@@ -100,8 +108,8 @@ export default {
   // ---- downloads
   "dt.dl.title": "Descargas",
   "dt.dl.csv": ({ n, rows }) => ` — las ${n} variables, un día por fila (${rows} filas).`,
-  "dt.dl.chartsBefore": "Cada gráfico del portal tiene su propio botón ",
-  "dt.dl.chartsAfter": " con exactamente lo que muestra.",
+  "dt.dl.chartsBefore": "Cada gráfico del portal se puede guardar como imagen con el ícono de su esquina; en Explorar y en el Laboratorio, ",
+  "dt.dl.chartsAfter": " baja los datos exactos que muestra.",
   "dt.dl.codeBefore": "El código del proceso completo (descarga, agregación, validación y portal) está en ",
   "dt.dl.codeAfter": ".",
 
