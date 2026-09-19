@@ -74,6 +74,8 @@ pipeline/            descarga, agregación, validación y archivos del portal (P
   build_map.py       mapa de la ciudad desde OpenStreetMap -> web/assets/scz-map.svg
 tools/build_art.py   ilustraciones de fondo (toborochi, sol, tormenta, golondrinas) -> web/assets/art.svg
 tools/check_i18n.mjs revisa que cada texto del portal tenga su traducción al inglés
+tools/preload.mjs    lista en web/index.html los módulos de la primera página, para que se pidan todos a la vez
+tools/echarts_bundle.mjs  arma la biblioteca de gráficos solo con lo que usa el portal -> web/vendor/
 analysis/            el análisis del portal
   compute.py         cifras del análisis (corre cada día)
   validation.py      comparación con la estación (estudio único)

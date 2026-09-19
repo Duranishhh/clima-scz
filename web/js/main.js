@@ -2,7 +2,7 @@
 
 import { ambient } from "./ambient.js";
 import { loadCompassFont } from "./compass.js";
-import { disposeAll } from "./charts.js";
+import { chartsReady, disposeAll } from "./charts.js";
 import { fmtLongDate, fmtNum, getMeta, localizeMeta, siteUrl } from "./data.js";
 import { setLanguage } from "./format.js";
 import { lang, loadCatalog, otherLanguageUrl, t as tr } from "./i18n.js";
@@ -18,6 +18,9 @@ const routes = {
   datos: () => import("./views/datos.js"),
   "tu-dia": () => import("./views/day.js"),
 };
+
+// These sections are charts from top to bottom; the others do not wait for the chart library.
+const CHART_SECTIONS = new Set(["explorar", "laboratorio", "analisis", "tu-dia"]);
 
 const app = document.getElementById("app");
 let currentKey = null;
@@ -81,7 +84,7 @@ async function render({ force = false, before = null } = {}) {
   const token = ++renderToken;
 
   try {
-    const [meta, mod] = await Promise.all([getMeta(), routes[key]()]);
+    const [meta, mod] = await Promise.all([getMeta(), routes[key](), CHART_SECTIONS.has(key) ? chartsReady : null]);
     if (token !== renderToken) return;
     let drawn;
     const change = () => {
@@ -280,8 +283,7 @@ function start() {
   paintFooter();
   // Charts draw text on a canvas: wait (briefly) for the web fonts so the
   // first render already uses them.
-  Promise.race([Promise.all([document.fonts.ready, loadCompassFont()]), new Promise((r) => setTimeout(r, 1500))]).then(() => render());
+  Promise.race([Promise.all([document.fonts.ready, loadCompassFont()]), new Promise((r) => setTimeout(r, 900))]).then(() => render());
 }
 
-if (window.echarts) start();
-else document.querySelector('script[src*="echarts"]').addEventListener("load", start);
+start();

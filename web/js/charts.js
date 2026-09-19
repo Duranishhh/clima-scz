@@ -7,6 +7,15 @@ import { t as tr } from "./i18n.js";
 import { el } from "./ui.js";
 import { addChartTools } from "./charttools.js";
 
+// The chart library loads apart, without holding back the page: text and figures
+// are there first, and each chart is drawn as soon as the library arrives.
+const script = document.querySelector('script[src*="echarts"]');
+export const chartsReady = window.echarts ? Promise.resolve() : new Promise((ok, fail) => {
+  script.addEventListener("load", ok, { once: true });
+  script.addEventListener("error", () => fail(new Error("echarts")), { once: true });
+});
+chartsReady.catch(() => {});
+
 const live = new Set();
 let resizeObserver = null;
 

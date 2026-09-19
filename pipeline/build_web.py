@@ -83,6 +83,11 @@ SHELL_EN = [
     ('data-icon="database">Datos<', 'data-icon="database">Data<'),
     ('<a class="lang-switch" href="en/" hreflang="en" lang="en">EN</a>', '<a class="lang-switch" href="../" hreflang="es" lang="es">ES</a>'),
     ("Cargando…", "Loading…"),
+    ("<h1>El clima de Santa Cruz de la Sierra, desde 1979</h1>", "<h1>The climate of Santa Cruz de la Sierra, since 1979</h1>"),
+    ("años de datos horarios convertidos en 57 variables diarias: temperatura, lluvia, viento, sol, humedad, suelo y más. "
+     "Explóralos, compáralos y saca tus propias conclusiones.",
+     "years of hourly data turned into 57 daily variables: temperature, rain, wind, sun, humidity, soil and more. "
+     "Explore them, compare them and draw your own conclusions."),
     ("Datos meteorológicos:", "Weather data:"),
     ("a partir del reanálisis ERA5 y ERA5-Land del", "from the ERA5 and ERA5-Land reanalyses of the"),
     ("Los valores horarios se agregaron a escala diaria; ver", "Hourly values were aggregated to daily; see"),
@@ -104,6 +109,8 @@ def build_english_shell():
     # not used because it would also redirect "#/route" links and replaceState
     # to the Spanish page. The scripts resolve their own fetches (data.js siteUrl).
     html = re.sub(r'\b(href|src)="(?![a-z]+:|#|/|\.\./)([^"]+)"', r'\1="../\2"', html)
+    # the English page also needs its own catalogs (Spanish stays as the fallback)
+    html = re.sub(r'( *<link rel="modulepreload" href="\.\./i18n/)es([/.][^"]*">\n)', r'\1es\2\1en\2', html)
     out = config.ROOT / "web" / "en"
     out.mkdir(exist_ok=True)
     (out / "index.html").write_text(html, encoding="utf-8")

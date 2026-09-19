@@ -5,7 +5,7 @@
 // Layout stability: every block is created at once with its final size, and
 // only its contents are filled in when data arrives, so nothing below moves.
 
-import { alpha, baseOption, categoryAxis, chartFooter, createChart, fade, lineSeries, scaleLegend, tableView, tokens, valueAxis } from "../charts.js";
+import { alpha, baseOption, categoryAxis, chartFooter, chartsReady, createChart, fade, lineSeries, scaleLegend, tableView, tokens, valueAxis } from "../charts.js";
 import { brandIcon } from "../icons.js";
 import { LINKS } from "../config.js";
 import { animate, whenVisible } from "../reveal.js";
@@ -20,6 +20,9 @@ import { t as tr } from "../i18n.js";
 
 const MONTH_STARTS = [1, 32, 61, 92, 122, 153, 183, 214, 245, 275, 306, 336];
 let refreshTimer = null;
+/** Draw a chart when it comes into view and the chart library is there. */
+const drawWhenSeen = (key, node, draw) => whenVisible(key, node, (entering) => chartsReady.then(() => { if (node.isConnected) draw(entering); }));
+
 // What the person chose in each card: kept when the page is redrawn in another language or theme.
 const chosen = {};
 
@@ -99,6 +102,9 @@ function cityMap() {
         el("a", { href: "https://www.openstreetmap.org/copyright", rel: "noopener" }, "OpenStreetMap"), tr("map.creditAfter"))));
 }
 
+// Cards whose legend arrives with the chart keep its line free.
+const WITH_LEGEND = new Set(["home.rose"]);
+
 /** A card whose title and subtitle are the catalog keys `${key}.title` and `${key}.sub`, with its icon and tint. */
 function section(key, span, iconName, tint) {
   const title = tr(`${key}.title`), sub = tr(`${key}.sub`);
@@ -106,8 +112,9 @@ function section(key, span, iconName, tint) {
   const legend = el("div", { class: "legend" });
   const body = el("div", {});
   const card = el("section", { class: `card home-card ${span}`, style: `--tint: var(${tint})` },
-    el("div", { class: "card-head" }, weatherIcon(iconName, { size: 54, cls: "card-icon" }), el("div", {}, el("h3", {}, title), el("p", {}, sub))),
+    el("div", { class: "card-head" }, weatherIcon(iconName, { size: 54, cls: "card-icon" }), el("div", {}, el("h2", {}, title), el("p", {}, sub))),
     controls, legend, body);
+  if (WITH_LEGEND.has(key)) legend.append(el("span", { class: "legend-item" }, BLANK));
   return { node: card, card, controls, legend, body };
 }
 
@@ -147,7 +154,7 @@ function weekday(isoDay) {
 }
 
 function nowView(card, vm, fc) {
-  card.querySelectorAll(".chart").forEach((c) => window.echarts.getInstanceByDom(c)?.dispose());
+  card.querySelectorAll(".chart").forEach((c) => window.echarts?.getInstanceByDom(c)?.dispose());
   // same text length as the loaded badge (drawn transparent), so it wraps the same way
   const badge = vm.loading ? el("span", { class: "live-badge", "aria-hidden": "true" }, el("i", { class: "live-dot" }), tr("now.ago", { age: "1 h 5 min" }))
     : vm.obs ? el("span", { class: "live-badge", title: tr("now.measuredAgo", { age: ageText(vm.obs.ageMin) }) }, el("i", { class: "live-dot" }), tr("now.ago", { age: ageText(vm.obs.ageMin) }))
@@ -155,7 +162,7 @@ function nowView(card, vm, fc) {
   const chart24 = el("div", { class: "chart", style: "height:120px" });
   card.classList.toggle("is-loading", Boolean(vm.loading));
   card.replaceChildren(
-    el("div", { class: "now-head" }, el("h3", {}, tr("now.title")), badge),
+    el("div", { class: "now-head" }, el("h2", {}, tr("now.title")), badge),
     el("div", { class: "now-main" },
       vm.icon ? weatherIcon(vm.icon, { size: 92, cls: "now-icon" }) : el("span", { class: "now-icon" }),
       el("div", { class: "now-temp" }, vm.temp),
@@ -169,7 +176,7 @@ function nowView(card, vm, fc) {
         f.icon ? weatherIcon(f.icon, { size: 38 }) : el("span", { class: "wx-icon" }), el("strong", {}, f.max), f.min, el("br"), f.rain))),
     el("p", { class: "small muted", style: "margin:10px 0 0" }, tr("now.forecastBefore"),
       el("a", { href: "https://open-meteo.com/", rel: "noopener" }, "Open-Meteo.com"), tr("now.forecastAfter")));
-  if (fc) draw24h(chart24, fc);
+  if (fc) chartsReady.then(() => { if (chart24.isConnected) draw24h(chart24, fc); });
 }
 
 async function fillNow(card) {
@@ -378,6 +385,20 @@ function historicCurve(sec, meta) {
   sec.controls.append(control(tr("ctl.variable"), varSelect(meta, state.v, (v) => { state.v = v; draw(); }, { filter: (v) => v.kind === "numeric" })),
     control(tr("curve.year"), yearSel), smoothCtl);
 
+  /** Returns the colours of "below" and "above" for the variable. */
+  function paintLegend(v, t) {
+    // More rain than normal is blue and less is red; for everything else, more is red.
+    const [cold, hot] = v.category === "lluvia" ? [t.div[5], t.div[1]] : [t.div[1], t.div[5]];
+    sec.legend.replaceChildren(
+      el("span", { class: "legend-item" }, el("i", { class: "key-line", style: `color:${t.series[1]}` }), String(state.year)),
+      el("span", { class: "legend-item" }, el("i", { class: "key-line", style: `color:${t.series[0]}` }), tr("curve.normal", { a: meta.baseline[0], b: meta.baseline[1] })),
+      el("span", { class: "legend-item" }, el("i", { class: "key-rect", style: `background:${alpha(hot, 0.45)}` }), tr("curve.above")),
+      el("span", { class: "legend-item" }, el("i", { class: "key-rect", style: `background:${alpha(cold, 0.45)}` }), tr("curve.below")),
+      el("span", { class: "legend-item" }, el("i", { class: "key-line", style: `color:${t.axis}` }), tr("curve.others")));
+    return [cold, hot];
+  }
+  paintLegend(meta.byId[state.v], tokens()); // before the chart, so its place is already taken
+
   let chart = null;
   async function draw(entering = false) {
     const v = meta.byId[state.v];
@@ -424,8 +445,7 @@ function historicCurve(sec, meta) {
     const xs = Array.from({ length: 366 }, (_, k) => k + 1);
     const pts = (arr) => xs.map((d) => [d, arr[d] === null || arr[d] === undefined ? null : +arr[d].toFixed(3)]);
 
-    // More rain than normal is blue and less is red; for everything else, more is red.
-    const [cold, hot] = v.category === "lluvia" ? [t.div[5], t.div[1]] : [t.div[1], t.div[5]];
+    const [cold, hot] = paintLegend(v, t);
     const mine = shaped.get(state.year);
     const days = xs.filter((d) => mine[d] !== null && mine[d] !== undefined && normLine[d] !== null);
     // The gap between the year and normal, filled by sign: an invisible base and the difference on top of it.
@@ -438,12 +458,6 @@ function historicCurve(sec, meta) {
     };
     const lastDay = days.at(-1);
 
-    sec.legend.replaceChildren(
-      el("span", { class: "legend-item" }, el("i", { class: "key-line", style: `color:${t.series[1]}` }), String(state.year)),
-      el("span", { class: "legend-item" }, el("i", { class: "key-line", style: `color:${t.series[0]}` }), tr("curve.normal", { a: meta.baseline[0], b: meta.baseline[1] })),
-      el("span", { class: "legend-item" }, el("i", { class: "key-rect", style: `background:${alpha(hot, 0.45)}` }), tr("curve.above")),
-      el("span", { class: "legend-item" }, el("i", { class: "key-rect", style: `background:${alpha(cold, 0.45)}` }), tr("curve.below")),
-      el("span", { class: "legend-item" }, el("i", { class: "key-line", style: `color:${t.axis}` }), tr("curve.others")));
 
     const o = baseOption(t);
     o.grid = { left: 8, right: 16, top: 28, bottom: 8, containLabel: true };
@@ -495,7 +509,7 @@ function historicCurve(sec, meta) {
     }
     chart.setOption(o, true);
   }
-  whenVisible("curve", chartEl, draw);
+  drawWhenSeen("curve", chartEl, draw);
 }
 
 // ================================================================== 2. stripes
@@ -510,13 +524,16 @@ const STRIPE_VARS = [
 function climateStripes(sec, meta) {
   const ti = getTimeIndex();
   const chartEl = el("div", { class: "chart bleed", style: "height:270px" });
-  const note = el("p", { class: "card-sub", style: "margin:8px 0 0" });
+  const note = el("p", { class: "card-sub chart-note" }, BLANK);
   sec.body.append(chartEl, note);
   let cur = STRIPE_VARS.find((s) => s.value === chosen.stripes) || STRIPE_VARS[0];
   sec.controls.append(control(tr("ctl.variable"), select(STRIPE_VARS.map(({ value, label }) => ({ value, label })), cur.value, (v) => {
     cur = STRIPE_VARS.find((s) => s.value === v); chosen.stripes = v; draw();
   })));
-  let foot = null;
+  // in place from the start, so nothing moves when the chart is drawn
+  let table = null;
+  const foot = chartFooter({ note: tr("fullYearsOnly"), onTable: () => (table ? table() : el("div")) });
+  sec.card.append(foot);
   async function draw(entering = false) {
     const values = await loadVar(cur.value);
     const t = tokens();
@@ -551,13 +568,12 @@ function climateStripes(sec, meta) {
       el("div", { class: "tt-row" }, el("b", {}, `${fmtNum(annual.y[p.dataIndex], d)} ${cur.unit}`), el("span", {}, cur.label.toLowerCase())),
       el("div", { class: "tt-row" }, el("b", {}, `${fmtSigned(anom[p.dataIndex], cur.dec === 0 ? 0 : 2)} ${cur.unit}`), el("span", {}, tr("vsNormal")))) };
     chart.setOption(o, true);
-    foot?.remove();
-    sec.card.querySelector(".table-view")?.remove();
-    foot = chartFooter({ note: tr("fullYearsOnly"), onTable: () => tableView([tr("col.year"), `${cur.label} (${cur.unit})`, tr("stripes.diff")],
-      yrs.map((y, k) => [String(y), fmtNum(annual.y[k], 1), fmtSigned(anom[k], cur.dec === 0 ? 0 : 2)])) });
-    sec.card.append(foot);
+    table = () => tableView([tr("col.year"), `${cur.label} (${cur.unit})`, tr("stripes.diff")],
+      yrs.map((y, k) => [String(y), fmtNum(annual.y[k], 1), fmtSigned(anom[k], cur.dec === 0 ? 0 : 2)]));
+    // an open table would show the previous variable
+    if (sec.card.querySelector(".table-view")) foot.querySelector("button").click();
   }
-  whenVisible("stripes", chartEl, draw);
+  drawWhenSeen("stripes", chartEl, draw);
 }
 
 // ================================================================== 3. daily fingerprint
@@ -613,14 +629,14 @@ function dayPrint(sec, meta) {
     } };
     (window.echarts.getInstanceByDom(chartEl) || createChart(chartEl)).setOption(o, true);
   }
-  whenVisible("print", chartEl, draw);
+  drawWhenSeen("print", chartEl, draw);
 }
 
 // ================================================================== 4. wind scatter
 function windScatter(sec, meta) {
   const ti = getTimeIndex();
   const chartEl = el("div", { class: "chart", style: "height:420px" });
-  const note = el("p", { class: "card-sub", style: "margin:8px 0 0" });
+  const note = el("p", { class: "card-sub chart-note" }, BLANK);
   sec.body.append(chartEl, note);
   const lastYear = ti.year[ti.n - 1];
   const periods = [
@@ -668,7 +684,7 @@ function windScatter(sec, meta) {
       el("div", { class: "tt-row" }, el("b", {}, `${fmtNum(p.value[4], 1)} °C`), el("span", {}, tr("wind.meanVs", { anom: fmtSigned(p.value[2], 1) })))) };
     (window.echarts.getInstanceByDom(chartEl) || createChart(chartEl)).setOption(o, true);
   }
-  whenVisible("wind", chartEl, draw);
+  drawWhenSeen("wind", chartEl, draw);
 }
 
 // ================================================================== 5. quick wind rose
@@ -698,5 +714,5 @@ async function quickRose(sec) {
     Object.assign(o, { animation: entering, animationDuration: 900, animationDelay: (k) => k * 45, animationEasing: "cubicOut" });
     (window.echarts.getInstanceByDom(chartEl) || createChart(chartEl)).setOption(o, true);
   }
-  whenVisible("rose", chartEl, draw);
+  drawWhenSeen("rose", chartEl, draw);
 }

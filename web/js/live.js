@@ -28,9 +28,17 @@ function readCache(key, ttl) {
   return undefined;
 }
 
+const inFlight = new Map();
+
+/** Cached download. Several parts of the page ask for the same report at once: they share one request. */
 async function cachedJSON(key, url, ttl = TTL) {
   const hit = readCache(key, ttl);
   if (hit !== undefined) return hit;
+  if (!inFlight.has(key)) inFlight.set(key, download(key, url).finally(() => inFlight.delete(key)));
+  return inFlight.get(key);
+}
+
+async function download(key, url) {
   const r = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT) });
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
   const data = await r.json();

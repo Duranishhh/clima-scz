@@ -66,7 +66,9 @@ jobs:
 
       # Lists texts that still need an English translation; warns, never fails.
       - name: Check translations
-        run: node tools/check_i18n.mjs
+        run: |
+          node tools/check_i18n.mjs
+          node tools/preload.mjs --check
 
       - uses: actions/configure-pages@v6
 

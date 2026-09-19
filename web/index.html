@@ -29,10 +29,40 @@
     (function () {
       var t = localStorage.getItem("theme");
       if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+      // The opening text of the home page is below, in the HTML; other sections start with grey blocks.
+      document.documentElement.dataset.boot = /^(#\/?(\?.*)?)?$/.test(location.hash) ? "home" : "other";
     })();
   </script>
-  <script src="vendor/echarts-6.1.0.min.js" defer></script>
+  <link rel="preconnect" href="https://mesonet.agron.iastate.edu" crossorigin>
+  <link rel="preconnect" href="https://api.open-meteo.com" crossorigin>
+  <!-- modules of the first page, listed by tools/preload.mjs -->
+  <link rel="modulepreload" href="i18n/es.js">
+  <link rel="modulepreload" href="i18n/es/analysis.js">
+  <link rel="modulepreload" href="i18n/es/common.js">
+  <link rel="modulepreload" href="i18n/es/datos.js">
+  <link rel="modulepreload" href="i18n/es/day.js">
+  <link rel="modulepreload" href="i18n/es/explore.js">
+  <link rel="modulepreload" href="i18n/es/home.js">
+  <link rel="modulepreload" href="i18n/es/lab.js">
+  <link rel="modulepreload" href="js/ambient.js">
+  <link rel="modulepreload" href="js/charts.js">
+  <link rel="modulepreload" href="js/charttools.js">
+  <link rel="modulepreload" href="js/compass.js">
+  <link rel="modulepreload" href="js/config.js">
+  <link rel="modulepreload" href="js/data.js">
+  <link rel="modulepreload" href="js/format.js">
+  <link rel="modulepreload" href="js/i18n.js">
+  <link rel="modulepreload" href="js/icons.js">
+  <link rel="modulepreload" href="js/live.js">
+  <link rel="modulepreload" href="js/reveal.js">
+  <link rel="modulepreload" href="js/stats.js">
+  <link rel="modulepreload" href="js/ui.js">
+  <link rel="modulepreload" href="js/views/home.js">
+  <link rel="modulepreload" href="js/weather-icons.js">
+  <link rel="modulepreload" href="js/windrose.js">
+  <!-- /modules -->
   <script type="module" src="js/main.js"></script>
+  <script src="vendor/echarts-6.1.0.custom.min.js" async fetchpriority="low"></script>
 </head>
 <body>
   <a class="skip" href="#app">Saltar al contenido</a>
@@ -62,7 +92,16 @@
   <main id="app" class="wrap" tabindex="-1">
     <div class="page-skeleton">
       <span class="visually-hidden" role="status">Cargando…</span>
-      <i class="sk sk-title"></i><i class="sk sk-line"></i><i class="sk sk-card"></i><i class="sk sk-card"></i>
+      <!-- Same texts as home.title and home.lead, so the first paint already says what this is. -->
+      <div class="bento boot-home">
+        <section class="hero hero-text">
+          <h1>El clima de Santa Cruz de la Sierra, desde 1979</h1>
+          <div class="hero-row"><p class="lead">48 años de datos horarios convertidos en 57 variables diarias: temperatura, lluvia, viento, sol, humedad, suelo y más. Explóralos, compáralos y saca tus propias conclusiones.</p></div>
+        </section>
+        <i class="sk boot-now"></i>
+      </div>
+      <script>(function (p) { p.textContent = p.textContent.replace("48", Math.round((Date.now() - Date.UTC(1979, 0, 8)) / 31557600000)); })(document.querySelector(".boot-home .lead"));</script>
+      <div class="boot-other"><i class="sk sk-title"></i><i class="sk sk-line"></i><i class="sk sk-card"></i><i class="sk sk-card"></i></div>
     </div>
   </main>
 

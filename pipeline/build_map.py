@@ -95,6 +95,29 @@ def fetch_osm(attempts=4):
     raise RuntimeError("Overpass API unavailable; try again later")
 
 
+def one_path(paths):
+    """Join many small paths into a single one, linking the pieces that touch: the same drawing with far fewer elements."""
+    pieces = [re.findall(r"-?[\d.]+ -?[\d.]+", d) for d in paths]
+    pieces = [p for p in pieces if len(p) > 1]
+    starts = {}
+    for k, p in enumerate(pieces):
+        starts.setdefault(p[0], []).append(k)
+    used, out = set(), []
+    for k, p in enumerate(pieces):
+        if k in used:
+            continue
+        used.add(k)
+        line = list(p)
+        while True:
+            nxt = next((j for j in starts.get(line[-1], []) if j not in used), None)
+            if nxt is None:
+                break
+            used.add(nxt)
+            line += pieces[nxt][1:]
+        out.append("M" + "L".join(line))
+    return f'<path d="{"".join(out)}"/>' if out else ""
+
+
 def main():
     elements = fetch_osm()
 
@@ -156,11 +179,11 @@ def main():
     x2, y2 = proj(clat - size / 2, clon + size / 2)
     out.append(f'<rect class="m-cell" x="{x1:.1f}" y="{y1:.1f}" width="{x2 - x1:.1f}" height="{y2 - y1:.1f}" rx="2"/>')
 
-    out.append('<g class="m-roads">' + "".join(f'<path d="{d}"/>' for d in (path(l, 0.8) for l in roads) if d) + "</g>")
-    out.append('<g class="m-river">' + "".join(f'<path d="{d}"/>' for d in (path(l) for l in river) if d) + "</g>")
+    out.append('<g class="m-roads">' + one_path([d for d in (path(l, 0.8) for l in roads) if d]) + "</g>")
+    out.append('<g class="m-river">' + one_path([d for d in (path(l) for l in river) if d]) + "</g>")
     for n in sorted(rings):
         ds = [d for d in (path(l) for l in rings[n]) if d]
-        out.append(f'<g class="m-ring m-ring-{n}">' + "".join(f'<path d="{d}"/>' for d in ds) + "</g>")
+        out.append(f'<g class="m-ring m-ring-{n}">' + one_path(ds) + "</g>")
     out.append("</g>")
 
     # ring labels at each ring's northernmost point inside the frame

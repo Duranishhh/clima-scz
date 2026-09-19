@@ -98,7 +98,7 @@ function subtitle(host) {
 async function saveImage(chart, host, t) {
   const R = 2, pad = 24, W = chart.getWidth() + pad * 2, inner = W - pad * 2;
   const given = host.querySelector("[data-export-title]")?.dataset.exportTitle;
-  const title = (given || host.querySelector("h3, .day-year-title, .now-sub, h2")?.textContent || document.querySelector("h1").textContent).trim();
+  const title = (given || host.querySelector("h3, .day-year-title, .now-sub, .card-head h2, h2")?.textContent || document.querySelector("h1").textContent).trim();
   const sub = given ? "" : subtitle(host);
   const img = new Image();
   img.src = chart.getDataURL({ type: "png", pixelRatio: R, backgroundColor: t.surface, excludeComponents: ["dataZoom"] });

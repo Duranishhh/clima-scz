@@ -74,6 +74,8 @@ pipeline/            download, aggregation, validation and portal files (Python)
   build_map.py       city map from OpenStreetMap -> web/assets/scz-map.svg
 tools/build_art.py   background line art (toborochi, sun, storm, swallows) -> web/assets/art.svg
 tools/check_i18n.mjs checks that every portal text has its English translation
+tools/preload.mjs    lists the first page's modules in web/index.html, so they are requested all at once
+tools/echarts_bundle.mjs  builds the chart library with only what the portal uses -> web/vendor/
 analysis/            the portal's analysis
   compute.py         analysis figures (runs daily)
   validation.py      station comparison (one-off study)

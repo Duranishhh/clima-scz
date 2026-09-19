@@ -8,13 +8,66 @@
    Instrument Serif italic (editorial voice).
    ========================================================================== */
 
-@import url("../fonts/fonts.css");
+/* Self-hosted from Google Fonts (latin subset). All four families are under the SIL Open Font License 1.1:
+   Unbounded (NORD ID), Bricolage Grotesque (Atelier Triay) and Instrument Serif (Instrument);
+   UnifrakturCook (j. 'mach' wust), only its letters N, E, S, O and W, for the compasses. */
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('../fonts/bricolage-grotesque-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Instrument Serif';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/instrument-serif-italic.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Instrument Serif';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/instrument-serif-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Unbounded';
+  font-style: normal;
+  font-weight: 500 700;
+  font-display: swap;
+  src: url('../fonts/unbounded-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Compass';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../fonts/compass-letters.woff2') format('woff2');
+  unicode-range: U+4E, U+45, U+53, U+4F, U+57;
+}
+
+/* Stand-ins while the fonts download: system fonts stretched to the same proportions, so the text
+   does not move when ours arrive. */
+@font-face { font-family: 'Unbounded fallback'; font-style: normal; font-weight: 400 700; src: local('Arial Bold'), local('Arial-BoldMT'), local('Roboto Bold'), local('Helvetica Bold');
+  size-adjust: 128.4%; ascent-override: 77.9%; descent-override: 19.5%; line-gap-override: 0%; }
+@font-face { font-family: 'Bricolage fallback'; font-style: normal; font-weight: 400 700; src: local('Arial'), local('ArialMT'), local('Roboto'), local('Helvetica');
+  size-adjust: 101.9%; ascent-override: 90.8%; descent-override: 27.0%; line-gap-override: 0%; }
+@font-face { font-family: 'Serif fallback'; font-style: italic; font-weight: 400; src: local('Georgia Italic'), local('Georgia-Italic');
+  size-adjust: 78.8%; ascent-override: 126.9%; descent-override: 38.1%; line-gap-override: 0%; }
+@font-face { font-family: 'Serif fallback 2'; font-style: italic; font-weight: 400; src: local('Times New Roman Italic'), local('TimesNewRomanPS-ItalicMT'), local('Noto Serif Italic');
+  size-adjust: 87.2%; ascent-override: 114.7%; descent-override: 34.4%; line-gap-override: 0%; }
 
 :root {
   color-scheme: light;
-  --font-display: "Unbounded", system-ui, sans-serif;
-  --font: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-display: "Unbounded", "Unbounded fallback", system-ui, sans-serif;
+  --font: "Bricolage Grotesque", "Bricolage fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: "Instrument Serif", "Serif fallback", "Serif fallback 2", Georgia, serif;
 
   /* light: "amanecer" — cool morning, never cream */
   --page: #edf0f5;
@@ -228,7 +281,7 @@ p { margin: 0 0 1em; }
 }
 .card > h3 { margin-bottom: 2px; }
 .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px 18px; flex-wrap: wrap; margin-bottom: 10px; }
-.card-head h3 { margin: 0 0 2px; }
+.card-head :is(h2, h3) { margin: 0 0 2px; }
 .card-head p { margin: 0; color: var(--text-2); font-size: 0.88rem; max-width: 640px; }
 .card-sub { color: var(--text-2); font-size: 0.88rem; margin: 0 0 10px; }
 .card-foot {
@@ -411,7 +464,7 @@ input[type="number"] { width: 120px; }
   background: radial-gradient(circle, color-mix(in srgb, var(--s2) 22%, transparent), transparent 65%); pointer-events: none;
 }
 .now-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; position: relative; }
-.now-head h3 { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.now-head h2 { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .live-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; color: var(--text-2);
   background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; padding: 4px 10px; white-space: nowrap; }
 .live-badge.model { font-style: italic; }
@@ -544,6 +597,10 @@ input[type="number"] { width: 120px; }
 .sk-title { height: 44px; width: min(520px, 70%); margin-top: 8px; }
 .sk-line { height: 18px; width: min(680px, 88%); margin-bottom: 10px; }
 .sk-card { height: 320px; }
+.boot-other { display: grid; gap: 16px; }
+.boot-now { min-height: 740px; grid-column: span 4; }
+[data-boot="home"] .boot-other, [data-boot="other"] .boot-home { display: none; }
+@media (max-width: 1180px) { .boot-now { grid-column: span 12; } }
 .day-facts:empty { min-height: 244px; }
 .day-date:empty { width: 60%; }
 .chart canvas { animation: appear 0.45s ease-out; }
@@ -598,7 +655,7 @@ img.wx-icon { filter: var(--wx-shadow); }
 .home-card::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background: radial-gradient(760px 260px at 0 0, color-mix(in srgb, var(--tint) 15%, transparent), transparent 72%); }
 .home-card .card-head { justify-content: flex-start; flex-wrap: nowrap; align-items: center; gap: 12px; }
-.home-card .card-head h3 { font: 500 clamp(1.1rem, 1.7vw, 1.4rem)/1.2 var(--font-display); letter-spacing: -0.025em; margin-bottom: 4px; }
+.home-card .card-head h2 { font: 500 clamp(1.1rem, 1.7vw, 1.4rem)/1.2 var(--font-display); letter-spacing: -0.025em; margin-bottom: 4px; }
 .card-icon { width: 54px; height: 54px; margin: -4px -4px -4px -8px; }
 .chart.bleed { margin: 4px -24px 0; width: calc(100% + 48px); }
 .tile-icon { position: absolute; top: 8px; right: 8px; opacity: 0.95; }
@@ -664,3 +721,11 @@ img.wx-icon { filter: var(--wx-shadow); }
 .doc-search { width: 100%; max-width: 360px; margin: 4px 0 12px; }
 .doc-more { display: flex; justify-content: center; margin: 14px 0; }
 @media (max-width: 620px) { .doc-card { padding: 18px 18px 16px; } .chapter-head .wx-icon { width: 64px; height: 64px; } }
+
+/* room for the sentence under a chart, which is written with its data */
+.chart-note { margin: 10px 0 0; min-height: 1.5em; }
+.span-6 .chart-note { min-height: 3em; }
+@media (max-width: 620px) { .chart-note { min-height: 4.5em; } .span-6 .chart-note { min-height: 6em; } }
+/* the menu icons arrive with the script: their place is there before */
+.site-nav a[data-icon]:not(:has(svg))::before { content: ""; width: 17px; height: 17px; }
+@media (max-width: 900px) { .site-nav a[data-icon]::before { display: none; } }
