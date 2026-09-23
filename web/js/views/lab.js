@@ -326,13 +326,21 @@ async function correlation(root, meta, state, save, open) {
       deseason: deseason() && state.res !== "year" });
 
     const option = baseOption(t);
-    const showLabels = n <= 14;
-    option.grid = { left: 8, right: 70, top: 8, bottom: 8, containLabel: true };
+    // On a phone there is no room for names on both sides: they are numbered on
+    // the left, only the number goes on top, and touching a cell gives its value.
+    const narrow = chartEl.clientWidth < 620;
+    const showLabels = n <= 14 && !narrow;
+    option.grid = narrow ? { left: 4, right: 4, top: 4, bottom: 46, containLabel: true } : { left: 8, right: 70, top: 8, bottom: 8, containLabel: true };
     option.xAxis = categoryAxis(t, names, { position: "top", axisLabel: { color: t.text2, fontSize: n > 30 ? 9 : 11, rotate: 50, interval: 0,
       formatter: (s) => (s.length > 26 ? s.slice(0, 25) + "…" : s) }, splitArea: { show: false } });
     option.yAxis = categoryAxis(t, names, { inverse: true, axisLabel: { color: t.text2, fontSize: n > 30 ? 9 : 11, interval: 0,
       formatter: (s) => (s.length > 30 ? s.slice(0, 29) + "…" : s) } });
-    option.visualMap = scaleLegend(t, -1, 1, t.div, { decimals: 0, signed: true, orient: "vertical" });
+    if (narrow) {
+      const every = n > 20 ? "auto" : 0;
+      Object.assign(option.xAxis.axisLabel, { rotate: 0, interval: every, fontSize: 10, formatter: (s, k) => String(k + 1) });
+      Object.assign(option.yAxis.axisLabel, { interval: every, fontSize: 10, formatter: (s, k) => `${s.length > 17 ? s.slice(0, 16) + "…" : s} ${k + 1}` });
+    }
+    option.visualMap = scaleLegend(t, -1, 1, t.div, { decimals: 0, signed: true, orient: narrow ? "horizontal" : "vertical" });
     const data = [];
     // White numbers on strong cells (saturated ends of the scale), ink on weak ones.
     for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) {
@@ -347,7 +355,7 @@ async function correlation(root, meta, state, save, open) {
         el("div", { class: "tt-row" }, el("b", {}, pp.value[2] === "-" ? "–" : `r = ${fmtNum(pp.value[2], 2)}`)));
       return node;
     } };
-    chartEl.style.height = `${Math.max(420, Math.min(900, 140 + n * (n > 30 ? 13 : 30)))}px`;
+    chartEl.style.height = `${narrow ? Math.max(340, Math.min(620, 80 + n * 24)) : Math.max(420, Math.min(900, 140 + n * (n > 30 ? 13 : 30)))}px`;
     const chart = window.echarts.getInstanceByDom(chartEl) || createChart(chartEl);
     chart.resize();
     chart.setOption(option, true);

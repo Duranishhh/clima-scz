@@ -30,7 +30,7 @@ const TYPES = ["l", "a", "b", "p", "s"].map((value) => ({ value, get label() { r
 const DEFAULTS = { vars: "t_mean,p_sum,ws_mean", res: "week", range: "10y" };
 // Internal name of the normal-range band series (never shown: the legend is HTML).
 const BAND = "normal-band";
-const AXIS_GAP = 58;
+const AXIS_GAP = { wide: 58, narrow: 32 }; // room for each y axis; on a phone the plot matters more
 
 export async function render(root, meta) {
   const q = readQuery();
@@ -322,16 +322,18 @@ function draw(chart, legend, help, footSlot, state, meta, byId) {
   const left = axes.filter((a) => a.side === "left").length;
   const right = axes.filter((a) => a.side === "right").length;
   let li = 0, ri = 0;
+  const narrow = chart.getWidth() < 560;
+  const gap = narrow ? AXIS_GAP.narrow : AXIS_GAP.wide, margin = narrow ? 2 : 16, tick = narrow ? 10 : 11;
   const yAxis = axes.map((a) => {
-    const offset = (a.side === "left" ? li++ : ri++) * AXIS_GAP;
+    const offset = (a.side === "left" ? li++ : ri++) * gap;
     const isDir = a.v.kind === "direction";
     const unit = isDir ? tr("ex.axis.direction") : anom ? `Δ ${a.v.unit}` : a.v.unit;
     return isDir
       ? valueAxis(t, { position: a.side, offset, min: 0, max: 360, interval: 90, scale: false, name: unit, splitLine: { show: a === axes[0] },
-        nameTextStyle: { color: t.text2, fontSize: 11, align: a.side === "left" ? "right" : "left" },
-        axisLabel: { color: t.text2, fontSize: 11, formatter: (d) => ({ 0: DIRS[0], 90: DIRS[4], 180: DIRS[8], 270: DIRS[12], 360: DIRS[0] }[d]) } })
-      : valueAxis(t, { position: a.side, offset, name: unit, splitLine: { show: a === axes[0], lineStyle: { color: t.grid } },
-        nameTextStyle: { color: t.text2, fontSize: 11, align: a.side === "left" ? "right" : "left" } });
+        nameTextStyle: { color: t.text2, fontSize: tick, align: a.side === "left" ? "right" : "left" },
+        axisLabel: { color: t.text2, fontSize: tick, formatter: (d) => ({ 0: DIRS[0], 90: DIRS[4], 180: DIRS[8], 270: DIRS[12], 360: DIRS[0] }[d]) } })
+      : valueAxis(t, { position: a.side, offset, name: unit, splitLine: { show: a === axes[0], lineStyle: { color: t.grid } }, axisLabel: { fontSize: tick, margin: narrow ? 4 : 8 },
+        nameTextStyle: { color: t.text2, fontSize: tick, align: a.side === "left" ? "right" : "left" } });
   });
 
   const series = [];
@@ -394,7 +396,7 @@ function draw(chart, legend, help, footSlot, state, meta, byId) {
   }
 
   const option = baseOption(t);
-  option.grid = { left: 16 + left * AXIS_GAP, right: 16 + Math.max(0, right) * AXIS_GAP, top: 36, bottom: 70, containLabel: false };
+  option.grid = { left: margin + left * gap, right: margin + Math.max(0, right) * gap, top: 36, bottom: 70, containLabel: false };
   option.xAxis = timeAxis(t, { min: ti.ms[i0], max: ti.ms[i1] });
   option.yAxis = yAxis;
   option.series = series;
