@@ -52,6 +52,15 @@ export function fade(color, top = 0.28) {
 export function createChart(container) {
   const chart = window.echarts.init(container, null, { renderer: "canvas" });
   live.add(chart);
+  // A dense chart is painted in pieces, one per frame. If it is closed halfway
+  // (changing section, theme or language), ECharts still tries to paint the
+  // next piece and fails; a new paint id makes the pending ones give up.
+  const dispose = chart.dispose.bind(chart);
+  chart.dispose = () => {
+    const painter = chart.isDisposed() ? null : chart.getZr().painter;
+    if (painter) painter._redrawId = null;
+    dispose();
+  };
   if (!resizeObserver) {
     resizeObserver = new ResizeObserver((entries) => {
       for (const e of entries) window.echarts.getInstanceByDom(e.target)?.resize();
