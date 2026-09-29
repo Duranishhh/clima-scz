@@ -12,7 +12,7 @@ import {
   anomalies, dailyClimatology, histogram, linreg, mean, pearson, quantile, resample, sortedFinite, spearman,
   thresholdByYear,
 } from "../stats.js";
-import { checkbox, clear, control, el, readQuery, segmented, select, varSelect, writeQuery } from "../ui.js";
+import { checkbox, clear, control, el, readQuery, segmented, select, slidingThumb, varSelect, writeQuery } from "../ui.js";
 import { roseData, roseLegend, roseOption, roseRows } from "../windrose.js";
 
 // Tool ids are URL values and stay Spanish; names and CSV file names come from the catalog.
@@ -35,7 +35,7 @@ export async function render(root, meta) {
   const q = readQuery();
   let current = TOOLS.find((t) => t.id === q.tool) || TOOLS[0];
 
-  root.append(el("div", { class: "page-head" },
+  root.append(el("div", { class: "page-head page-head-row" },
     el("h1", {}, tr("lab.title")),
     el("p", {}, tr("lab.lead"))));
 
@@ -45,24 +45,76 @@ export async function render(root, meta) {
 
   const buttons = TOOLS.map((tool) => {
     const b = el("button", { type: "button", role: "tab", "aria-selected": String(tool === current), id: `tab-${tool.id}` }, toolName(tool.id));
-    b.addEventListener("click", () => open(tool, {}));
+    b.addEventListener("click", () => { if (tool !== current) open(tool, {}); });
     tabs.append(b);
     return b;
   });
+  slidingThumb(tabs, "aria-selected");
 
-  async function open(tool, params) {
+  // Changing tool: the old one fades out, grey blocks with a sheen take its
+  // place, and the new one fades in once its charts are drawn. The blocks stay
+  // a moment even if the data is already here: a flash would be worse.
+  let turn = 0;
+  async function open(tool, params, first = false) {
+    const mine = ++turn, t0 = performance.now();
     current = tool;
     buttons.forEach((b, k) => b.setAttribute("aria-selected", String(TOOLS[k] === tool)));
     panel.setAttribute("aria-labelledby", `tab-${tool.id}`);
+    const tab = buttons[TOOLS.indexOf(tool)];
+    if (tabs.scrollWidth > tabs.clientWidth) {
+      tabs.scrollTo({ left: tab.offsetLeft - (tabs.clientWidth - tab.offsetWidth) / 2, behavior: first ? "instant" : "smooth" });
+    }
+    const old = panel.querySelector(".lab-stage"), blocks = toolSkeleton();
+    if (old && !first) {
+      panel.style.minHeight = `${panel.offsetHeight}px`; // the footer must not jump meanwhile
+      panel.querySelectorAll(".lab-blocks").forEach((b) => b.remove());
+      panel.append(blocks); // they come in while the old tool goes out
+      old.classList.add("is-leaving");
+      await wait(FADE);
+      if (mine !== turn) return;
+    }
     disposeAll();
-    clear(panel);
+    const stage = el("div", { class: "lab-stage is-waiting" });
+    if (old) old.replaceWith(stage); else panel.prepend(stage);
+    if (!blocks.isConnected) panel.append(blocks);
     const state = { ...params };
-    const save = () => writeQuery({ tool: tool.id, ...state });
+    const save = () => { if (mine === turn) writeQuery({ tool: tool.id, ...state }); };
     save();
-    await tool.run(panel, meta, state, save, open);
+    await tool.run(stage, meta, state, save, open);
+    await chartsDrawn(stage);
+    if (!first) await wait(Math.max(0, MIN_BLOCKS - (performance.now() - t0)));
+    if (mine !== turn) return;
+    const quick = first && performance.now() - t0 < 200; // theme or language change: no second entrance
+    stage.classList.remove("is-waiting");
+    if (quick) blocks.remove();
+    else {
+      stage.classList.add("is-arriving");
+      blocks.classList.add("is-leaving");
+      await wait(FADE * 2);
+      blocks.remove();
+    }
+    if (mine === turn) panel.style.minHeight = "";
   }
   const { tool: _, ...params } = q;
-  await open(current, params);
+  await open(current, params, true);
+}
+
+const FADE = 130, MIN_BLOCKS = 520;
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** Resolves when every chart of the tool has something drawn (or after a while, so an error never hides the page). */
+async function chartsDrawn(stage) {
+  const pending = () => !stage.querySelector(".chart") || stage.querySelector(".chart:empty, .chart.is-loading");
+  for (let k = 0; k < 300 && pending(); k++) await wait(20);
+}
+
+/** The shape every tool shares: a row of options and a card with its chart. */
+function toolSkeleton() {
+  const option = (w) => el("span", {}, el("i", { class: "sk", style: "width:64px;height:12px" }), el("i", { class: "sk", style: `width:${w}px;height:38px` }));
+  return el("div", { class: "lab-blocks", "aria-hidden": "true" },
+    el("div", { class: "lab-blocks-options" }, option(230), option(130), option(170)),
+    el("div", { class: "card" }, el("i", { class: "sk", style: "width:190px;height:18px" }), el("i", { class: "sk", style: "width:min(460px,80%);height:13px" }),
+      el("i", { class: "sk sk-fill" })));
 }
 
 // ================================================================== helpers
@@ -229,6 +281,7 @@ async function compareYears(root, meta, state, save) {
     const option = baseOption(t);
     option.xAxis = monthAxis(t);
     option.yAxis = valueAxis(t, { axisLabel: { color: t.text2, fontSize: 11, formatter: (x) => `${fmtNum(x, v.decimals > 1 ? 1 : 0)}` }, name: v.unit });
+    option.grid = { ...option.grid, top: 30 }; // room for the unit above the axis
     option.series = [
       ...bandSeries(xs, lo, hi, t.surface3),
       { ...lineSeries(median, xs.map((d, k) => [d, mid[k]]), t.text2), lineStyle: { width: 1.5, type: [6, 4], color: t.text2 } },
@@ -509,6 +562,7 @@ async function distribution(root, meta, state, save) {
     const ho = baseOption(t);
     ho.xAxis = categoryAxis(t, h.counts.map((_, k) => fmtNum(h.edges[k], h.step < 1 ? 2 : 0)), { axisLabel: { color: t.text2, fontSize: 11, hideOverlap: true } });
     ho.yAxis = valueAxis(t, { name: tr("lab.days"), scale: false });
+    ho.grid = { ...ho.grid, top: 30 }; // room for the unit above the axis
     ho.series = [{ type: "bar", data: h.counts, barCategoryGap: "8%", itemStyle: { color: t.series[0], borderRadius: [3, 3, 0, 0] }, emphasis: { itemStyle: { opacity: 0.8 } } }];
     ho.tooltip.formatter = (p) => {
       const k = p[0].dataIndex;
@@ -527,6 +581,7 @@ async function distribution(root, meta, state, save) {
     const bo = baseOption(t);
     bo.xAxis = categoryAxis(t, MONTHS);
     bo.yAxis = valueAxis(t, { name: v.unit });
+    bo.grid = { ...bo.grid, top: 30 }; // room for the unit above the axis
     bo.series = [{ type: "boxplot", data: boxes, boxWidth: [8, 24], itemStyle: { color: t.surface, borderColor: t.series[0], borderWidth: 1.5 } }];
     bo.tooltip = { ...bo.tooltip, trigger: "item", formatter: (p) => {
       const [a, b, c, d, e] = p.value.slice(-5);
@@ -799,6 +854,7 @@ async function diurnal(root, meta, state, save) {
     const lo = baseOption(t);
     lo.xAxis = categoryAxis(t, hours, { boundaryGap: false, axisLabel: { color: t.text2, fontSize: 11, interval: 2 } });
     lo.yAxis = valueAxis(t, { name: v.unit });
+    lo.grid = { ...lo.grid, top: 30 }; // room for the unit above the axis
     lo.series = months.map((m, k) => lineSeries(MONTHS_LONG[m - 1], grid[m - 1], t.series[k], { showSymbol: false }));
     lo.tooltip.formatter = axisTooltip({ res: "day", rows: (list) => list.map((p) => ({ color: t.series[p.seriesIndex], value: `${fmtNum(p.value, v.decimals)} ${v.unit}`, label: p.seriesName })) });
     (window.echarts.getInstanceByDom(lineEl) || createChart(lineEl)).setOption(lo, true);
