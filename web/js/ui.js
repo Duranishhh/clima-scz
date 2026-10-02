@@ -21,6 +21,31 @@ export function el(tag, attrs = {}, ...children) {
   return node;
 }
 
+/**
+ * A pill that slides to the chosen button of a group instead of jumping. Its
+ * two edges move at different speeds (see .thumb in the CSS), so it stretches
+ * on the way. It follows the ARIA attribute, whoever changes it.
+ */
+export function slidingThumb(group, attribute) {
+  const thumb = el("i", { class: "thumb", "aria-hidden": "true" });
+  let last = null;
+  const place = (moving) => {
+    const b = group.querySelector(`button[${attribute}="true"]`);
+    thumb.hidden = !b || !b.offsetWidth;
+    if (thumb.hidden) return;
+    const left = b.offsetLeft, right = group.clientWidth - left - b.offsetWidth;
+    thumb.classList.toggle("is-still", !moving || last === null);
+    thumb.classList.toggle("to-left", last !== null && left < last);
+    Object.assign(thumb.style, { left: `${left}px`, right: `${right}px`, top: `${b.offsetTop}px`, height: `${b.offsetHeight}px` });
+    last = left;
+  };
+  group.prepend(thumb);
+  group.classList.add("has-thumb");
+  new MutationObserver(() => place(true)).observe(group, { subtree: true, attributes: true, attributeFilter: [attribute] });
+  // first placement, and whenever the buttons change size (font arriving, wrapping)
+  new ResizeObserver(() => place(false)).observe(group);
+}
+
 /** Segmented control. options: [{value, label}]. */
 export function segmented(label, options, value, onChange) {
   const group = el("div", { class: "seg", role: "group", "aria-label": label });
@@ -34,6 +59,7 @@ export function segmented(label, options, value, onChange) {
     return b;
   });
   group.append(...buttons);
+  slidingThumb(group, "aria-pressed");
   return control(label, group);
 }
 

@@ -46,7 +46,7 @@ export async function render(root, meta) {
   };
   if (!state.vars.length) state.vars = parseVars(DEFAULTS.vars, meta);
 
-  root.append(el("div", { class: "page-head" },
+  root.append(el("div", { class: "page-head page-head-row" },
     el("h1", {}, tr("ex.title")),
     el("p", {}, tr("ex.lead", { from: meta.start.slice(0, 4), max: MAX_VARS }))));
 

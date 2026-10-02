@@ -5,6 +5,7 @@
 // It is drawn with two ECharts custom series on the same polar system as the
 // data, so it follows the circle's real centre and radius at any size.
 
+import { alpha } from "./charts.js";
 import { DIRS, fmtNum } from "./data.js";
 
 const RAD = Math.PI / 180;
@@ -28,9 +29,9 @@ export function applyCompass(option, t, { max, unit = "", radius = "72%", inner 
   const { step, max: top } = rings(max);
   option.polar = { radius: [inner, radius], center };
   option.angleAxis = { ...option.angleAxis, axisLine: { show: false }, axisTick: { show: false }, axisLabel: { show: false },
-    splitLine: { show: true, lineStyle: { color: t.grid } } };
+    splitLine: { show: true, lineStyle: { color: alpha(t.brass, 0.2) } } };
   option.radiusAxis = { ...option.radiusAxis, type: "value", min: 0, max: top, interval: step, axisLine: { show: false }, axisTick: { show: false },
-    axisLabel: { show: false }, splitLine: { lineStyle: { color: t.grid } } };
+    axisLabel: { show: false }, splitLine: { lineStyle: { color: alpha(t.brass, 0.3) } } };
 
   const at = (c, r, deg) => [c.cx + r * Math.sin(deg * RAD), c.cy - r * Math.cos(deg * RAD)];
   const common = { type: "custom", coordinateSystem: "polar", data: [[0, 0]], silent: true, tooltip: { show: false }, clip: false, animation: false };
