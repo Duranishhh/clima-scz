@@ -102,6 +102,12 @@ export async function render(root, meta) {
 const FADE = 130, MIN_BLOCKS = 520;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
+/** Rows as tall as the screen allows, so a matrix of up to 14 variables is seen whole. */
+function matrixHeight(n) {
+  if (n > 14) return Math.max(420, Math.min(900, 130 + n * (n > 30 ? 13 : 24)));
+  return Math.max(124 + n * 17, Math.min(130 + n * 30, innerHeight - 364));
+}
+
 /** Resolves when every chart of the tool has something drawn (or after a while, so an error never hides the page). */
 async function chartsDrawn(stage) {
   const pending = () => !stage.querySelector(".chart") || stage.querySelector(".chart:empty, .chart.is-loading");
@@ -408,7 +414,7 @@ async function correlation(root, meta, state, save, open) {
         el("div", { class: "tt-row" }, el("b", {}, pp.value[2] === "-" ? "–" : `r = ${fmtNum(pp.value[2], 2)}`)));
       return node;
     } };
-    chartEl.style.height = `${narrow ? Math.max(340, Math.min(620, 80 + n * 24)) : Math.max(420, Math.min(900, 140 + n * (n > 30 ? 13 : 30)))}px`;
+    chartEl.style.height = `${narrow ? Math.max(340, Math.min(620, 80 + n * 24)) : matrixHeight(n)}px`;
     const chart = window.echarts.getInstanceByDom(chartEl) || createChart(chartEl);
     chart.resize();
     chart.setOption(option, true);
@@ -621,7 +627,7 @@ async function thresholds(root, meta, state, save) {
   state.metric = state.metric || preset.metric || "days";
 
   const controls = el("div", { class: "controls" });
-  const chartEl = el("div", { class: "chart chart-lg" });
+  const chartEl = el("div", { class: "chart h-thresholds" });
   const sub = el("p", { class: "card-sub" });
   const summary = el("div", { class: "grid grid-4", style: "margin-bottom:16px" });
   const box = el("section", { class: "card" }, el("h3", {}, tr("lab.thr.byYear")), sub,
@@ -714,6 +720,7 @@ async function thresholds(root, meta, state, save) {
     const option = baseOption(t);
     option.xAxis = categoryAxis(t, years.map(String));
     option.yAxis = valueAxis(t, { scale: false, min: 0, name: unitLabel });
+    option.grid = { ...option.grid, top: 28 }; // room for the unit above the axis
     option.series = [
       { name: tr("col.year"), type: "bar", data: ys, barMaxWidth: 24, itemStyle: { color: t.series[0], borderRadius: [4, 4, 0, 0] } },
     ];
@@ -879,7 +886,7 @@ async function windRose(root, meta, state, save) {
     ...MONTHS_LONG.map((m, k) => ({ value: `m${k + 1}`, label: m[0].toUpperCase() + m.slice(1), months: [k + 1] })),
   ];
   const controls = el("div", { class: "controls" });
-  const chartEl = el("div", { class: "chart", style: "height:520px" });
+  const chartEl = el("div", { class: "chart h-rose" });
   const legend = el("div", { class: "legend" });
   const sub = el("p", { class: "card-sub" });
   const box = el("section", { class: "card" }, el("h3", {}, toolName("viento")), sub, legend, chartEl);

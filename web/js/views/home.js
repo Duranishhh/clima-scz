@@ -42,12 +42,15 @@ export async function render(root, meta) {
   root.append(el("div", { class: "bento" },
     el("section", { class: "hero hero-text" },
       el("h1", {}, tr("home.title")),
-      el("div", { class: "hero-row" },
-        el("p", { class: "lead" }, tr("home.lead", { years, n: meta.variables.length })),
-        el("div", { class: "hero-actions" },
-          el("a", { class: "btn btn-halo btn-github", href: LINKS.github, rel: "noopener" }, brandIcon("github", 19), tr("home.cta.github")),
-          linkedinButton())),
-      cityMap()),
+      // Two columns that end together: text and map, buttons and what the map shows.
+      el("div", { class: "hero-grid" },
+        el("div", { class: "hero-left" },
+          el("p", { class: "lead" }, tr("home.lead", { years, n: meta.variables.length })), cityMap()),
+        el("div", { class: "hero-right" },
+          el("div", { class: "hero-actions" },
+            el("a", { class: "btn btn-halo btn-github", href: LINKS.github, rel: "noopener" }, brandIcon("github", 18), tr("home.cta.github")),
+            linkedinButton()),
+          mapInfo()))),
     nowCard,
     ...tiles,
     curve.node, stripes.node, print.node, wind.node, rose.node));
@@ -89,17 +92,21 @@ function cityMap() {
     const node = document.importNode(svg, true);
     const labels = tr("map.svgLabels");
     node.querySelectorAll("text").forEach((x) => { if (labels[x.textContent]) x.textContent = labels[x.textContent]; });
+    node.setAttribute("preserveAspectRatio", "xMinYMid meet");
     holder.append(node);
   }).catch(() => holder.remove());
-  return el("figure", { class: "city-map" }, holder,
-    el("figcaption", {},
+  return holder;
+}
+
+function mapInfo() {
+  return el("div", { class: "map-info" },
       el("p", { class: "map-title" }, tr("map.title")),
       el("p", {}, tr("map.intro")),
       el("ul", { class: "map-key" },
         el("li", {}, el("i", { class: "map-key-cell" }), tr("map.cell")),
         el("li", {}, el("i", { class: "map-key-station" }), tr("map.station"))),
       el("p", { class: "small muted" }, tr("map.creditBefore"),
-        el("a", { href: "https://www.openstreetmap.org/copyright", rel: "noopener" }, "OpenStreetMap"), tr("map.creditAfter"))));
+        el("a", { href: "https://www.openstreetmap.org/copyright", rel: "noopener" }, "OpenStreetMap"), tr("map.creditAfter")));
 }
 
 // Cards whose legend arrives with the chart keep its line free.
@@ -112,8 +119,8 @@ function section(key, span, iconName, tint) {
   const legend = el("div", { class: "legend" });
   const body = el("div", {});
   const card = el("section", { class: `card home-card ${span}`, style: `--tint: var(${tint})` },
-    el("div", { class: "card-head" }, weatherIcon(iconName, { size: 54, cls: "card-icon" }), el("div", {}, el("h2", {}, title), el("p", {}, sub))),
-    controls, legend, body);
+    el("div", { class: "card-head" }, weatherIcon(iconName, { size: 54, cls: "card-icon" }), el("div", { class: "card-words" }, el("h2", {}, title), el("p", {}, sub)), controls),
+    legend, body);
   if (WITH_LEGEND.has(key)) legend.append(el("span", { class: "legend-item" }, BLANK));
   return { node: card, card, controls, legend, body };
 }
@@ -159,7 +166,7 @@ function nowView(card, vm, fc) {
   const badge = vm.loading ? el("span", { class: "live-badge", "aria-hidden": "true" }, el("i", { class: "live-dot" }), tr("now.ago", { age: "1 h 5 min" }))
     : vm.obs ? el("span", { class: "live-badge", title: tr("now.measuredAgo", { age: ageText(vm.obs.ageMin) }) }, el("i", { class: "live-dot" }), tr("now.ago", { age: ageText(vm.obs.ageMin) }))
       : el("span", { class: "live-badge model" }, tr("now.model"));
-  const chart24 = el("div", { class: "chart", style: "height:120px" });
+  const chart24 = el("div", { class: "chart now-chart" });
   card.classList.toggle("is-loading", Boolean(vm.loading));
   card.replaceChildren(
     el("div", { class: "now-head" }, el("h2", {}, tr("now.title")), badge),
@@ -181,10 +188,22 @@ function nowView(card, vm, fc) {
 
 async function fillNow(card) {
   if (!card.childElementCount || card.getAttribute("aria-busy") === "true") nowView(card, SKELETON_VM(), null);
-  const [obsR, fcR] = await Promise.allSettled([getObservation(), getForecast()]);
-  const obs = obsR.status === "fulfilled" ? obsR.value : null;
-  const fc = fcR.status === "fulfilled" ? fcR.value : null;
+  const first = card.getAttribute("aria-busy") === "true";
+  const parts = { obs: null, fc: null };
+  const all = Promise.allSettled([getObservation().then((x) => { parts.obs = x; }), getForecast().then((x) => { parts.fc = x; })]);
+  // The measurement does not wait for a slow forecast: it goes up as soon as it
+  // is here, and the forecast keeps its grey blocks until it arrives.
+  if (first) {
+    const done = await Promise.race([all.then(() => true), new Promise((r) => setTimeout(r, 700, false))]);
+    for (let k = 0; !done && !parts.obs && !parts.fc && k < 80; k++) await new Promise((r) => setTimeout(r, 100));
+    if (parts.obs && !parts.fc) showNow(card, parts.obs, null, true);
+  }
+  await all;
   card.removeAttribute("aria-busy");
+  showNow(card, parts.obs, parts.fc);
+}
+
+function showNow(card, obs, fc, waitingForecast = false) {
   if (!obs && !fc) {
     nowView(card, { ...noData(), source: [tr("now.error"), BLANK] }, null);
     return;
@@ -227,9 +246,10 @@ async function fillNow(card) {
       day: weekday(date), icon: iconForCode(fc.daily.weather_code[k]),
       max: `${fmtNum(fc.daily.temperature_2m_max[k], 0)}°`, min: `${fmtNum(fc.daily.temperature_2m_min[k], 0)}°`,
       rain: fc.daily.precipitation_probability_max[k] >= 30 ? `${fc.daily.precipitation_probability_max[k]} %` : BLANK,
-    })) : noData().forecast,
+    })) : waitingForecast ? SKELETON_VM().forecast : noData().forecast,
   };
   nowView(card, vm, fc);
+  card.classList.toggle("is-waiting-forecast", waitingForecast);
 }
 
 /** Without a forecast to tell: daylight is roughly 6 to 18 h all year at this latitude. */
@@ -375,7 +395,7 @@ function historicCurve(sec, meta) {
   const years = [];
   for (let y = ti.year[0]; y <= ti.year[ti.n - 1]; y++) years.push(y);
   const state = chosen.curve ??= { v: "t_max", year: ti.year[ti.n - 1], smooth: 15 };
-  const chartEl = el("div", { class: "chart", style: "height:380px" });
+  const chartEl = el("div", { class: "chart h-curve" });
   sec.body.append(chartEl);
 
   const yearSel = select(years.slice().reverse().map((y) => ({ value: String(y), label: String(y) })), String(state.year), (v) => { state.year = +v; draw(); });
@@ -523,7 +543,7 @@ const STRIPE_VARS = [
 
 function climateStripes(sec, meta) {
   const ti = getTimeIndex();
-  const chartEl = el("div", { class: "chart bleed", style: "height:270px" });
+  const chartEl = el("div", { class: "chart bleed h-stripes" });
   const note = el("p", { class: "card-sub chart-note" }, BLANK);
   sec.body.append(chartEl, note);
   let cur = STRIPE_VARS.find((s) => s.value === chosen.stripes) || STRIPE_VARS[0];
@@ -581,7 +601,7 @@ const PRINT_VARS = ["t_mean", "t_max", "t_min", "dp_mean", "rh_mean", "sw_sum", 
 
 function dayPrint(sec, meta) {
   const ti = getTimeIndex();
-  const chartEl = el("div", { class: "chart", style: "height:400px" });
+  const chartEl = el("div", { class: "chart h-print" });
   sec.body.append(chartEl);
   const state = chosen.print ??= { v: "t_mean", smooth: true };
   sec.controls.append(
@@ -635,7 +655,7 @@ function dayPrint(sec, meta) {
 // ================================================================== 4. wind scatter
 function windScatter(sec, meta) {
   const ti = getTimeIndex();
-  const chartEl = el("div", { class: "chart", style: "height:420px" });
+  const chartEl = el("div", { class: "chart h-circle" });
   const note = el("p", { class: "card-sub chart-note" }, BLANK);
   sec.body.append(chartEl, note);
   const lastYear = ti.year[ti.n - 1];
@@ -697,8 +717,8 @@ const ROSE_PERIODS = [
 ];
 
 async function quickRose(sec) {
-  const rose = await loadJSON("windrose.json");
-  const chartEl = el("div", { class: "chart", style: "height:420px" });
+  let rose = null;
+  const chartEl = el("div", { class: "chart h-circle" });
   const more = el("p", { class: "card-sub", style: "margin:8px 0 0" }, tr("rose.moreBefore"),
     el("a", { href: "#/laboratorio?tool=viento" }, tr("rose.moreLink")), tr("rose.moreAfter"));
   sec.body.append(chartEl, more);
@@ -707,6 +727,7 @@ async function quickRose(sec) {
     period = ROSE_PERIODS.find((x) => x.value === v); chosen.rose = v; draw();
   }));
   function draw(entering = false) {
+    if (!rose) return; // still downloading: it draws itself when it arrives
     const t = tokens();
     const data = roseData(rose, period.months);
     sec.legend.replaceChildren(...roseLegend(data, t));
@@ -714,5 +735,6 @@ async function quickRose(sec) {
     Object.assign(o, { animation: entering, animationDuration: 900, animationDelay: (k) => k * 45, animationEasing: "cubicOut" });
     (window.echarts.getInstanceByDom(chartEl) || createChart(chartEl)).setOption(o, true);
   }
+  rose = await loadJSON("windrose.json");
   drawWhenSeen("rose", chartEl, draw);
 }

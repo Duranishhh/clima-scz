@@ -44,7 +44,7 @@ function chapter(id, num, title, ...content) {
 function p(...parts) { return el("p", {}, ...parts); }
 
 function chartCard(title, sub, height, legendItems = null) {
-  const node = el("div", { class: "chart", style: `height:${height}px` });
+  const node = el("div", { class: "chart", style: `height:${Math.round(height * 0.86)}px` });
   const card = el("figure", { class: "card", style: "margin:20px 0" },
     el("h3", {}, title), sub ? el("p", { class: "card-sub" }, sub) : null, legendItems ? el("div", { class: "legend" }, ...legendItems) : null, node);
   return { card, node };

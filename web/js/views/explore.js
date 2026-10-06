@@ -69,7 +69,7 @@ export async function render(root, meta) {
   const bandCtl = el("div", { class: "control" }, el("span", { class: "label" }, tr("ex.reference")),
     checkbox(tr("ex.bandToggle", { a: meta.baseline[0], b: meta.baseline[1] }), state.band, (c) => { state.band = c; update(); }));
 
-  const controls = el("div", { class: "controls", style: "margin:14px 0 0" },
+  const controls = el("div", { class: "controls", style: "margin:10px 0 0" },
     segmented(tr("ctl.period"), RANGES.map(({ value, label }) => ({ value, label })), state.range, (v) => {
       state.range = v; customBox.style.display = v === "custom" ? "" : "none"; update();
     }),

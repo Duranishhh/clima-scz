@@ -48,7 +48,7 @@ export async function render(root, meta) {
   const yearLegend = el("div", { class: "legend" });
   const yearChart = el("div", { class: "chart day-year-chart" });
   const dayCard = el("section", { class: "card day-card span-7", "aria-live": "polite" },
-    picker, weekday, dateH, summary, surazo, facts,
+    el("div", { class: "day-top" }, el("div", {}, weekday, dateH), picker), summary, surazo, facts,
     el("div", { class: "day-year", dataset: { chartHost: "" } }, el("p", { class: "day-year-title" }, tr("day.yearChart")), yearLegend, yearChart));
 
   const canvas = el("canvas", { class: "day-canvas", width: CARD.w, height: CARD.h, role: "img" });
@@ -63,18 +63,18 @@ export async function render(root, meta) {
   const yearsTitle = el("h3");
   const yearsCtl = el("div", { class: "controls" });
   const yearsLegend = el("div", { class: "legend" });
-  const yearsChart = el("div", { class: "chart", style: "height:300px" });
+  const yearsChart = el("div", { class: "chart h-years" });
   const yearsCard = el("section", { class: "card span-12" },
-    el("div", { class: "card-head" }, el("div", {}, yearsTitle, el("p", {}, tr("day.years.sub")))), yearsCtl, yearsLegend, yearsChart);
+    el("div", { class: "card-head" }, el("div", {}, yearsTitle, el("p", {}, tr("day.years.sub"))), yearsCtl), yearsLegend, yearsChart);
 
   const sinceTitle = el("h3");
-  const sinceChart = el("div", { class: "chart", style: "height:150px" });
+  const sinceChart = el("div", { class: "chart h-since" });
   const sinceNote = el("p", { class: "card-sub", style: "margin:10px 0 0" });
   const sinceCard = el("section", { class: "card span-12" },
     el("div", { class: "card-head" }, el("div", {}, sinceTitle, el("p", {}, tr("day.since.sub")))), sinceChart, sinceNote);
 
   root.append(
-    el("div", { class: "page-head" }, el("span", { class: "kicker" }, tr("day.kicker")), el("h1", {}, tr("day.title")),
+    el("div", { class: "page-head page-head-row" }, el("div", {}, el("span", { class: "kicker" }, tr("day.kicker")), el("h1", {}, tr("day.title"))),
       el("p", {}, tr("day.lead", { first: fmtLongDate(ti.ms[0]) }))),
     el("div", { class: "bento" }, dayCard, shareCard, yearsCard, sinceCard));
 
