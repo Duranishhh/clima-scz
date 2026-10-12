@@ -12,7 +12,12 @@ web/data/
 # English shell, generated from web/index.html by pipeline.build_web
 web/en/
 
-# Local notes and machine-specific files
+# Pictures drawn by `python -m analysis.figures` (they would be out of date after the next daily update)
+analysis/figures/
+analysis/linkedin/
+
+# Local notes, test screenshots and machine-specific files
+/*.png
 docs/*.txt
 commands.md
 
