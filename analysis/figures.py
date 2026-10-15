@@ -1,9 +1,9 @@
 """
-Static figures for the README, social previews and a LinkedIn carousel.
+Static figures, the social preview and a LinkedIn carousel.
 
 Reads web/data/analysis.json (run analysis.compute first) and writes:
-    analysis/figures/*.png        figures used in the README
-    analysis/linkedin/*.png       1080x1350 carousel slides
+    analysis/figures/*.png        figures (not versioned)
+    analysis/linkedin/*.png       1080x1350 carousel slides (not versioned)
     web/assets/og-image.png       1200x630 link preview
 
     python -m analysis.figures

@@ -91,7 +91,7 @@ docs/es, docs/en     metodología en español e inglés
 
 ```bash
 python -m venv .venv && source .venv/bin/activate     # en Windows: .venv\Scripts\activate
-pip install -r requirements-extra.txt
+pip install -r requirements.txt
 
 python -m pipeline.backfill      # ~1 hora: respeta los límites de la API gratuita
 python -m pipeline.build_daily   # horario -> data/daily.csv

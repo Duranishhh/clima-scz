@@ -1,5 +1,10 @@
-# Daily pipeline and analysis (what the GitHub Action installs)
+# Daily pipeline and analysis
 requests==2.34.2
 pandas==3.1.2
 numpy==2.5.5
 scipy==1.18.1
+
+# Only to rebuild from scratch, redraw the figures or rerun the station validation
+pyarrow==26.0.1      # raw hourly files (pipeline.backfill, pipeline.build_daily)
+matplotlib==3.11.2   # static figures (analysis.figures)
+meteostat==2.1.4     # station data (analysis.validation)
