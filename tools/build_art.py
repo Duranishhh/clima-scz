@@ -1,10 +1,13 @@
 """
 Background line art in a tattoo-flash style: Santa Cruz motifs drawn as
-strokes (a toborochi tree in bloom, the sun, a storm, swallows, wind, the
-ring roads, sparkles). Colours are CSS classes, so the art follows the light
-and dark themes; the page shows it at very low opacity behind the content.
+strokes (a toborochi tree in bloom, the sun, the moon, clouds, a storm, wind,
+the ring roads, sparkles), and the flag of Santa Cruz waving. Colours are CSS
+classes, so the art follows the light and dark themes.
 
-    python tools/build_art.py   ->  web/assets/art.svg
+The groups named sky-* are scenes: web/js/ambient.js shows the ones that match
+the weather reported by the city's airports at that moment.
+
+    python tools/build_art.py   ->  web/assets/art.svg, web/assets/flag.svg
 """
 
 import math
@@ -82,26 +85,39 @@ def sun(cx, cy):
     return f'<g class="art-amber art-sun">{body}</g>'
 
 
+def cloud_path(x, y, k=1.0):
+    """Outline of a cloud whose base is about 165*k wide."""
+    return (f"M{f(x - 80 * k)} {f(y + 30 * k)}a{f(30 * k)} {f(30 * k)} 0 0 1 {f(20 * k)} {f(-52 * k)}"
+            f"a{f(42 * k)} {f(42 * k)} 0 0 1 {f(78 * k)} {f(-16 * k)}a{f(36 * k)} {f(36 * k)} 0 0 1 {f(62 * k)} {f(22 * k)}"
+            f"a{f(26 * k)} {f(26 * k)} 0 0 1 {f(4 * k)} {f(46 * k)}Z")
+
+
+def cloud(x, y, k=1.0):
+    return (f'<path d="{cloud_path(x, y, k)}"/><path d="M{f(x - 50 * k)} {f(y + 6 * k)}q{f(16 * k)} {f(-18 * k)} {f(36 * k)} {f(-10 * k)}"/>')
+
+
 def storm(x, y):
-    cloud = (f"M{x - 80} {y + 30}a30 30 0 0 1 20 -52a42 42 0 0 1 78 -16a36 36 0 0 1 62 22"
-             f"a26 26 0 0 1 4 46Z")
     bolt = f"M{x + 2} {y + 38}l-22 46h22l-14 44l42 -60h-22l16 -30Z"
-    rain = "".join(f'<path d="M{x - 60 + i * 26} {y + 48}l-8 18"/><path d="M{x - 52 + i * 26} {y + 78}l-8 18"/>'
-                   for i in range(5) if i != 2)
-    return (f'<g class="art-ink"><path d="{cloud}"/><path d="M{x - 50} {y + 6}q16 -18 36 -10"/></g>'
-            f'<g class="art-amber"><path d="{bolt}"/></g><g class="art-blue">{rain}</g>')
+    return f'<g class="art-ink">{cloud(x, y)}</g><g class="art-amber"><path d="{bolt}"/></g>'
 
 
-SWALLOW = ("M38 30C44 24 58 24 70 30C62 36 46 38 38 30Z"
-           "M48 27C40 12 24 4 4 2C20 12 32 22 44 30"
-           "M56 33C50 46 36 56 16 60C32 48 44 40 52 32"
-           "M68 30L96 20L80 31L96 42L68 32"
-           "M31 28l-5 1.6l5 1")
+def drops(x, y):
+    return '<g class="art-blue">' + "".join(
+        f'<path d="M{x - 60 + i * 26} {y + 48}l-8 18"/><path d="M{x - 52 + i * 26} {y + 78}l-8 18"/>' for i in range(5) if i != 2) + "</g>"
 
 
-def swallow(x, y, scale, angle):
-    return (f'<g transform="translate({x} {y}) rotate({angle}) scale({scale})">'
-            f'<path d="{SWALLOW}"/><circle cx="36" cy="29" r="5"/></g>')
+def moon(cx, cy):
+    """A crescent with a few craters; the stars around it twinkle."""
+    body = (f'<path d="M{cx + 26} {cy - 62}A68 68 0 1 0 {cx + 62} {cy + 30}A54 54 0 0 1 {cx + 26} {cy - 62}Z"/>'
+            f'<circle cx="{cx - 34}" cy="{cy - 8}" r="8"/><circle cx="{cx - 14}" cy="{cy + 32}" r="5"/><circle cx="{cx - 22}" cy="{cy - 34}" r="4"/>')
+    return f'<g class="art-amber">{body}</g>'
+
+
+def fog():
+    lines = []
+    for k, (x, y, w) in enumerate([(120, 200, 520), (760, 120, 420), (980, 250, 520), (260, 360, 380), (60, 520, 460), (1080, 440, 460), (900, 760, 520), (240, 820, 420)]):
+        lines.append(f'<path d="M{x} {y}q{w // 8} {-14 if k % 2 else 14} {w // 4} 0t{w // 4} 0t{w // 4} 0t{w // 4} 0"/>')
+    return f'<g class="art-ink">{"".join(lines)}</g>'
 
 
 def wind(x, y):
@@ -127,21 +143,80 @@ def sparkle(x, y, s=1.0):
     return f'<path class="art-spark" style="--d:{(x * 7 + y) % 50 / 10:.1f}s" d="{d}" transform="translate({x} {y}) scale({s})"/>'
 
 
+# ---------------------------------------------------------------- the flag
+FLAG_W, FLAG_H, PHASES = 190, 126, 12
+
+
+def flag():
+    """
+    Green, white and green, waving. Every line of the cloth is one path whose
+    shape is computed for 12 moments of the wave; SMIL interpolates between them.
+    The cloth is fixed to the pole and moves more the farther it is from it.
+    """
+    x0, y0, n = 18, 16, 10
+
+    def point(u, v, t):
+        a = 2 * math.pi * (1.35 * u - t)
+        lift = u ** 0.8
+        x = x0 + FLAG_W * u - 5 * lift * math.cos(a + 0.6) - 3 * lift
+        y = y0 + FLAG_H * v + 13 * lift * math.sin(a) + 3.5 * lift * math.sin(2 * a + 1 + v) + 7 * u * u
+        return x, y
+
+    def smooth(points, start="M"):
+        """Catmull-Rom through the points, as cubic curves (same commands at every moment)."""
+        d = f"{start}{f(points[0][0])} {f(points[0][1])}"
+        for k in range(len(points) - 1):
+            p0, p1, p2, p3 = (points[max(0, min(len(points) - 1, k + q))] for q in (-1, 0, 1, 2))
+            c1 = (p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6)
+            c2 = (p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6)
+            d += f"C{f(c1[0])} {f(c1[1])} {f(c2[0])} {f(c2[1])} {f(p2[0])} {f(p2[1])}"
+        return d
+
+    def stripe(v0, v1, t):
+        top = [point(k / n, v0, t) for k in range(n + 1)]
+        bottom = [point(k / n, v1, t) for k in range(n, -1, -1)]
+        return smooth(top) + smooth(bottom, "L") + "Z"
+
+    def fold(u, t):
+        """A crease of the cloth, where the wave turns."""
+        return smooth([point(u + 0.03 * math.sin(3 * q / 4), q / 4, t) for q in range(5)])
+
+    def moving(make, cls):
+        values = [make(k / PHASES) for k in range(PHASES)]
+        return (f'<path class="{cls}" d="{values[0]}"><animate attributeName="d" dur="2.6s" repeatCount="indefinite" '
+                f'values="{";".join(values + values[:1])}"/></path>')
+
+    parts = [f'<path class="flag-pole" d="M{x0 - 6} 6V300"/><circle class="flag-pole" cx="{x0 - 6}" cy="5" r="4"/>',
+             moving(lambda t: stripe(0, 1 / 3, t), "flag-green"), moving(lambda t: stripe(1 / 3, 2 / 3, t), "flag-white"),
+             moving(lambda t: stripe(2 / 3, 1, t), "flag-green")]
+    parts += [moving(lambda t, u=u: fold(u, t), "flag-fold") for u in (0.28, 0.52, 0.77)]
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {FLAG_W + 34} 230" aria-hidden="true" focusable="false">' + "".join(parts) + "</svg>")
+
+
+def scene(name, *content):
+    return f'<g class="sky-{name}">{"".join(content)}</g>'
+
+
 def main():
+    stars = [(1180, 90, .9), (1270, 210, .6), (1080, 180, .5), (760, 60, .7), (560, 110, .6), (380, 70, .8), (250, 180, .5), (940, 160, .5), (1560, 300, .6), (1350, 330, .5), (90, 120, .6), (640, 220, .45)]
     parts = [
         toborochi(),
-        sun(1430, 150),
-        storm(150, 300),
-        f'<g class="art-ink">{swallow(500, 60, 1.5, -8)}{swallow(640, 128, 1.05, 6)}</g>',
-        wind(1300, 880),
         rings(1490, 600),
+        scene("sun", sun(1430, 150)),
+        scene("moon", moon(1430, 150), *(sparkle(*s) for s in stars)),
+        scene("clouds", f'<g class="art-ink">{cloud(1290, 235, 1.15)}{cloud(560, 110, 1.0)}{cloud(930, 190, .7)}</g>'),
+        scene("rain", f'<g class="art-ink">{cloud(150, 300)}{cloud(1010, 110, 1.2)}</g>', drops(150, 300), drops(1010, 130)),
+        scene("storm", storm(150, 300), storm(1330, 250)),
+        scene("fog", fog()),
+        scene("wind", wind(1300, 880), wind(760, 160)),
         sparkle(900, 70), sparkle(1110, 300, 0.7), sparkle(430, 560, 0.8), sparkle(1330, 420, 0.6),
         sparkle(760, 950, 0.9), sparkle(60, 640, 0.7), sparkle(1560, 900, 0.8),
     ]
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid slice" '
            f'aria-hidden="true" focusable="false">' + "".join(parts) + "</svg>")
-    OUT.write_text(svg, encoding="utf-8")
-    print(f"[OK] {OUT.name}: {len(svg) / 1024:.1f} KB")
+    for path, content in ((OUT, svg), (OUT.with_name("flag.svg"), flag())):
+        path.write_text(content, encoding="utf-8")
+        print(f"[OK] {path.name}: {len(content) / 1024:.1f} KB")
 
 
 if __name__ == "__main__":

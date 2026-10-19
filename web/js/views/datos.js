@@ -1,6 +1,7 @@
 // Datos, the data and methodology page: sources, licence, how every variable
 // is built, what was left out and why, and the downloads.
 
+import { mountFlag } from "../ambient.js";
 import { fmtDate, fmtInt, getTimeIndex, siteUrl } from "../data.js";
 import { el } from "../ui.js";
 import { t as tr } from "../i18n.js";
@@ -31,6 +32,9 @@ export async function render(root, meta) {
 
   const doc = el("div", { class: "doc" });
   root.append(doc);
+  const corner = el("div", { class: "flag-box flag-corner", "aria-hidden": "true" });
+  root.append(corner);
+  mountFlag(corner);
   doc.append(el("div", { class: "page-head" },
     el("h1", {}, tr("dt.title")),
     el("p", {}, tr("dt.lead"))));

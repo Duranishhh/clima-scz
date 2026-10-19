@@ -8,6 +8,7 @@
 import { alpha, baseOption, categoryAxis, chartFooter, chartsReady, createChart, fade, lineSeries, scaleLegend, tableView, tokens, valueAxis } from "../charts.js";
 import { brandIcon } from "../icons.js";
 import { LINKS } from "../config.js";
+import { mountFlag } from "../ambient.js";
 import { animate, whenVisible } from "../reveal.js";
 import { iconForCode, iconForObservation, weatherIcon } from "../weather-icons.js";
 import { MONTHS, compass, fmtDate, fmtDayMonth, fmtInt, fmtLongDate, fmtNum, fmtSigned, getTimeIndex, lang, locale, loadJSON, loadVar, loadVars, siteUrl } from "../data.js";
@@ -47,6 +48,7 @@ export async function render(root, meta) {
         el("div", { class: "hero-left" },
           el("p", { class: "lead" }, tr("home.lead", { years, n: meta.variables.length })), cityMap()),
         el("div", { class: "hero-right" },
+          el("div", { class: "flag-box hero-flag", "aria-hidden": "true" }),
           el("div", { class: "hero-actions" },
             el("a", { class: "btn btn-halo btn-github", href: LINKS.github, rel: "noopener" }, brandIcon("github", 18), tr("home.cta.github")),
             linkedinButton()),
@@ -55,6 +57,8 @@ export async function render(root, meta) {
     ...tiles,
     curve.node, stripes.node, print.node, wind.node, rose.node));
 
+  mountFlag(root.querySelector(".hero-flag"));
+  centreActions(root.querySelector(".hero-grid"), nowCard);
   fillNow(nowCard);
   clearInterval(refreshTimer);
   refreshTimer = setInterval(() => {
@@ -69,6 +73,20 @@ export async function render(root, meta) {
   dayPrint(print, meta);
   windScatter(wind, meta);
   quickRose(rose);
+}
+
+/** The buttons go exactly halfway between the city on the map and the weather card, whatever the screen. */
+function centreActions(grid, card) {
+  const actions = grid.querySelector(".hero-actions"), flag = grid.querySelector(".hero-flag");
+  const place = () => {
+    const city = grid.querySelector(".m-cell")?.getBoundingClientRect(), right = card.getBoundingClientRect().left;
+    const box = actions.getBoundingClientRect(), shift = parseFloat(actions.style.translate) || 0;
+    const side = city && box.left - shift > city.right && right > box.right; // only where they are side by side
+    const move = side ? Math.round((city.right + right) / 2 - (box.left - shift + box.width / 2)) : 0;
+    actions.style.translate = flag.style.translate = `${move}px`;
+  };
+  new ResizeObserver(place).observe(grid);
+  mapSvg.then(() => requestAnimationFrame(place)).catch(() => {});
 }
 
 /** The post does not exist yet: until config.js has its address, the button says so instead of leading nowhere. */

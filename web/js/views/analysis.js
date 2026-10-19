@@ -4,6 +4,7 @@
 // The sentences live in the catalogs (i18n/*/analysis.js) as functions, so each
 // language owns its grammar; this file only picks and formats the figures.
 
+import { mountFlag } from "../ambient.js";
 import { weatherIcon } from "../weather-icons.js";
 import { applyCompass } from "../compass.js";
 import {
@@ -92,6 +93,9 @@ export async function render(root, meta) {
   root.append(art);
 
   // ---------------------------------------------------------------- intro
+  const corner = el("div", { class: "flag-box flag-corner", "aria-hidden": "true" });
+  root.append(corner);
+  mountFlag(corner);
   art.append(el("div", { class: "page-head", style: "max-width:none" },
     el("h1", {}, tr("an.title")),
     el("p", {}, tr("an.lead", { years: y1 - y0 + 1, y0, y1 }))),

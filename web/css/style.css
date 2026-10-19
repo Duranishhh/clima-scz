@@ -93,9 +93,11 @@
   --hi: inset 0 1px 0 rgba(255, 255, 255, 0.7);
   --glow-1: rgba(31, 111, 235, 0.13);
   --glow-2: rgba(212, 47, 120, 0.09);
-  --art: #0d121a;
-  --art-ink-o: 0.075;
-  --art-accent-o: 0.15;
+  /* the figures of the background have to be seen over the light page too */
+  --art: #14233f;
+  --art-ink-o: 0.2;
+  --art-accent-o: 0.5;
+  --life: 46%;
 
   --s1: #1f6feb; --s2: #d47d00; --s3: #d42f78; --s4: #a07f00;
   --brass: #8a4f00; --star: 0.3; --s5: #0891b2; --s6: #cf2f28; --s7: #7553e6; --s8: #0f8a4f;
@@ -123,7 +125,7 @@
     --tt-bg: #f1f4f9; --tt-text: #0d121a; --tt-text-2: #586273;
     --shadow: 0 18px 40px -28px rgba(0, 0, 0, 0.9); --hi: inset 0 1px 0 rgba(255, 255, 255, 0.045);
     --glow-1: rgba(58, 134, 255, 0.16); --glow-2: rgba(232, 71, 140, 0.10);
-    --art: #eef2f7; --art-ink-o: 0.07; --art-accent-o: 0.17;
+    --art: #eef2f7; --art-ink-o: 0.1; --art-accent-o: 0.27; --life: 38%;
     --s1: #3a86ff; --s2: #df8400; --s3: #e8478c; --s4: #b89b00;
     --brass: #c8a35a; --star: 0.17; --s5: #0aa6c2; --s6: #e2322f; --s7: #8c6ff5; --s8: #13ad65;
     --q1: #0d2a5c; --q2: #14418c; --q3: #1d5cc0; --q4: #3a86ff; --q5: #6ba6ff; --q6: #a4c7ff; --q7: #d7e6ff;
@@ -139,7 +141,7 @@
   --tt-bg: #f1f4f9; --tt-text: #0d121a; --tt-text-2: #586273;
   --shadow: 0 18px 40px -28px rgba(0, 0, 0, 0.9); --hi: inset 0 1px 0 rgba(255, 255, 255, 0.045);
   --glow-1: rgba(58, 134, 255, 0.16); --glow-2: rgba(232, 71, 140, 0.10);
-  --art: #eef2f7; --art-ink-o: 0.07; --art-accent-o: 0.17;
+  --art: #eef2f7; --art-ink-o: 0.1; --art-accent-o: 0.27; --life: 38%;
   --s1: #3a86ff; --s2: #df8400; --s3: #e8478c; --s4: #b89b00;
   --brass: #c8a35a; --star: 0.17; --s5: #0aa6c2; --s6: #e2322f; --s7: #8c6ff5; --s8: #13ad65;
   --q1: #0d2a5c; --q2: #14418c; --q3: #1d5cc0; --q4: #3a86ff; --q5: #6ba6ff; --q6: #a4c7ff; --q7: #d7e6ff;
@@ -701,28 +703,65 @@ img.wx-icon { filter: var(--wx-shadow); }
 @media (max-width: 420px) { .now-icon { width: 72px; height: 72px; } .now-temp { font-size: 3.6rem; } .now-card .now-main { min-height: 100px; } }
 
 /* ---------------------------------------------------------------- living background (js/ambient.js) */
+/* Scenes of the drawing: the ones that match the weather fade in, the others out. */
+.bg-art [class^="sky-"] { opacity: 0; transition: opacity 1.4s ease; }
+body:is([data-sky="clear"], [data-sky="partly"], [data-sky="cloudy"], :not([data-sky])):not([data-time="night"]) .sky-sun,
+[data-time="night"]:is([data-sky="clear"], [data-sky="partly"], [data-sky="cloudy"]) .sky-moon,
+:is([data-sky="cloudy"], [data-sky="overcast"]) .sky-clouds,
+[data-sky="rain"] .sky-rain, [data-sky="storm"] .sky-storm, :is([data-sky="fog"], [data-sky="smoke"]) .sky-fog, [data-wind="strong"] .sky-wind { opacity: 1; }
+[data-sky="cloudy"] :is(.sky-sun, .sky-moon) { opacity: 0.6 !important; }
+
 .life { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; contain: strict; }
 .life > * { position: absolute; top: 0; left: 0; will-change: transform; }
 .life svg { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
-.life-ink { stroke: color-mix(in srgb, var(--art) 34%, transparent); }
-.life-pink { stroke: color-mix(in srgb, var(--s3) 62%, transparent); }
-.life-pink ellipse { fill: color-mix(in srgb, var(--s3) 13%, transparent); }
-.life-wing { transform-origin: 50% 30px; animation: flap var(--flap, 0.5s) ease-in-out infinite alternate; }
-@keyframes flap { from { transform: scaleY(1); } to { transform: scaleY(0.35); } }
-.life-gust path { stroke-dasharray: 0.75 1; animation: gust var(--time, 5s) ease-in-out both; animation-delay: inherit; }
+.life-animal { width: auto; max-width: none; filter: drop-shadow(0 6px 10px rgba(10, 20, 45, 0.18)); }
+.life-ink { stroke: color-mix(in srgb, var(--art) var(--life), transparent); }
+.life .life-cloud { fill: color-mix(in srgb, var(--surface) 55%, transparent); opacity: 0.75; }
+.life-pink { stroke: color-mix(in srgb, var(--s3) 78%, transparent); }
+.life-pink ellipse { fill: color-mix(in srgb, var(--s3) 24%, transparent); }
+.life-gust path { stroke-dasharray: 0.75 1; animation: gust var(--time, 5s) var(--wait, 0s) ease-in-out both; }
 @keyframes gust { from { stroke-dashoffset: 0.75; } to { stroke-dashoffset: -1; } }
-.life-drop { width: 1.6px; height: 26px; background: linear-gradient(transparent, color-mix(in srgb, var(--s1) 60%, transparent)); }
-.life-glow { width: 5px; height: 5px; border-radius: 50%; background: #ffd66b; box-shadow: 0 0 10px 3px rgba(255, 196, 64, 0.65); }
-.is-alive .art-sun { transform-box: fill-box; transform-origin: center; animation: turn 160s linear infinite; }
+.life-rain { width: 100%; height: 100%; }
+.life-glow { width: 5px; height: 5px; border-radius: 50%; background: #ffd66b; box-shadow: 0 0 11px 4px rgba(255, 190, 50, 0.7); }
+.life-star { width: 130px; height: 2px; border-radius: 2px; transform-origin: 0 50%; background: linear-gradient(90deg, color-mix(in srgb, var(--art) 80%, transparent), transparent); }
+.life .life-bolt { stroke: var(--s2); stroke-width: 2.2; fill: color-mix(in srgb, var(--s2) 26%, transparent); }
+.life > .life-flash { inset: 0; background: radial-gradient(620px 420px at var(--x) 6%, color-mix(in srgb, var(--s2) 20%, transparent), transparent 75%); }
+.life > .life-veil { left: -10%; width: 140%; height: 30%; background: radial-gradient(50% 50% at 50% 50%, color-mix(in srgb, var(--veil) 36%, transparent), transparent); }
+body { --veil: #b9c3d2; }
+[data-sky="smoke"] { --veil: #c99a5b; }
+.is-alive .art-sun { transform-box: fill-box; transform-origin: center; animation: turn 160s steps(1600) infinite; } /* ten small steps a second look the same and cost a sixth */
 @keyframes turn { to { rotate: 360deg; } }
-.is-alive .art-spark { animation: twinkle 5s ease-in-out var(--d, 0s) infinite; }
-@keyframes twinkle { 50% { opacity: calc(var(--art-ink-o) * 6); } }
+.is-alive .art-spark { animation: twinkle 5s steps(18) var(--d, 0s) infinite; }
+@keyframes twinkle { 50% { opacity: calc(var(--art-ink-o) * 4.5); } }
 /* the drawing lags a little behind the page when scrolling */
 @supports (animation-timeline: scroll()) {
   .is-alive .bg-art svg { height: 112%; animation: lag linear both; animation-timeline: scroll(); }
   @keyframes lag { to { transform: translateY(-10.7%); } }
 }
-@media print { .life { display: none; } }
+@media print { .life, .flag-box { display: none; } }
+
+/* ---------------------------------------------------------------- flag of Santa Cruz */
+.flag { display: block; height: 100%; width: auto; overflow: visible; stroke-linecap: round; stroke-linejoin: round;
+  -webkit-mask-image: linear-gradient(#000 72%, transparent); mask-image: linear-gradient(#000 72%, transparent); }
+.flag.is-flipped { transform: scaleX(-1); }
+.flag-pole { fill: none; stroke: color-mix(in srgb, var(--art) 55%, transparent); stroke-width: 3; }
+.flag-green { fill: color-mix(in srgb, #0f9d4c 42%, transparent); stroke: #0f9d4c; stroke-width: 1.8; }
+.flag-white { fill: color-mix(in srgb, #ffffff 74%, transparent); stroke: color-mix(in srgb, var(--art) 26%, transparent); stroke-width: 1.2; }
+.flag-fold { fill: none; stroke: color-mix(in srgb, #06301a 34%, transparent); stroke-width: 1.3; }
+.hero-flag { display: none; }
+/* in the right margin of the reading pages, as large as the margin allows */
+.flag-corner { --room: calc((100vw - 900px) / 2); position: fixed; z-index: -1; right: calc((var(--room) - var(--w)) / 2); bottom: 0;
+  --w: min(230px, calc(var(--room) - 40px)); height: calc(var(--w) * 1.03); display: none; }
+@media (min-width: 1280px) { .flag-corner { display: block; } }
+[data-page="analisis"] .flag-corner { --room: calc((100vw - 940px) / 2); }
+/* Reading pages: whatever passes behind the column of text is dimmed, so it stays easy to read. */
+@media (min-width: 1100px) {
+  :is([data-page="analisis"], [data-page="datos"]) :is(.bg-art, .life) {
+    --edge: calc(50% - 500px); --in: calc(50% - 440px);
+    mask-image: linear-gradient(90deg, #000 var(--edge), rgba(0, 0, 0, 0.28) var(--in), rgba(0, 0, 0, 0.28) calc(100% - var(--in)), #000 calc(100% - var(--edge)));
+  }
+}
+@media (max-width: 1099px) { :is([data-page="analisis"], [data-page="datos"]) :is(.bg-art, .life) { opacity: 0.45; } }
 
 /* ---------------------------------------------------------------- data page: a centred column of topics */
 .doc { max-width: 900px; margin-inline: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
@@ -818,8 +857,10 @@ img.wx-icon { filter: var(--wx-shadow); }
   .hero-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 26px; margin-top: 9px; }
   .hero-left, .hero-right { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
   .city-map-svg { flex: 1; min-height: 0; margin-top: 8px; }
-  /* the buttons sit in the middle of the room between the title and the text about the map */
-  .hero-actions { margin: auto; width: min(290px, 100%); }
+  /* flag above, then the buttons right over the text about the map */
+  .hero-flag { display: flex; flex: 1; min-height: 0; align-items: flex-end; justify-content: center; padding: 4px 0 2px; }
+  .hero-flag .flag { height: min(100%, 230px); }
+  .hero-actions { margin: 0 auto 20px; width: min(290px, 100%); }
   .now-card > [data-chart-host] { flex: 1; min-height: 0; display: flex; flex-direction: column; }
   .now-chart { flex: 1; height: auto; min-height: 60px; }
   /* Tu día: the day and its card, whole under the title */
