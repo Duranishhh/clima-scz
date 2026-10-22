@@ -6,11 +6,14 @@
 [![Data: CC BY 4.0](https://img.shields.io/badge/data-CC%20BY%204.0-blue)](https://creativecommons.org/licenses/by/4.0/)
 [![Code: MIT](https://img.shields.io/badge/code-MIT-lightgrey)](LICENSE)
 
-**Portal: https://duranzzz.github.io/clima-scz/en/** (English) · https://duranzzz.github.io/clima-scz/ (Spanish) (in Spanish)
+**Portal: https://duranzzz.github.io/clima-scz/** (Spanish and English, with the EN button) (in Spanish)
 
 An open portal with **57 daily climate variables** for Santa Cruz de la Sierra, Bolivia, from 1979 to today: temperature, rain, wind, sun, humidity, pressure, clouds, soil and more. **It updates itself every morning**, and anyone can explore, compare and analyse the data without writing code.
 
-![Mean temperature of every year in Santa Cruz de la Sierra, 1979 to today, compared with 1991–2020](analysis/figures/calentamiento_barras.png)
+[<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/portal-dark.webp">
+  <img src="docs/img/portal-light.webp" alt="Home page of the portal: map of Santa Cruz and its ring roads, the weather measured now and the forecast">
+</picture>](https://duranzzz.github.io/clima-scz/)
 
 ## What you can investigate
 
@@ -29,11 +32,13 @@ The figures for each topic are recomputed with every update and live in the port
 | **Inicio** (home) | A map of the city showing where the data comes from, the weather measured right now at the airports plus the forecast, key figures, the historical curve of any variable, climate stripes, a day-by-day fingerprint and the wind |
 | **Explorar** (explore) | All 57 variables on a single chart: several at once, each drawn your way (line, area, bars, points, steps), daily/weekly/monthly/yearly, as values or anomalies |
 | **Laboratorio** (lab) | Compare years, correlation matrix, scatter, distribution, thresholds and streaks, calendar, daily cycle and wind rose |
-| **Análisis** | Seven chapters: warming, rain, cold surges, wind, sun, soil, and a validation against the airport station |
 | **Tu día** | The weather on any date since 1979 (a birthday, say): how it compares with the same date in every year, whether a cold surge arrived, how much the climate has changed since, and a card to download or share |
+| **Análisis** (analysis) | Seven chapters: warming, rain, cold surges, wind, sun, soil, and a validation against the airport station |
 | **Datos** (data) | Source, decisions, limitations, how each variable is computed, and the full CSV download |
 
-Every chart has a table view and a download button, and every view can be shared by its link.
+Every chart can be downloaded as an image with its title, legend and source; in Explorar and Laboratorio, its data too, as CSV. Every view can be shared by its link. The portal is in Spanish and English, in light and dark, and switches between them without reloading.
+
+**The background shows the weather in Santa Cruz right now**, from the latest report of its airports: sun or moon, clouds, rain as heavy and as slanted as the real one, storms, fog or smoke. In good weather macaws, a toucan and a hummingbird fly by; when it rains they take shelter and a sloth sleeps on its branch; at night there are fireflies. To see another weather, add `?clima=` to the address: [`lluvia`](https://duranzzz.github.io/clima-scz/?clima=lluvia) (rain), [`tormenta`](https://duranzzz.github.io/clima-scz/?clima=tormenta) (storm), [`despejado,dia`](https://duranzzz.github.io/clima-scz/?clima=despejado,dia) (clear day), [`despejado,noche`](https://duranzzz.github.io/clima-scz/?clima=despejado,noche) (clear night), `nublado` (cloudy), `niebla` (fog), `humo` (smoke), `viento` (wind) or `surazo` (cold surge).
 
 ## How it works
 
@@ -72,14 +77,14 @@ pipeline/            download, aggregation, validation and portal files (Python)
   build_daily.py     hourly -> data/daily.csv
   build_web.py       data/daily.csv -> web/data/*.json, and the English page web/en/
   build_map.py       city map from OpenStreetMap -> web/assets/scz-map.svg
-tools/build_art.py   background line art (toborochi, sun, storm, swallows) -> web/assets/art.svg
+tools/build_art.py   background line art (toborochi, sun, moon, clouds, storm) and flag -> web/assets/
 tools/check_i18n.mjs checks that every portal text has its English translation
 tools/preload.mjs    lists the first page's modules in web/index.html, so they are requested all at once
 tools/echarts_bundle.mjs  builds the chart library with only what the portal uses -> web/vendor/
 analysis/            the portal's analysis
   compute.py         analysis figures (runs daily)
   validation.py      station comparison (one-off study)
-  figures.py         static figures, social image and carousel
+  figures.py         static figures, social image and carousel (not versioned)
 data/                daily.csv and hourly climatologies (versioned)
 web/                 the portal: HTML, CSS and JavaScript with no build step
   i18n/es, i18n/en   every portal text, by section, in Spanish and English
@@ -100,16 +105,16 @@ python -m analysis.compute       # analysis
 python -m http.server -d web     # open http://localhost:8000
 ```
 
-Day to day, `pip install -r requirements.txt` and `python -m pipeline.update` are enough.
+Day to day, `python -m pipeline.update` is enough.
 
 ## Sources and licence
 
-Weather data by [Open-Meteo.com](https://open-meteo.com/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), from the ERA5 and ERA5-Land reanalyses of the [Copernicus Climate Change Service](https://climate.copernicus.eu/). Hourly values were aggregated to daily. The validation uses El Trompillo station data from NOAA GHCN-Daily, fetched with [Meteostat](https://meteostat.net/); only derived statistics are published. The current weather on the home page comes from the METAR reports of the El Trompillo and Viru Viru airports, via the [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/) (Iowa State University), and the forecast from Open-Meteo's forecast API. The city map uses data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL). Typefaces Unbounded, Bricolage Grotesque, Instrument Serif and, only for the letters on the compasses, UnifrakturCook (SIL Open Font License, bundled in `web/fonts`), icons by [Lucide](https://lucide.dev) (ISC) and animated weather icons from [Meteocons](https://github.com/basmilius/weather-icons) by Bas Milius (MIT, licence in `web/assets/weather`).
+Weather data by [Open-Meteo.com](https://open-meteo.com/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), from the ERA5 and ERA5-Land reanalyses of the [Copernicus Climate Change Service](https://climate.copernicus.eu/). Hourly values were aggregated to daily. The validation uses El Trompillo station data from NOAA GHCN-Daily, fetched with [Meteostat](https://meteostat.net/); only derived statistics are published. The current weather on the home page comes from the METAR reports of the El Trompillo and Viru Viru airports, via the [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/) (Iowa State University), and the forecast from Open-Meteo's forecast API. The city map uses data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL). Typefaces Unbounded, Bricolage Grotesque, Instrument Serif and, only for the letters on the compasses, UnifrakturCook (SIL Open Font License, bundled in `web/fonts`), icons by [Lucide](https://lucide.dev) (ISC) and animated weather icons from [Meteocons](https://github.com/basmilius/weather-icons) by Bas Milius (MIT, licence in `web/assets/weather`). The animals in the background are animations from [LottieFiles](https://lottiefiles.com) (Lottie Simple License, in `web/assets/wildlife`): the macaw and the toucan by Summer kc, the hummingbird by Ridwan Ridun and the sloth by Katarina Šeme.
 
 The code is [MIT](LICENSE).
 
 ## Language convention
 
-The portal and documentation are in Spanish, because the project is about Santa Cruz. There is a full English translation: the portal at [/en/](https://duranzzz.github.io/clima-scz/en/), [README.en.md](README.en.md) and [docs/en](docs/en/). Code, file and variable names, and commit messages are in English. Both versions of each document are updated in the same commit.
+The portal and documentation are in Spanish, because the project is about Santa Cruz. There is a full English translation: the portal (**EN** button), [README.en.md](README.en.md) and [docs/en](docs/en/). Code, file and variable names, and commit messages are in English. Both versions of each document are updated in the same commit.
 
 **How the portal is translated.** The code holds no text: every visible text has a key in `web/i18n/es/<section>.js` and is shown with `tr("key")`. To add a text, write it in Spanish under a new key; until it is translated, the English page shows the Spanish text in that spot, so it never breaks. On every deploy, `tools/check_i18n.mjs` warns about keys missing from `web/i18n/en/` and keys left over there. Dates and numbers are formatted for each language (`web/js/format.js`), and the English names and descriptions of the variables live in `pipeline/catalog.py`. Each language has its own address, linked with `hreflang` for search engines.

@@ -6,11 +6,14 @@
 [![Datos: CC BY 4.0](https://img.shields.io/badge/datos-CC%20BY%204.0-blue)](https://creativecommons.org/licenses/by/4.0/)
 [![Código: MIT](https://img.shields.io/badge/c%C3%B3digo-MIT-lightgrey)](LICENSE)
 
-**Portal: https://duranzzz.github.io/clima-scz/** · en inglés: https://duranzzz.github.io/clima-scz/en/
+**Portal: https://duranzzz.github.io/clima-scz/**
 
 Un portal abierto con **57 variables climáticas diarias** de Santa Cruz de la Sierra, Bolivia, desde 1979 hasta hoy: temperatura, lluvia, viento, sol, humedad, presión, nubes, suelo y más. **Se actualiza solo cada mañana**, y cualquiera puede explorar, comparar y analizar los datos sin programar.
 
-![Temperatura media de cada año en Santa Cruz de la Sierra, 1979 a hoy, comparada con 1991–2020](analysis/figures/calentamiento_barras.png)
+[<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/portal-dark.webp">
+  <img src="docs/img/portal-light.webp" alt="Inicio del portal: mapa de Santa Cruz con sus anillos, el tiempo medido ahora y el pronóstico">
+</picture>](https://duranzzz.github.io/clima-scz/)
 
 ## Qué se puede investigar
 
@@ -29,11 +32,13 @@ Las cifras de cada tema se recalculan solas con cada actualización y están en 
 | **Inicio** | Un mapa de la ciudad que muestra de dónde vienen los datos, el tiempo medido ahora en los aeropuertos y el pronóstico, las cifras clave, la curva histórica de cualquier variable, las barras del clima, la huella de cada día y el viento |
 | **Explorar** | Las 57 variables en un solo gráfico: varias a la vez, cada una dibujada como quieras (línea, área, barras, puntos, escalones), diaria, semanal, mensual o anual, como valores o como anomalías |
 | **Laboratorio** | Comparar años, matriz de correlación, dispersión, distribución, umbrales y rachas, calendario, ciclo diario y rosa de vientos |
-| **Análisis** | Siete capítulos: calentamiento, lluvia, surazos, viento, sol, suelo y una validación contra la estación del aeropuerto |
 | **Tu día** | El tiempo que hizo en cualquier fecha desde 1979 (un cumpleaños, por ejemplo): cómo se compara con la misma fecha de cada año, si entró un surazo, cuánto cambió el clima desde entonces y una tarjeta para descargar o compartir |
+| **Análisis** | Siete capítulos: calentamiento, lluvia, surazos, viento, sol, suelo y una validación contra la estación del aeropuerto |
 | **Datos** | Fuente, decisiones, limitaciones, cómo se calcula cada variable y descarga completa en CSV |
 
-Cada gráfico tiene su tabla de datos y su botón de descarga, y cada vista se puede compartir con su link.
+Cada gráfico se puede descargar como imagen, con su título, su leyenda y la fuente; en Explorar y en el Laboratorio, también sus datos en CSV. Cada vista se puede compartir con su link. El portal está en español e inglés, en tema claro y oscuro, y cambia de uno a otro sin recargar.
+
+**El fondo muestra el tiempo que hace ahora en Santa Cruz**, según el último reporte de sus aeropuertos: sol o luna, nubes, lluvia con la fuerza y la inclinación del viento reales, tormenta, niebla o humo. Con buen tiempo pasan parabas, un tucán y un picaflor; cuando llueve se refugian y un perezoso duerme en su rama; de noche salen cocuyos. Para ver otro clima se agrega `?clima=` a la dirección: [`lluvia`](https://duranzzz.github.io/clima-scz/?clima=lluvia), [`tormenta`](https://duranzzz.github.io/clima-scz/?clima=tormenta), [`despejado,dia`](https://duranzzz.github.io/clima-scz/?clima=despejado,dia), [`despejado,noche`](https://duranzzz.github.io/clima-scz/?clima=despejado,noche), `nublado`, `niebla`, `humo`, `viento` o `surazo`.
 
 ## Cómo funciona
 
@@ -72,14 +77,14 @@ pipeline/            descarga, agregación, validación y archivos del portal (P
   build_daily.py     horario -> data/daily.csv
   build_web.py       data/daily.csv -> web/data/*.json, y la página en inglés web/en/
   build_map.py       mapa de la ciudad desde OpenStreetMap -> web/assets/scz-map.svg
-tools/build_art.py   ilustraciones de fondo (toborochi, sol, tormenta, golondrinas) -> web/assets/art.svg
+tools/build_art.py   ilustraciones de fondo (toborochi, sol, luna, nubes, tormenta) y bandera -> web/assets/
 tools/check_i18n.mjs revisa que cada texto del portal tenga su traducción al inglés
 tools/preload.mjs    lista en web/index.html los módulos de la primera página, para que se pidan todos a la vez
 tools/echarts_bundle.mjs  arma la biblioteca de gráficos solo con lo que usa el portal -> web/vendor/
 analysis/            el análisis del portal
   compute.py         cifras del análisis (corre cada día)
   validation.py      comparación con la estación (estudio único)
-  figures.py         figuras estáticas, imagen para redes y carrusel
+  figures.py         figuras estáticas, imagen para redes y carrusel (no se versionan)
 data/                daily.csv y climatologías horarias (versionados)
 web/                 el portal: HTML, CSS y JavaScript sin dependencias de build
   i18n/es, i18n/en   todos los textos del portal, por sección, en español y en inglés
@@ -100,16 +105,16 @@ python -m analysis.compute       # análisis
 python -m http.server -d web     # abrir http://localhost:8000
 ```
 
-Para el día a día basta con `pip install -r requirements.txt` y `python -m pipeline.update`.
+Para el día a día basta con `python -m pipeline.update`.
 
 ## Fuentes y licencia
 
-Datos meteorológicos de [Open-Meteo.com](https://open-meteo.com/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), a partir del reanálisis ERA5 y ERA5-Land del [Copernicus Climate Change Service](https://climate.copernicus.eu/). Los valores horarios se agregaron a escala diaria. La validación usa datos de la estación El Trompillo de NOAA GHCN-Daily, obtenidos con [Meteostat](https://meteostat.net/); solo se publican estadísticas derivadas. El tiempo actual de la página de inicio son los reportes METAR de los aeropuertos El Trompillo y Viru Viru, vía la [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/) (Universidad Estatal de Iowa), y el pronóstico viene de la API de pronóstico de Open-Meteo. El mapa de la ciudad usa datos de © [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL). Tipografías Unbounded, Bricolage Grotesque, Instrument Serif y UnifrakturCook, esta última solo para las letras de las rosas de los vientos (SIL Open Font License, incluidas en `web/fonts`), íconos de [Lucide](https://lucide.dev) (ISC) e íconos animados del tiempo de [Meteocons](https://github.com/basmilius/weather-icons), de Bas Milius (MIT, licencia en `web/assets/weather`).
+Datos meteorológicos de [Open-Meteo.com](https://open-meteo.com/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), a partir del reanálisis ERA5 y ERA5-Land del [Copernicus Climate Change Service](https://climate.copernicus.eu/). Los valores horarios se agregaron a escala diaria. La validación usa datos de la estación El Trompillo de NOAA GHCN-Daily, obtenidos con [Meteostat](https://meteostat.net/); solo se publican estadísticas derivadas. El tiempo actual de la página de inicio son los reportes METAR de los aeropuertos El Trompillo y Viru Viru, vía la [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/) (Universidad Estatal de Iowa), y el pronóstico viene de la API de pronóstico de Open-Meteo. El mapa de la ciudad usa datos de © [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL). Tipografías Unbounded, Bricolage Grotesque, Instrument Serif y UnifrakturCook, esta última solo para las letras de las rosas de los vientos (SIL Open Font License, incluidas en `web/fonts`), íconos de [Lucide](https://lucide.dev) (ISC) e íconos animados del tiempo de [Meteocons](https://github.com/basmilius/weather-icons), de Bas Milius (MIT, licencia en `web/assets/weather`). Los animales del fondo son animaciones de [LottieFiles](https://lottiefiles.com) (Lottie Simple License, en `web/assets/wildlife`): la paraba y el tucán de Summer kc, el picaflor de Ridwan Ridun y el perezoso de Katarina Šeme.
 
 El código es [MIT](LICENSE).
 
 ## Convención de idiomas
 
-El portal y la documentación están en español, porque el proyecto es sobre Santa Cruz. Hay una traducción completa al inglés: el portal en [/en/](https://duranzzz.github.io/clima-scz/en/), [README.en.md](README.en.md) y [docs/en](docs/en/). El código, los nombres de archivos y variables y los mensajes de commit están en inglés. Las dos versiones de cada documento se actualizan en el mismo commit.
+El portal y la documentación están en español, porque el proyecto es sobre Santa Cruz. Hay una traducción completa al inglés: el portal (botón **EN**), [README.en.md](README.en.md) y [docs/en](docs/en/). El código, los nombres de archivos y variables y los mensajes de commit están en inglés. Las dos versiones de cada documento se actualizan en el mismo commit.
 
 **Cómo se traduce el portal.** El código no contiene textos: cada texto visible tiene una clave en `web/i18n/es/<sección>.js` y se muestra con `tr("clave")`. Para agregar un texto se escribe en español con una clave nueva; si todavía no tiene traducción, la página en inglés muestra el español en ese lugar, así que nunca se rompe. En cada publicación, `tools/check_i18n.mjs` avisa qué claves faltan en `web/i18n/en/` y cuáles sobran. Las fechas y los números se formatean según el idioma (`web/js/format.js`), y los nombres y descripciones de las variables en inglés están en `pipeline/catalog.py`. Cada idioma tiene su propia dirección, enlazada con `hreflang` para los buscadores.
