@@ -77,9 +77,9 @@ function play(node, frames, options) {
 }
 
 /** Is that point of the screen background, with no card over it? */
-function open(x, y) {
+function open(x, y, also = "") {
   const e = document.elementFromPoint(x, y);
-  return Boolean(e) && !e.closest(".card, .finding, .site-header, .site-footer, .tabs, p, h1, a");
+  return Boolean(e) && !e.closest(`.card, .finding, .site-header, .site-footer, .tabs, p, h1, a${also}`);
 }
 
 /** Wind towards the right (+1) or the left (-1) of the screen, as on a map with north up. */
@@ -155,7 +155,7 @@ async function sloth() {
   const flag = document.querySelector(".flag-corner")?.getBoundingClientRect(); // not over the flag
   const places = [1, -1].flatMap((side) => [0.34, 0.46, 0.58, 0.7].map((p) => ({ side, y: p * innerHeight })))
     .filter(({ side, y }) => !(flag?.width && side > 0 && y + h > flag.top - 10))
-    .filter(({ side, y }) => [0.25, 0.6, 0.9].every((q) => open(side > 0 ? innerWidth - w * q : w * q, y + h / 2)));
+    .filter(({ side, y }) => [0.25, 0.6, 0.9].every((q) => open(side > 0 ? innerWidth - w * q : w * q, y + h / 2, ", .city-map-svg, .map-info")));
   if (!places.length) return petals();
   const { side, y } = pick(places), img = await animal("perezoso", h);
   const x = side > 0 ? innerWidth - w + 10 : -10, out = side * (w + 30), turn = `scaleX(${side})`;
