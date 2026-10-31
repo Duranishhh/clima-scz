@@ -10,10 +10,14 @@
 
 An open portal with **57 daily climate variables** for Santa Cruz de la Sierra, Bolivia, from 1979 to today: temperature, rain, wind, sun, humidity, pressure, clouds, soil and more. **It updates itself every morning**, and anyone can explore, compare and analyse the data without writing code.
 
-<a href="https://duranzzz.github.io/clima-scz/"><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/img/portal-dark.webp">
-  <img src="docs/img/portal-light.webp" alt="Home page of the portal: map of Santa Cruz and its ring roads, the weather measured now and the forecast">
-</picture></a>
+<p align="center">
+  <a href="https://duranzzz.github.io/clima-scz/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/img/portal-dark.webp">
+      <img src="docs/img/portal-light.webp" alt="Home page of the portal: map of Santa Cruz and its ring roads, the weather measured now and the forecast">
+    </picture>
+  </a>
+</p>
 
 ## What you can investigate
 
