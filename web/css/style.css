@@ -256,16 +256,10 @@ p { margin: 0 0 1em; }
 @media (max-width: 480px) { .live-pill-label { display: none; } }
 @media (max-width: 350px) { .header-tools .live-pill { display: none; } }
 
-/* ---------------------------------------------------------------- footer */
-.site-footer { margin-top: auto; border-top: 1px solid var(--border); background: color-mix(in srgb, var(--surface) 70%, transparent); }
-.footer-inner { padding-top: 14px; padding-bottom: 18px; font-size: 0.86rem; color: var(--text-2); display: grid; gap: 8px; }
-.footer-inner p { margin: 0; max-width: 980px; }
-.footer-meta { display: flex; flex-wrap: wrap; gap: 8px 24px; }
-
 /* ---------------------------------------------------------------- layout */
 /* #app, not main: .wrap is a class and would override an element selector,
-   zeroing the vertical padding. min-height keeps the footer below the fold
-   while a page loads, so nothing jumps. */
+   zeroing the vertical padding. min-height keeps
+   the page as tall as the screen while it loads, so nothing jumps. */
 #app { padding-top: 14px; padding-bottom: 40px; min-height: var(--screen); }
 #app:focus, #app:focus-visible { outline: none; }
 .page-head { margin: 2px 0 14px; max-width: 820px; }
@@ -534,7 +528,7 @@ input[type="number"] { width: 120px; }
 .chapter-head { display: flex; align-items: center; gap: 8px; margin: 0 0 8px -10px; }
 .chapter-head .wx-icon { width: 62px; height: 62px; }
 .chapter-head h2 { margin: 0; }
-.chapter > p { max-width: 72ch; }
+.passage > p { max-width: 72ch; }
 .chapter-num { display: block; font: italic 400 1.25rem/1.2 var(--font-serif); color: var(--text-2); margin-bottom: 4px; }
 .chapter h2 { font-size: clamp(1.35rem, 1.9vw, 1.75rem); max-width: 26ch; }
 .findings { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 10px; margin: 12px 0; }
@@ -553,7 +547,7 @@ input[type="number"] { width: 120px; }
 .cite { font-size: 0.9rem; color: var(--text-2); padding-left: 14px; border-left: 2px solid var(--accent); }
 
 @media print {
-  .site-header, .site-footer, .controls, .tabs, .bg-art { display: none; }
+  .site-header, .margin-track, .controls, .tabs, .bg-art { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
@@ -738,30 +732,52 @@ body { --veil: #b9c3d2; }
   .is-alive .bg-art svg { height: 112%; animation: lag linear both; animation-timeline: scroll(); }
   @keyframes lag { to { transform: translateY(-10.7%); } }
 }
-@media print { .life, .flag-box { display: none; } }
+@media print { .life { display: none; } }
 
-/* ---------------------------------------------------------------- flag of Santa Cruz */
-.flag { display: block; height: 100%; width: auto; overflow: visible; stroke-linecap: round; stroke-linejoin: round;
-  -webkit-mask-image: linear-gradient(#000 72%, transparent); mask-image: linear-gradient(#000 72%, transparent); }
-.flag.is-flipped { transform: scaleX(-1); }
-.flag-pole { fill: none; stroke: color-mix(in srgb, var(--art) 55%, transparent); stroke-width: 3; }
-.flag-green { fill: color-mix(in srgb, #0f9d4c 42%, transparent); stroke: #0f9d4c; stroke-width: 1.8; }
-.flag-white { fill: color-mix(in srgb, #ffffff 74%, transparent); stroke: color-mix(in srgb, var(--art) 26%, transparent); stroke-width: 1.2; }
-.flag-fold { fill: none; stroke: color-mix(in srgb, #06301a 34%, transparent); stroke-width: 1.3; }
-.hero-flag { display: none; }
-/* in the right margin of the reading pages, as large as the margin allows */
-.flag-corner { --room: calc((100vw - 900px) / 2); position: fixed; z-index: -1; right: calc((var(--room) - var(--w)) / 2); bottom: 0;
-  --w: min(230px, calc(var(--room) - 40px)); height: calc(var(--w) * 1.03); display: none; }
-@media (min-width: 1280px) { .flag-corner { display: block; } }
-[data-page="analisis"] .flag-corner { --room: calc((100vw - 940px) / 2); }
+/* ---------------------------------------------------------------- figures beside the long read (js/figures.js) */
+/* A track as tall as its passage, in the free margin; the figure sticks inside it while the passage is read. */
+.passage { position: relative; --side: calc((100vw - 940px) / 2 - 22px); --size: min(var(--side) * 0.88, 270px); }
+.margin-track { position: absolute; top: -50px; bottom: 0; width: var(--side); overflow-x: clip; pointer-events: none; view-timeline: --passage block; }
+.passage ~ .passage .margin-track { top: 70px; } /* the one before on the same side leaves first */
+.margin-track.at-left { right: calc(100% + 6px); --from: -1; --rest: 44%; }
+.margin-track.at-right { left: calc(100% + 6px); --from: 1; --rest: 55%; }
+.margin-figure { position: sticky; top: calc(var(--rest) - var(--size) / 2); width: var(--size); aspect-ratio: 1; margin-inline: auto; }
+.margin-figure { contain: layout style; will-change: transform, opacity; }
+.margin-figure svg { display: block; overflow: visible; }
+@keyframes visit {
+  entry 12% { opacity: 0; transform: translate(calc(var(--from) * 55%), 50px) rotate(calc(var(--from) * 16deg)) scale(0.6); animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1); }
+  entry 78% { opacity: 1; transform: none; }
+  exit 22% { opacity: 1; transform: none; animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.3); }
+  exit 72% { opacity: 0; transform: translate(calc(var(--from) * 30%), -70px) rotate(calc(var(--from) * -10deg)) scale(0.72); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) and (animation-range: 0% 100%) {
+    .margin-figure { animation: visit linear both; animation-timeline: --passage; }
+  }
+  @supports not ((animation-timeline: view()) and (animation-range: 0% 100%)) {
+    .margin-figure { opacity: 0; transform: translateX(calc(var(--from) * 40%)) scale(0.7); transition: opacity 0.5s, transform 0.7s cubic-bezier(0.2, 0.8, 0.3, 1); }
+    .margin-track.is-seen .margin-figure { opacity: 1; transform: none; }
+  }
+}
+/* the line art of the background stays behind, so the figures are what is seen */
+[data-page="analisis"] .bg-art { opacity: 0.4; }
+[data-page="analisis"] .bg-art * { animation: none !important; } /* it would be painted again, whole, on every step */
+/* No margins to use: the first figure of the chapter goes under its title. */
+@media (max-width: 1239px) {
+  .margin-track, .passage ~ .passage .margin-track { position: static; width: auto; height: 132px; margin: 4px 0 10px; --from: 0; }
+  .margin-track:not(.is-first), .passage ~ .passage .margin-track { display: none; }
+  .margin-figure { position: static; width: 132px; }
+}
+
 /* Reading pages: whatever passes behind the column of text is dimmed, so it stays easy to read. */
 @media (min-width: 1100px) {
-  :is([data-page="analisis"], [data-page="datos"]) :is(.bg-art, .life) {
+  :is([data-page="analisis"], [data-page="datos"]) :is(.bg-art, .life-passing) {
     --edge: calc(50% - 500px); --in: calc(50% - 440px);
     mask-image: linear-gradient(90deg, #000 var(--edge), rgba(0, 0, 0, 0.28) var(--in), rgba(0, 0, 0, 0.28) calc(100% - var(--in)), #000 calc(100% - var(--edge)));
   }
 }
-@media (max-width: 1099px) { :is([data-page="analisis"], [data-page="datos"]) :is(.bg-art, .life) { opacity: 0.45; } }
+:is([data-page="analisis"], [data-page="datos"]) .life .life-cloud { opacity: 0.4; }
+@media (max-width: 1099px) { :is([data-page="analisis"], [data-page="datos"]) :is(.bg-art, .life-passing) { opacity: 0.45; } }
 
 /* ---------------------------------------------------------------- data page: a centred column of topics */
 .doc { max-width: 900px; margin-inline: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
@@ -857,10 +873,9 @@ body { --veil: #b9c3d2; }
   .hero-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 26px; margin-top: 9px; }
   .hero-left, .hero-right { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
   .city-map-svg { flex: 1; min-height: 0; margin-top: 8px; }
-  /* flag above, then the buttons right over the text about the map */
-  .hero-flag { display: flex; flex: 1; min-height: 0; align-items: flex-end; justify-content: center; padding: 4px 0 2px; }
-  .hero-flag .flag { height: min(100%, 230px); }
-  .hero-actions { margin: 0 auto 20px; width: min(290px, 100%); }
+  /* the buttons go halfway between the title and the text about the map */
+  .hero-actions { margin: auto; width: min(290px, 100%); gap: 30px; }
+  .hero-right { margin-top: -9px; } /* from the title itself, so they end exactly in the middle */
   .now-card > [data-chart-host] { flex: 1; min-height: 0; display: flex; flex-direction: column; }
   .now-chart { flex: 1; height: auto; min-height: 60px; }
   /* Tu día: the day and its card, whole under the title */

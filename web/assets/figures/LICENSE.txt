@@ -1,0 +1,76 @@
+Animated figures of the Analysis section: Lottie animations published on
+LottieFiles under the Lottie Simple License (FL 9.13.21). Editor metadata was
+removed and each one was cropped; from regadera.json a text was taken out, from
+tractor.json the fence and from rana.json the floor.
+
+helado.json       "Melt!" by Ana Armendariz,
+                  https://lottiefiles.com/animations/melt-fYfB8wdVkP
+ventilador.json   "Electric fan" by Abdul Latif,
+                  https://lottiefiles.com/animations/electric-fan-z7AOSxUN8S
+buho.json         "owls" by baba g,
+                  https://lottiefiles.com/animations/owls-RLGmtALdE8
+nube.json         "rain" by salvatore jotto piccinato,
+                  https://lottiefiles.com/animations/rain-T98653dTeD
+botas.json        "Rainboots splashing in a puddle" by Anna Plebanek,
+                  https://lottiefiles.com/animations/rainboots-splashing-in-a-puddle-XaHgYqOdKB
+rana.json         "Preying Frog" by Sanjib Paul,
+                  https://lottiefiles.com/animations/preying-frog-tPHnu6MLpV
+palmera.json      "Windy Palm Tree" by Christy,
+                  https://lottiefiles.com/animations/windy-palm-tree-YoZ84VB2z5
+taza.json         "Steam from the cup." by VeVe Art,
+                  https://lottiefiles.com/animations/steam-from-the-cup-We9I5hYtap
+gato.json         "sleeping cat" by Ольга Стебанутых,
+                  https://lottiefiles.com/animations/sleeping-cat-EIo75rVCJ4
+volantin.json     "kite flying" by MD Abdur Rahim,
+                  https://lottiefiles.com/animations/kite-flying-4biF83flLk
+molinete.json     "Pinwheel" by Mkm Muzzammil,
+                  https://lottiefiles.com/animations/pinwheel-mCeY8t4T24
+sol.json          "Sunny Smile" by Veronica Reverse,
+                  https://lottiefiles.com/animations/sunny-smile-UathM8a6Ws
+panel.json        "Solar Panel" by Monarch,
+                  https://lottiefiles.com/animations/solar-panel-blWxPO4uaC
+regadera.json     "water plants" by irwanto,
+                  https://lottiefiles.com/animations/water-plants-xu67t45hhx
+tractor.json      "Trator verde" by Marcelo Araldi,
+                  https://lottiefiles.com/animations/trator-verde-tKANhp9BpT
+cactus.json       "A spiky bouncy cactus" by Shannon Ferguson,
+                  https://lottiefiles.com/animations/a-spiky-bouncy-cactus-uaGx9bsQR9
+lupa.json         "search",
+                  https://lottiefiles.com/animations/search-Vh3WxgMdj8
+satelite.json     "Satelite" by Luis Quintanilla,
+                  https://lottiefiles.com/animations/satelite-YwTOH3fuR7
+antena.json       "Tower with signal" by Dani Fachrudien,
+                  https://lottiefiles.com/animations/tower-with-signal-22Ix7wRUT9
+lector.json       "reading book" by DU AMV,
+                  https://lottiefiles.com/animations/reading-book-g7dbUguEWh
+jaguar.json       "jaguar" by H2W,
+                  https://lottiefiles.com/animations/jaguar-7IZHzFtCaW
+
+These files, changes included, are distributed under the same licence:
+
+Lottie Simple License (FL 9.13.21)
+Copyright © 2021 Design Barn Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+the public animation files available for download at the LottieFiles site
+("Files") to download, reproduce, modify, publish, distribute, publicly display,
+and publicly digitally perform such Files, including for commercial purposes,
+provided that any display, publication, performance, or distribution of Files
+must contain (and be subject to) the same terms and conditions of this license.
+Modifications to Files are deemed derivative works and must also be expressly
+distributed under the same terms and conditions of this license. You may not
+purport to impose any additional or different terms or conditions on, or apply
+any technical measures that restrict exercise of, the rights granted under this
+license. This license does not include the right to collect or compile Files
+from LottieFiles to replicate or develop a similar or competing service.
+
+Use of Files without attributing the creator(s) of the Files is permitted under
+this license, though attribution is strongly encouraged. If attributions are
+included, such attributions should be visible to the end user.
+
+FILES ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. EXCEPT TO THE EXTENT REQUIRED BY
+APPLICABLE LAW, IN NO EVENT WILL THE CREATOR(S) OF FILES OR DESIGN BARN, INC. BE
+LIABLE ON ANY LEGAL THEORY FOR ANY SPECIAL, INCIDENTAL, CONSEQUENTIAL, PUNITIVE,
+OR EXEMPLARY DAMAGES ARISING OUT OF THIS LICENSE OR THE USE OF SUCH FILES.

@@ -4,13 +4,13 @@
 // The sentences live in the catalogs (i18n/*/analysis.js) as functions, so each
 // language owns its grammar; this file only picks and formats the figures.
 
-import { mountFlag } from "../ambient.js";
 import { weatherIcon } from "../weather-icons.js";
 import { applyCompass } from "../compass.js";
 import {
   axisTooltip, baseOption, categoryAxis, chartFooter, createChart, lineSeries, refLine, tableView, tokens, valueAxis,
 } from "../charts.js";
 import { DIRS, MONTHS, MONTHS_LONG, fmtDayMonth, fmtInt, fmtLongDate, fmtNum, fmtSigned, listJoin, loadJSON } from "../data.js";
+import { passage } from "../figures.js";
 import { t as tr } from "../i18n.js";
 import { el } from "../ui.js";
 
@@ -93,9 +93,6 @@ export async function render(root, meta) {
   root.append(art);
 
   // ---------------------------------------------------------------- intro
-  const corner = el("div", { class: "flag-box flag-corner", "aria-hidden": "true" });
-  root.append(corner);
-  mountFlag(corner);
   art.append(el("div", { class: "page-head", style: "max-width:none" },
     el("h1", {}, tr("an.title")),
     el("p", {}, tr("an.lead", { years: y1 - y0 + 1, y0, y1 }))),
@@ -123,19 +120,19 @@ export async function render(root, meta) {
     const c2 = chartCard(tr("an.ch1.c2.title"), tr("an.ch1.c2.sub", { base }), 280,
       [legendRect(t.series[1], tr("an.ch1.warmNights")), legendLine(t.text2, tr("trend"), true)]);
     art.append(chapter("calor", tr("an.chapter", { n: 1 }), tr("an.ch1.title", { warming: tm.significant && tm.per_decade > 0 }),
-      p(tr("an.ch1.p1", { trend: trendText(tm, "°C", "rose"), from: tm.from, to: tm.to, sig: tm.significant, total: fmtSigned(tm.total, 1),
+      passage({ left: "helado" }, p(tr("an.ch1.p1", { trend: trendText(tm, "°C", "rose"), from: tm.from, to: tm.to, sig: tm.significant, total: fmtSigned(tm.total, 1),
         warmer: decades.every((d, k) => k === 0 || d.t_mean > decades[k - 1].t_mean),
         decades: listJoin(decades.map((d, k) => tr("an.ch1.decade", { value: N(d.t_mean, 1), decade: d.decade, first: k === 0 }))),
         top3: listJoin(top3) })),
-      c1.card,
-      p(tr("an.ch1.p2", { tx: trendText(tx, "°C", "rise"), tn: trendText(tn, "°C", "rise") }),
+      c1.card),
+      passage({ right: "ventilador", left: "buho" }, p(tr("an.ch1.p2", { tx: trendText(tx, "°C", "rise"), tn: trendText(tn, "°C", "rise") }),
         Number.isFinite(dryWarm) && Number.isFinite(wetWarm) && Math.abs(dryWarm - wetWarm) >= 0.05
           ? tr("an.ch1.seasons", { dryFaster: dryWarm > wetWarm, dry: fmtSigned(dryWarm, 2), wet: fmtSigned(wetWarm, 2) }) : "",
         txOverstated ? tr("an.ch1.txCaution") : ""),
       p(tr("an.ch1.p3", { base, first: ex.first_label, last: ex.last_label, warm0: N(ex.first_decade.tn90p, 0), warm1: N(ex.last_decade.tn90p, 0),
         cold0: N(ex.first_decade.tn10p, 0), cold1: N(ex.last_decade.tn10p, 0), hot0: N(ex.first_decade.tx90p, 0), hot1: N(ex.last_decade.tx90p, 0),
         overstated: Boolean(txOverstated) })),
-      c2.card));
+      c2.card)));
     draws.push(() => {
       const ch = createChart(c1.node);
       const o = baseOption(t);
@@ -165,19 +162,19 @@ export async function render(root, meta) {
     const ranked = R.monthly_normal.map((v, k) => [v, k]).sort((x, y) => y[0] - x[0]);
     const dry = R.seasons.seca, wet = R.seasons.lluviosa;
     art.append(chapter("lluvia", tr("an.chapter", { n: 2 }), tr("an.ch2.title", { drying: R.trend.significant && R.trend.per_decade < 0 }),
-      p(tr("an.ch2.p1", { total: N(R.normal_total, 0), share: N(R.wet_share * 100, 0), wettest: cap(MONTHS_LONG[ranked[0][1]]), wetMm: N(ranked[0][0], 0),
+      passage({ right: "nube" }, p(tr("an.ch2.p1", { total: N(R.normal_total, 0), share: N(R.wet_share * 100, 0), wettest: cap(MONTHS_LONG[ranked[0][1]]), wetMm: N(ranked[0][0], 0),
         driest: MONTHS_LONG[ranked[11][1]], dryMm: N(ranked[11][0], 0) })),
-      c1.card,
-      p(tr("an.ch2.p2", { trend: trendText(R.trend, "mm", "grow", 0), sig: R.trend.significant, diff: N(Math.abs(R.trend.total), 0),
+      c1.card),
+      passage({ left: "botas" }, p(tr("an.ch2.p2", { trend: trendText(R.trend, "mm", "grow", 0), sig: R.trend.significant, diff: N(Math.abs(R.trend.total), 0),
         less: R.trend.total < 0, from: R.trend.from }),
         tr("an.ch2.seasons", { dryNormal: N(dry.normal, 0), dry: trendText(dry.trend, "mm", "gain", 0), wet: trendText(wet.trend, "mm", "grow", 0) }),
         R.onset.median_doy ? tr("an.ch2.onset", { date: fmtDayMonth(Date.UTC(2001, 0, R.onset.median_doy)),
           trend: trendText(R.onset.trend, tr("an.unit.days"), "onset", 1) }) : ""),
-      c2.card,
-      p(tr("an.ch2.p3", { wetYear: R.wettest[0].year, wetTotal: N(R.wettest[0].total, 0), dryYear: R.driest[0].year, dryTotal: N(R.driest[0].total, 0),
+      c2.card),
+      passage({ right: "rana" }, p(tr("an.ch2.p3", { wetYear: R.wettest[0].year, wetTotal: N(R.wettest[0].total, 0), dryYear: R.driest[0].year, dryTotal: N(R.driest[0].total, 0),
         recordDate: fmtLongDate(isoMs(R.rx1day.record.date)), record: N(R.rx1day.record.value, 0),
         rx1day: trendText(R.rx1day.trend, "mm", "grow", 1), spell: trendText(R.dry_spell.trend, tr("an.unit.days"), "spell", 1) })),
-      el("p", { class: "note" }, tr("an.ch2.note"))));
+      el("p", { class: "note" }, tr("an.ch2.note")))));
     draws.push(() => {
       const ch = createChart(c1.node);
       const o = baseOption(t);
@@ -211,13 +208,14 @@ export async function render(root, meta) {
       [legendLine(t.series[1], tr("an.max")), legendLine(t.series[0], tr("an.mean")), legendLine(t.series[2], tr("an.min"))]);
     const c3 = chartCard(tr("an.ch3.c3.title"), tr("an.ch3.c3.sub"), 220);
     art.append(chapter("surazos", tr("an.chapter", { n: 3 }), tr("an.ch3.title"),
-      p(tr("an.ch3.p1")),
+      passage({ left: "palmera" }, p(tr("an.ch3.p1")),
       p(tr("an.ch3.p2", { drop: N(def.t_drop, 0), rise: N(def.p_rise, 0), perYear: N(S.mean_per_year, 1), peak: listJoin(peak), meanDrop: N(S.mean_drop, 1) })),
-      c1.card, c2.card,
-      p(tr("an.ch3.p3", { trend: trendText(S.trend, tr("an.unit.perYear"), "grow", 2), first: N(S.first_decade, 1), last: N(S.last_decade, 1) })),
+      c1.card),
+      passage({ right: "taza" }, c2.card),
+      passage({ left: "gato" }, p(tr("an.ch3.p3", { trend: trendText(S.trend, tr("an.unit.perYear"), "grow", 2), first: N(S.first_decade, 1), last: N(S.last_decade, 1) })),
       tableView([tr("an.ch3.col.date"), tr("an.ch3.col.before"), tr("an.ch3.col.after"), tr("an.ch3.col.drop"), tr("an.ch3.col.min")],
         S.strongest.map((e) => [fmtLongDate(isoMs(e.date)), N(e.t_before, 1), N(e.t_after, 1), N(e.drop, 1), N(e.t_min, 1)])),
-      c3.card));
+      c3.card)));
     draws.push(() => {
       const ch = createChart(c1.node);
       const o = baseOption(t);
@@ -261,10 +259,10 @@ export async function render(root, meta) {
       [legendRect(t.series[0], tr("season.rainy")), legendRect(t.series[1], tr("season.dry"))]);
     const ss = V.seasons;
     art.append(chapter("viento", tr("an.chapter", { n: 4 }), tr("an.ch4.title"),
-      p(tr("an.ch4.p1", { north: N(ss.lluviosa.north * 100, 0), south: N(ss.lluviosa.south * 100, 0), drySouth: N(ss.seca.south * 100, 0),
+      passage({ right: "volantin", left: "molinete" }, p(tr("an.ch4.p1", { north: N(ss.lluviosa.north * 100, 0), south: N(ss.lluviosa.south * 100, 0), drySouth: N(ss.seca.south * 100, 0),
         wetSpeed: N(ss.lluviosa.speed, 0), drySpeed: N(ss.seca.speed, 0), gust: N(V.max_gust.value, 0), gustDate: fmtLongDate(isoMs(V.max_gust.date)) })),
       c1.card,
-      p(tr("an.ch4.p2", { trend: trendText(V.speed_trend, "km/h", "grow", 2) }))));
+      p(tr("an.ch4.p2", { trend: trendText(V.speed_trend, "km/h", "grow", 2) })))));
     draws.push(() => {
       const ch = createChart(c1.node);
       const o = baseOption(t);
@@ -294,16 +292,17 @@ export async function render(root, meta) {
     const best = U.best_month - 1, worst = U.worst_month - 1;
     const clearest = U.monthly_cloud.indexOf(Math.min(...U.monthly_cloud));
     art.append(chapter("sol", tr("an.chapter", { n: 5 }), tr("an.ch5.title"),
-      p(tr("an.ch5.p1", { day: N(U.annual_sw, 1), year: N(U.annual_sw_total, 0) })),
+      passage({ left: "sol", right: "panel" }, p(tr("an.ch5.p1", { day: N(U.annual_sw, 1), year: N(U.annual_sw_total, 0) })),
       p(tr("an.ch5.p2", { best: MONTHS_LONG[best], bestSw: N(U.monthly_sw[best], 1), bestCloud: N(U.monthly_cloud[best], 0),
         clearest: cap(MONTHS_LONG[clearest]), clearCloud: N(U.monthly_cloud[clearest], 0), clearSw: N(U.monthly_sw[clearest], 1),
         worst: MONTHS_LONG[worst], worstSw: N(U.monthly_sw[worst], 1) })),
-      c1.card));
+      c1.card)));
     draws.push(() => {
       const ch = createChart(c1.node);
       const o = baseOption(t);
       o.xAxis = categoryAxis(t, MONTHS);
       o.yAxis = valueAxis(t, { scale: false, min: 0, name: "kWh/m²" });
+      o.grid = { ...o.grid, top: 30 }; // room for the unit above the axis
       o.series = [{ name: tr("an.ch5.radiation"), type: "bar", data: U.monthly_sw, barMaxWidth: 24, itemStyle: { color: t.series[3], borderRadius: [4, 4, 0, 0] } }];
       o.tooltip.formatter = titled(axisTooltip({ rows: (list) => list.map((q) => ({ color: t.series[3], value: `${N(q.value, 2)} kWh/m²`,
         label: tr("an.ch5.tip", { cloud: N(U.monthly_cloud[q.dataIndex], 0) }) })) }), (list) => MONTHS_LONG[list[0].dataIndex]);
@@ -322,13 +321,13 @@ export async function render(root, meta) {
     const c2 = chartCard(tr("an.ch6.c2.title"), tr("an.ch6.c2.sub"), 260,
       [legendLine(t.series[0], tr("an.ch6.soil")), legendLine(t.text2, tr("trend"), true)]);
     art.append(chapter("suelo", tr("an.chapter", { n: 6 }), tr("an.ch6.title"),
-      p(tr("an.ch6.p1", { et0: N(L.normal_et0, 0), trend: trendText(lt.et0, "mm", "grow", 0), vpd: trendText(lt.vpd_mean, "kPa", "grow", 3) })),
-      c1.card,
-      p(tr("an.ch6.p2", { trend: trendText(lt.wbal, "mm", "balance", 0), sig: lt.wbal.significant, diff: N(Math.abs(lt.wbal.total), 0),
+      passage({ right: "regadera" }, p(tr("an.ch6.p1", { et0: N(L.normal_et0, 0), trend: trendText(lt.et0, "mm", "grow", 0), vpd: trendText(lt.vpd_mean, "kPa", "grow", 3) })),
+      c1.card),
+      passage({ left: "cactus", right: "tractor" }, p(tr("an.ch6.p2", { trend: trendText(lt.wbal, "mm", "balance", 0), sig: lt.wbal.significant, diff: N(Math.abs(lt.wbal.total), 0),
         less: lt.wbal.total < 0, from: lt.wbal.from }),
         tr("an.ch6.soilTrend", { trend: trendText(lt.sm_dry_season, "m³/m³", "grow", 3) }),
         tr("an.ch6.driest", { years: listJoin(L.driest_years.map((d) => d.year).sort()), recent: recentDry })),
-      c2.card));
+      c2.card)));
     draws.push(() => {
       const ch = createChart(c1.node);
       const o = baseOption(t);
@@ -347,6 +346,7 @@ export async function render(root, meta) {
       const ts = lt.sm_dry_season;
       o2.xAxis = categoryAxis(t, yrs.map(String));
       o2.yAxis = valueAxis(t, { axisLabel: { color: t.text2, fontSize: 11, formatter: (x) => N(x, 2) }, name: "m³/m³" });
+      o2.grid = { ...o2.grid, top: 30 };
       o2.series = [lineSeries(tr("an.ch6.soil"), L.annual.sm_dry_season, t.series[0], { showSymbol: true, symbolSize: 6 })];
       if (ts) o2.series.push(trendSeries(t, yrs, ts, 4));
       o2.tooltip.formatter = axisTooltip({ res: "year", rows: (list) => list.map((q) => ({ color: isTrend(q) ? t.text2 : t.series[0],
@@ -364,15 +364,15 @@ export async function render(root, meta) {
     const cm = chartCard(tr("an.ch7.cm.title"), tr("an.ch7.cm.sub"), 260, sources());
     const cx = chartCard(tr("an.ch7.cx.title"), tr("an.ch7.cx.sub"), 260, sources());
     art.append(chapter("validacion", tr("an.chapter", { n: 7 }), tr("an.ch7.title"),
-      p(tr("an.ch7.p1", { km: N(st.distance_km, 1), source: st.source, nMax: fmtInt(vx.n_days), nMin: fmtInt(vn.n_days) })),
+      passage({ left: "satelite" }, p(tr("an.ch7.p1", { km: N(st.distance_km, 1), source: st.source, nMax: fmtInt(vx.n_days), nMin: fmtInt(vn.n_days) })),
       p(tr("an.ch7.p2", { rMean: N(vm.r, 2), rMin: N(vn.r, 2), rMax: N(vx.r, 2), minNil: Math.abs(vn.bias) < 0.05, minBias: fmtSigned(vn.bias, 1),
         maxBias: N(Math.abs(vx.bias), 1), maxLower: vx.bias < 0 })),
-      cm.card,
-      p(tr("an.ch7.p3", { meanEra: fmtSigned(vm.trend.era5_trend.per_decade, 2), meanSt: fmtSigned(vm.trend.station_trend.per_decade, 2), agree: agree(vm),
+      cm.card),
+      passage({ right: "antena", left: "lupa" }, p(tr("an.ch7.p3", { meanEra: fmtSigned(vm.trend.era5_trend.per_decade, 2), meanSt: fmtSigned(vm.trend.station_trend.per_decade, 2), agree: agree(vm),
         minEra: fmtSigned(vn.trend.era5_trend.per_decade, 2), minSt: fmtSigned(vn.trend.station_trend.per_decade, 2),
         maxEra: fmtSigned(vx.trend.era5_trend.per_decade, 2), maxSt: fmtSigned(vx.trend.station_trend.per_decade, 2), overstated: Boolean(txOverstated) })),
       cx.card,
-      el("p", { class: "note" }, tr("an.ch7.note", { months: val.p_sum.n_months }))));
+      el("p", { class: "note" }, tr("an.ch7.note", { months: val.p_sum.n_months })))));
     const drawPair = (node, v) => {
       const ch = createChart(node);
       const o = baseOption(t);
@@ -398,7 +398,7 @@ export async function render(root, meta) {
 
   // ================================================================ summary
   art.append(chapter("resumen", tr("an.sum.kicker"), tr("an.sum.title"),
-    el("ul", { class: "prose" },
+    passage({ right: "lector", left: "jaguar" }, el("ul", { class: "prose" },
       el("li", {}, tr("an.sum.warming", { warming: tm.significant && tm.per_decade > 0, total: N(tm.total, 1), from: tm.from, to: tm.to,
         confirmed: Boolean(val && agree(val.t_mean)), warm0: N(ex.first_decade.tn90p, 0), warm1: N(ex.last_decade.tn90p, 0) })),
       el("li", {}, tr("an.sum.rain", { total: N(R.normal_total, 0), trend: trendText(R.trend, "mm", "grow", 0) })),
@@ -408,7 +408,7 @@ export async function render(root, meta) {
       el("li", {}, tr("an.sum.sun", { sw: N(U.annual_sw, 1) }))),
     p(tr("an.end.before"), el("a", { href: "#/laboratorio" }, tr("an.end.lab")), tr("an.end.middle"),
       el("a", { href: "#/datos" }, tr("an.end.data")), tr("an.end.after")),
-    el("p", { class: "small muted" }, tr("an.end.computed", { date: a.data_end.split("-").reverse().join("/"), long: fmtLongDate(isoMs(a.data_end)) }))));
+    el("p", { class: "small muted" }, tr("an.end.computed", { date: a.data_end.split("-").reverse().join("/"), long: fmtLongDate(isoMs(a.data_end)) })))));
 
   for (const draw of draws) draw();
 }
