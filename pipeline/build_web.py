@@ -71,8 +71,6 @@ SHELL_EN = [
     ("Saltar al contenido", "Skip to content"),
     ('aria-label="Cambiar a tema claro u oscuro" title="Cambiar tema"',
      'aria-label="Switch between light and dark theme" title="Switch theme"'),
-    ('href="https://github.com/Duranzzz/clima-scz" rel="noopener">Código abierto en GitHub',
-     'href="https://github.com/Duranzzz/clima-scz/blob/main/README.en.md" rel="noopener">Open source on GitHub'),
     ('aria-label="Clima SCZ, inicio"', 'aria-label="Clima SCZ, home"'),
     ('aria-label="Secciones"', 'aria-label="Sections"'),
     ('data-icon="house">Inicio<', 'data-icon="house">Home<'),
@@ -82,19 +80,12 @@ SHELL_EN = [
     ('data-icon="cake">Tu día<', 'data-icon="cake">Your day<'),
     ('data-icon="database">Datos<', 'data-icon="database">Data<'),
     ('<a class="lang-switch" href="en/" hreflang="en" lang="en">EN</a>', '<a class="lang-switch" href="../" hreflang="es" lang="es">ES</a>'),
-    ("Animales:", "Animals:"),
     ("Cargando…", "Loading…"),
     ("<h1>El clima de Santa Cruz de la Sierra, desde 1979</h1>", "<h1>The climate of Santa Cruz de la Sierra, since 1979</h1>"),
     ("años de datos horarios convertidos en 57 variables diarias: temperatura, lluvia, viento, sol, humedad, suelo y más. "
      "Explóralos, compáralos y saca tus propias conclusiones.",
      "years of hourly data turned into 57 daily variables: temperature, rain, wind, sun, humidity, soil and more. "
      "Explore them, compare them and draw your own conclusions."),
-    ("Datos meteorológicos:", "Weather data:"),
-    ("a partir del reanálisis ERA5 y ERA5-Land del", "from the ERA5 and ERA5-Land reanalyses of the"),
-    ("Los valores horarios se agregaron a escala diaria; ver", "Hourly values were aggregated to daily; see"),
-    (">Datos y metodología<", ">Data and methodology<"),
-    ("Íconos:", "Icons:"),
-    ("Mapa: ©", "Map: ©"),
 ]
 
 

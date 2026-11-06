@@ -222,7 +222,7 @@ def main():
                f'<path d="M{vx:.1f} 3l-5 9h10z"/></g>'
                f'<text class="m-label" x="{vx - 9:.1f}" y="12" text-anchor="end">Viru Viru, 17 km al norte</text>')
 
-    out.append(f'<text class="m-credit" x="{W - PAD:.1f}" y="{H - 4:.1f}">© OpenStreetMap</text>')
+    out.append(f'<a href="https://www.openstreetmap.org/copyright"><text class="m-credit" x="{W - PAD:.1f}" y="{H - 4:.1f}">© OpenStreetMap</text></a>')
     out.append("</svg>")
 
     OUT.write_text("\n".join(out), encoding="utf-8")

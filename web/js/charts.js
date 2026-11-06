@@ -290,14 +290,11 @@ export function downloadCSV(filename, columns, rows) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
-/** Card footer with source credit + table/CSV actions. */
+/** Card footer: an optional note, and the table and CSV buttons. */
 export function chartFooter({ note = "", onTable, onCSV }) {
-  const left = el("span", {}, `${tr("foot.source")} `,
-    el("a", { href: "https://open-meteo.com/", rel: "noopener" }, "Open-Meteo.com"),
-    " · ERA5/ERA5-Land (Copernicus)", note ? ` · ${note}` : "");
   const actions = el("span", { class: "card-actions" });
   let tableEl = null;
-  const foot = el("div", { class: "card-foot" }, left, actions);
+  const foot = el("div", { class: "card-foot" }, el("span", {}, note), actions);
   if (onTable) {
     const btn = el("button", { class: "btn btn-ghost", type: "button", "aria-expanded": "false" }, tr("foot.showTable"));
     btn.addEventListener("click", () => {

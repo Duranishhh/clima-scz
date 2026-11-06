@@ -1,12 +1,11 @@
 // Datos, the data and methodology page: sources, licence, how every variable
 // is built, what was left out and why, and the downloads.
 
-import { mountFlag } from "../ambient.js";
 import { fmtDate, fmtInt, getTimeIndex, siteUrl } from "../data.js";
 import { el } from "../ui.js";
 import { t as tr } from "../i18n.js";
 import { icon } from "../icons.js";
-import { animate, whenVisible } from "../reveal.js";
+import { animate } from "../reveal.js";
 import { weatherIcon } from "../weather-icons.js";
 
 const RES_KEYS = { mean: "dt.res.mean", sum: "dt.res.sum", circular: "dt.res.circular" };
@@ -18,31 +17,32 @@ function topic(iconName, title, ...content) {
   return el("section", { class: "card doc-card" }, el("header", {}, weatherIcon(iconName, { size: 58 }), el("h2", {}, title)), ...content);
 }
 
-/** A headline figure that counts up the first time it is seen. */
-function figure(key, iconName, value, format, label) {
+/** A headline figure that counts up every time the section is entered (not when the theme or the language changes). */
+function figure(entering, iconName, value, format, label) {
   const num = el("strong", {}, format(value));
   const node = el("div", { class: "finding" }, weatherIcon(iconName, { size: 50, cls: "finding-icon" }), num, el("span", {}, label));
-  whenVisible(`data-${key}`, node, (entering) => { if (entering && value) animate(1100, (x) => { num.textContent = format(value * x); }); });
+  if (entering && value) {
+    num.style.minWidth = `${format(value).length}ch`;
+    num.textContent = format(0);
+    setTimeout(() => animate(1500, (x) => { num.textContent = format(value * x); }), 220); // once the page has slid in
+  }
   return node;
 }
 
-export async function render(root, meta) {
+export async function render(root, meta, { entering }) {
   const ti = getTimeIndex();
   const years = (ti.n / 365.25).toFixed(0);
 
   const doc = el("div", { class: "doc" });
   root.append(doc);
-  const corner = el("div", { class: "flag-box flag-corner", "aria-hidden": "true" });
-  root.append(corner);
-  mountFlag(corner);
   doc.append(el("div", { class: "page-head" },
     el("h1", {}, tr("dt.title")),
     el("p", {}, tr("dt.lead"))));
   doc.append(el("div", { class: "findings" },
-    figure("vars", "barometer", meta.variables.length, fmtInt, tr("dt.fig.vars")),
-    figure("days", "sunrise", ti.n, fmtInt, tr("dt.fig.days", { from: ti.year[0] })),
-    figure("hours", "starry-night", ti.n * 24, fmtInt, tr("dt.fig.hours")),
-    figure("daily", "wind", 0, () => tr("dt.fig.daily"), tr("dt.fig.dailyLabel"))));
+    figure(entering, "barometer", meta.variables.length, fmtInt, tr("dt.fig.vars")),
+    figure(entering, "sunrise", ti.n, fmtInt, tr("dt.fig.days", { from: ti.year[0] })),
+    figure(entering, "starry-night", ti.n * 24, fmtInt, tr("dt.fig.hours")),
+    figure(false, "wind", 0, () => tr("dt.fig.daily"), tr("dt.fig.dailyLabel"))));
 
   doc.append(topic("horizon", tr("dt.source.title"),
     el("p", {}, tr("dt.source.before"),
@@ -126,15 +126,4 @@ export async function render(root, meta) {
       el("li", {}, tr("dt.dl.chartsBefore"), el("em", {}, tr("foot.csv")), tr("dt.dl.chartsAfter")),
       el("li", {}, tr("dt.dl.codeBefore"),
         el("a", { href: "https://github.com/Duranzzz/clima-scz", rel: "noopener" }, "GitHub"), tr("dt.dl.codeAfter")))));
-
-  doc.append(topic("star", tr("dt.lic.title"),
-    el("p", {}, tr("dt.lic.before"), el("a", { href: "https://creativecommons.org/licenses/by/4.0/", rel: "noopener" }, "CC BY 4.0"),
-      tr("dt.lic.after")),
-    el("p", { class: "cite" }, tr("dt.cite.openMeteo"),
-      el("a", { href: "https://doi.org/10.5281/ZENODO.7970649", rel: "noopener" }, "https://doi.org/10.5281/ZENODO.7970649")),
-    el("p", { class: "cite" }, tr("dt.cite.era5"),
-      el("a", { href: "https://doi.org/10.24381/cds.adbb2d47", rel: "noopener" }, "https://doi.org/10.24381/cds.adbb2d47")),
-    el("p", { class: "cite" }, tr("dt.cite.era5Land"),
-      el("a", { href: "https://doi.org/10.24381/cds.e2161bac", rel: "noopener" }, "https://doi.org/10.24381/cds.e2161bac")),
-    el("p", { class: "small muted" }, tr("dt.lic.copernicus"))));
 }

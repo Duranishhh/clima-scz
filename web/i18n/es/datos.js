@@ -112,16 +112,4 @@ export default {
   "dt.dl.chartsAfter": " baja los datos exactos que muestra.",
   "dt.dl.codeBefore": "El código del proceso completo (descarga, agregación, validación y portal) está en ",
   "dt.dl.codeAfter": ".",
-
-  // ---- licence and citation
-  "dt.lic.title": "Licencia y cómo citar",
-  "dt.lic.before": "Los datos se distribuyen bajo ",
-  "dt.lic.after": ": puedes usarlos y compartirlos citando la fuente e indicando que fueron transformados (agregados de horario a diario). "
-    + "El código del portal es MIT.",
-  // References keep their original (English) titles; the DOI link follows each one.
-  "dt.cite.openMeteo": "Zippenfenig, P. (2023). Open-Meteo.com Weather API [Computer software]. Zenodo. ",
-  "dt.cite.era5": "Hersbach, H. et al. (2023). ERA5 hourly data on single levels from 1940 to present. ECMWF. ",
-  "dt.cite.era5Land": "Muñoz Sabater, J. (2019). ERA5-Land hourly data from 1950 to present. ECMWF. ",
-  "dt.lic.copernicus": "Generado con información del Copernicus Climate Change Service. "
-    + "Ni la Comisión Europea ni el ECMWF son responsables del uso que se haga de ella.",
 };

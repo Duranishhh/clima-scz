@@ -3,7 +3,7 @@
 import { ambient } from "./ambient.js";
 import { loadCompassFont } from "./compass.js";
 import { chartsReady, disposeAll } from "./charts.js";
-import { fmtLongDate, fmtNum, getMeta, localizeMeta, siteUrl } from "./data.js";
+import { fmtNum, getMeta, localizeMeta, siteUrl } from "./data.js";
 import { setLanguage } from "./format.js";
 import { lang, loadCatalog, otherLanguageUrl, t as tr } from "./i18n.js";
 import { icon } from "./icons.js";
@@ -97,7 +97,7 @@ async function render({ force = false, before = null } = {}) {
       const keep = isNewRoute ? null : { y: window.scrollY, h: app.offsetHeight };
       if (keep) app.style.minHeight = `${keep.h}px`;
       clear(app);
-      drawn = Promise.resolve(mod.render(app, meta));
+      drawn = Promise.resolve(mod.render(app, meta, { entering: isNewRoute }));
       if (!app.childElementCount) app.append(pageSkeleton());
       if (isNewRoute) window.scrollTo(0, 0);
       else {
@@ -154,8 +154,8 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
 
 // ------------------------------------------------------------------ language
 // Each language has its own URL (/clima-scz/ and /clima-scz/en/), as search
-// engines expect, but switching does not reload: the texts of the header and
-// footer are taken from the other language's page, the address changes, and the
+// engines expect, but switching does not reload: the texts of the header
+// are taken from the other language's page, the address changes, and the
 // current section is redrawn where it was, with the same options and scroll.
 // The choice is remembered so the next visit opens in that language.
 const langLink = document.querySelector(".lang-switch");
@@ -192,7 +192,6 @@ function applyShell(doc) {
   for (const sel of [".site-nav", ".brand"]) {
     document.querySelector(sel).setAttribute("aria-label", doc.querySelector(sel).getAttribute("aria-label"));
   }
-  document.querySelector(".footer-inner").replaceChildren(...document.importNode(doc.querySelector(".footer-inner"), true).childNodes);
 }
 
 async function switchLanguage() {
@@ -206,7 +205,6 @@ async function switchLanguage() {
     localizeMeta(meta);
     applyShell(doc);
     paintLanguageLink();
-    paintFooter();
     livePill();
   } });
 }
@@ -257,13 +255,6 @@ function decorate() {
   setInterval(() => { if (document.visibilityState === "visible") livePill(); }, 10 * 60 * 1000);
 }
 
-function paintFooter() {
-  getMeta().then((meta) => {
-    document.getElementById("footer-updated").textContent = tr("footer.updated", {
-      end: fmtLongDate(Date.parse(meta.end + "T00:00:00Z")), updated: fmtLongDate(Date.parse(meta.updated)) });
-  }).catch(() => {});
-}
-
 /** Header pill with the latest airport measurement, on every page. */
 async function livePill() {
   const pill = document.querySelector(".live-pill");
@@ -280,7 +271,6 @@ async function livePill() {
 function start() {
   if (redirectToChosenLanguage()) return;
   decorate();
-  paintFooter();
   // Charts draw text on a canvas: wait (briefly) for the web fonts so the
   // first render already uses them.
   Promise.race([Promise.all([document.fonts.ready, loadCompassFont()]), new Promise((r) => setTimeout(r, 900))]).then(() => render());

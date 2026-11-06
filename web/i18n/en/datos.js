@@ -108,16 +108,4 @@ export default {
   "dt.dl.chartsAfter": " gives you exactly the data it shows.",
   "dt.dl.codeBefore": "The code for the whole process (download, aggregation, validation and portal) is on ",
   "dt.dl.codeAfter": ".",
-
-  // ---- licence and citation
-  "dt.lic.title": "Licence and how to cite",
-  "dt.lic.before": "The data is distributed under ",
-  "dt.lic.after": ": you may use and share it as long as you credit the source and state that it was transformed (aggregated from hourly to daily). "
-    + "The portal's code is under the MIT licence.",
-  "dt.cite.openMeteo": "Zippenfenig, P. (2023). Open-Meteo.com Weather API [Computer software]. Zenodo. ",
-  "dt.cite.era5": "Hersbach, H. et al. (2023). ERA5 hourly data on single levels from 1940 to present. ECMWF. ",
-  "dt.cite.era5Land": "Muñoz Sabater, J. (2019). ERA5-Land hourly data from 1950 to present. ECMWF. ",
-  // The attribution wording required by the Copernicus licence.
-  "dt.lic.copernicus": "Generated using Copernicus Climate Change Service information. "
-    + "Neither the European Commission nor ECMWF is responsible for any use that may be made of the Copernicus information or data it contains.",
 };
