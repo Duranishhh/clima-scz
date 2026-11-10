@@ -1,9 +1,8 @@
 // The living background. It shows the weather of Santa Cruz at this moment,
 // taken from the latest airport report: sun or moon, clouds, rain as heavy and
 // as slanted as the real one, storms, fog or smoke; and what happens in it
-// changes too. On a dry day macaws, a toucan and a hummingbird fly by; when it
-// rains they take shelter and a sloth sleeps on its branch; at night there are
-// fireflies. The flag waves faster the stronger the wind.
+// changes too: macaws, a toucan and a hummingbird fly by during the day, unless
+// it is raining hard, and at night there are fireflies.
 //
 // The scenes drawn in assets/art.svg (sky-*) are switched with attributes on
 // <body>. Explorar and Laboratorio, where people work, only get the still scene.
@@ -19,12 +18,13 @@ import { el } from "./ui.js";
 
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const QUIET = new Set(["explorar", "laboratorio"]);
+const READING = new Set(["analisis", "datos"]); // a column of text over the background: dimmed behind it
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const lasting = el("div", { class: "life", "aria-hidden": "true" });   // rain, clouds, fog: while the weather lasts
-const passing = el("div", { class: "life", "aria-hidden": "true" });   // birds, petals...: one thing at a time
+const lasting = el("div", { class: "life life-lasting", "aria-hidden": "true" });   // rain, clouds, fog: while the weather lasts
+const passing = el("div", { class: "life life-passing", "aria-hidden": "true" });   // birds, petals...: one thing at a time
 let now = { sky: "partly", rain: 0, wind: 8, from: 0, windy: false, night: false };
 let known = false, timer = null, boltTimer = null, page = null;
 
@@ -77,9 +77,9 @@ function play(node, frames, options) {
 }
 
 /** Is that point of the screen background, with no card over it? */
-function open(x, y, also = "") {
+function open(x, y) {
   const e = document.elementFromPoint(x, y);
-  return Boolean(e) && !e.closest(`.card, .finding, .site-header, .site-footer, .tabs, p, h1, a${also}`);
+  return Boolean(e) && !e.closest(".card, .finding, .site-header, .tabs, p, h1, a");
 }
 
 /** Wind towards the right (+1) or the left (-1) of the screen, as on a map with north up. */
@@ -147,23 +147,6 @@ async function hummingbird() {
   frames.push({ transform: at([innerWidth * 0.5, -160]), offset: 1 });
   await play(bird, frames, { duration: 3200 * visit.length });
   bird.forget();
-}
-
-/** A sloth asleep on its branch, coming from the edge of the screen where there is room. */
-async function sloth() {
-  const h = innerWidth < 700 ? 74 : 118, w = h * 1.84;
-  const flag = document.querySelector(".flag-corner")?.getBoundingClientRect(); // not over the flag
-  const places = [1, -1].flatMap((side) => [0.34, 0.46, 0.58, 0.7].map((p) => ({ side, y: p * innerHeight })))
-    .filter(({ side, y }) => !(flag?.width && side > 0 && y + h > flag.top - 10))
-    .filter(({ side, y }) => [0.25, 0.6, 0.9].every((q) => open(side > 0 ? innerWidth - w * q : w * q, y + h / 2, ", .city-map-svg, .map-info")));
-  if (!places.length) return petals();
-  const { side, y } = pick(places), img = await animal("perezoso", h);
-  const x = side > 0 ? innerWidth - w + 10 : -10, out = side * (w + 30), turn = `scaleX(${side})`;
-  img.style.transformOrigin = "50% 60%";
-  await play(img, [{ transform: `translate(${x + out}px, ${y}px) ${turn}`, easing: "cubic-bezier(.2,.8,.3,1)" }, { transform: `translate(${x}px, ${y}px) ${turn}`, offset: 0.12 },
-    { transform: `translate(${x}px, ${y + 4}px) rotate(${side * 1.2}deg) ${turn}`, offset: 0.4 }, { transform: `translate(${x}px, ${y}px) rotate(${-side}deg) ${turn}`, offset: 0.66 },
-    { transform: `translate(${x}px, ${y}px) ${turn}`, offset: 0.9, easing: "ease-in" }, { transform: `translate(${x + out}px, ${y}px) ${turn}` }], { duration: 19000 });
-  img.forget();
 }
 
 // ------------------------------------------------------------------ plants, wind and sky
@@ -279,6 +262,13 @@ function rainField() {
       ctx.ellipse(g[0], g[1], 3 + 15 * g[2], 1 + 4 * g[2], 0, 0, 7);
       ctx.stroke();
     }
+    if (READING.has(page)) { // here and not with a CSS mask, which would be redone on every frame
+      const x = Math.max(0, W / 2 - 480);
+      ctx.globalAlpha = W < 1100 ? 0.55 : 0.72;
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.fillRect(x, 0, W - 2 * x, H);
+      ctx.globalCompositeOperation = "source-over";
+    }
   };
   requestAnimationFrame(frame);
 }
@@ -318,10 +308,14 @@ function drawLasting() {
 // ------------------------------------------------------------------ what passes by
 function next() {
   const { night, rain, sky, windy } = now;
-  const list = night ? [fireflies, fireflies, fireflies, sloth, sloth, petals] : rain || sky === "storm" ? [petals, petals, sloth, sloth, gust]
-    : sky === "fog" || sky === "smoke" ? [petals, sloth, toucan, gust] : [macaws, macaws, macaws, toucan, toucan, hummingbird, hummingbird, petals, petals, gust];
+  const list = night ? [fireflies, fireflies, petals]
+    : rain > 1 || sky === "storm" ? [petals, petals, gust]
+    : rain ? [macaws, toucan, petals, petals, gust] // drizzle, or showers nearby: birds keep flying
+    : sky === "fog" || sky === "smoke" ? [petals, toucan, gust]
+    : [macaws, macaws, macaws, toucan, toucan, hummingbird, hummingbird, petals, petals, gust];
   if (night && (sky === "clear" || sky === "partly")) list.push(shootingStar, shootingStar);
   if (windy) list.push(gust, gust, petals);
+  if (!previous && list.includes(macaws)) return macaws; // the first thing anyone sees
   return pick(list);
 }
 
@@ -340,26 +334,10 @@ function schedule(ms) {
   }, ms);
 }
 
-// ------------------------------------------------------------------ the flag
-let flagFile = null;
-/** The flag of Santa Cruz, waving with the real wind: towards its side, and faster the stronger it blows. */
-export async function mountFlag(box) {
-  flagFile ??= fetch(siteUrl("assets/flag.svg")).then((r) => (r.ok ? r.text() : Promise.reject(new Error(r.status))));
-  const text = await flagFile.catch(() => null);
-  if (!text || !box.isConnected) return;
-  const flag = document.importNode(new DOMParser().parseFromString(text, "image/svg+xml").documentElement, true);
-  flag.querySelectorAll("animate").forEach((a) => a.setAttribute("dur", `${Math.max(1.1, 3.8 - now.wind * 0.075).toFixed(2)}s`));
-  flag.classList.add("flag");
-  flag.classList.toggle("is-flipped", drift() < 0);
-  box.replaceChildren(flag);
-  if (calm.matches) flag.pauseAnimations();
-}
-
 // ------------------------------------------------------------------ switching
 function applyWeather() {
   Object.assign(document.body.dataset, { sky: now.sky, time: now.night ? "night" : "day", wind: now.windy ? "strong" : "light" });
   drawLasting();
-  document.querySelectorAll(".flag-box").forEach((box) => mountFlag(box));
 }
 
 async function look() {

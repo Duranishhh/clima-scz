@@ -1,13 +1,13 @@
 """
 Background line art in a tattoo-flash style: Santa Cruz motifs drawn as
 strokes (a toborochi tree in bloom, the sun, the moon, clouds, a storm, wind,
-the ring roads, sparkles), and the flag of Santa Cruz waving. Colours are CSS
-classes, so the art follows the light and dark themes.
+the ring roads, sparkles). Colours are CSS classes, so the art follows the light
+and dark themes.
 
 The groups named sky-* are scenes: web/js/ambient.js shows the ones that match
 the weather reported by the city's airports at that moment.
 
-    python tools/build_art.py   ->  web/assets/art.svg, web/assets/flag.svg
+    python tools/build_art.py   ->  web/assets/art.svg
 """
 
 import math
@@ -143,56 +143,6 @@ def sparkle(x, y, s=1.0):
     return f'<path class="art-spark" style="--d:{(x * 7 + y) % 50 / 10:.1f}s" d="{d}" transform="translate({x} {y}) scale({s})"/>'
 
 
-# ---------------------------------------------------------------- the flag
-FLAG_W, FLAG_H, PHASES = 190, 126, 12
-
-
-def flag():
-    """
-    Green, white and green, waving. Every line of the cloth is one path whose
-    shape is computed for 12 moments of the wave; SMIL interpolates between them.
-    The cloth is fixed to the pole and moves more the farther it is from it.
-    """
-    x0, y0, n = 18, 16, 10
-
-    def point(u, v, t):
-        a = 2 * math.pi * (1.35 * u - t)
-        lift = u ** 0.8
-        x = x0 + FLAG_W * u - 5 * lift * math.cos(a + 0.6) - 3 * lift
-        y = y0 + FLAG_H * v + 13 * lift * math.sin(a) + 3.5 * lift * math.sin(2 * a + 1 + v) + 7 * u * u
-        return x, y
-
-    def smooth(points, start="M"):
-        """Catmull-Rom through the points, as cubic curves (same commands at every moment)."""
-        d = f"{start}{f(points[0][0])} {f(points[0][1])}"
-        for k in range(len(points) - 1):
-            p0, p1, p2, p3 = (points[max(0, min(len(points) - 1, k + q))] for q in (-1, 0, 1, 2))
-            c1 = (p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6)
-            c2 = (p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6)
-            d += f"C{f(c1[0])} {f(c1[1])} {f(c2[0])} {f(c2[1])} {f(p2[0])} {f(p2[1])}"
-        return d
-
-    def stripe(v0, v1, t):
-        top = [point(k / n, v0, t) for k in range(n + 1)]
-        bottom = [point(k / n, v1, t) for k in range(n, -1, -1)]
-        return smooth(top) + smooth(bottom, "L") + "Z"
-
-    def fold(u, t):
-        """A crease of the cloth, where the wave turns."""
-        return smooth([point(u + 0.03 * math.sin(3 * q / 4), q / 4, t) for q in range(5)])
-
-    def moving(make, cls):
-        values = [make(k / PHASES) for k in range(PHASES)]
-        return (f'<path class="{cls}" d="{values[0]}"><animate attributeName="d" dur="2.6s" repeatCount="indefinite" '
-                f'values="{";".join(values + values[:1])}"/></path>')
-
-    parts = [f'<path class="flag-pole" d="M{x0 - 6} 6V300"/><circle class="flag-pole" cx="{x0 - 6}" cy="5" r="4"/>',
-             moving(lambda t: stripe(0, 1 / 3, t), "flag-green"), moving(lambda t: stripe(1 / 3, 2 / 3, t), "flag-white"),
-             moving(lambda t: stripe(2 / 3, 1, t), "flag-green")]
-    parts += [moving(lambda t, u=u: fold(u, t), "flag-fold") for u in (0.28, 0.52, 0.77)]
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {FLAG_W + 34} 230" aria-hidden="true" focusable="false">' + "".join(parts) + "</svg>")
-
-
 def scene(name, *content):
     return f'<g class="sky-{name}">{"".join(content)}</g>'
 
@@ -214,9 +164,8 @@ def main():
     ]
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid slice" '
            f'aria-hidden="true" focusable="false">' + "".join(parts) + "</svg>")
-    for path, content in ((OUT, svg), (OUT.with_name("flag.svg"), flag())):
-        path.write_text(content, encoding="utf-8")
-        print(f"[OK] {path.name}: {len(content) / 1024:.1f} KB")
+    OUT.write_text(svg, encoding="utf-8")
+    print(f"[OK] {OUT.name}: {len(svg) / 1024:.1f} KB")
 
 
 if __name__ == "__main__":

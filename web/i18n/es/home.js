@@ -17,8 +17,6 @@ export default {
   "map.intro": "Así se ubican los datos de este portal:",
   "map.cell": "El registro histórico describe esta celda de 11 km del modelo climático, centrada en la ciudad.",
   "map.station": "El tiempo de ahora se mide en el aeropuerto El Trompillo, o en Viru Viru, 17 km al norte, cuando El Trompillo no reporta.",
-  "map.creditBefore": "Mapa: © colaboradores de ",
-  "map.creditAfter": ".",
   "home.curve.title": "Curva histórica",
   "home.curve.sub": "Cada línea gris es un año. Elige una variable y un año para compararlo con los demás y con lo normal.",
   "home.stripes.title": "Barras del clima",
