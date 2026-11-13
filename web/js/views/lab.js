@@ -901,7 +901,8 @@ async function windRose(root, meta, state, save) {
     sub.textContent = tr("lab.wind.sub", { period: p.label });
     legend.replaceChildren(...roseLegend(data, t));
     const chart = window.echarts.getInstanceByDom(chartEl) || createChart(chartEl);
-    chart.setOption(roseOption(data, t), true);
+    const radius = Math.min(76, 100 - (45 / (chart.getHeight() / 2)) * 100); // the letters around it need 45 px, however low the chart is
+    chart.setOption(roseOption(data, t, { radius: `${radius.toFixed(1)}%` }), true);
     box.querySelector(".card-foot")?.remove();
     box.querySelector(".table-view")?.remove();
     const cols = [tr("rose.direction"), ...Array.from({ length: data.nb }, (_, b) => data.binLabel(b)), tr("rose.total")];
