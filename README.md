@@ -27,7 +27,16 @@ Un portal abierto con **57 variables climáticas diarias** de Santa Cruz de la S
 - **Viento y sol**: de dónde viene el viento en cada época y cuánta energía solar llega mes a mes.
 - **¿Qué tan confiable es?**: una comparación del reanálisis con el termómetro del aeropuerto El Trompillo.
 
-Las cifras de cada tema se recalculan solas con cada actualización y están en la sección [Análisis](https://duranzzz.github.io/clima-scz/#/analisis) del portal.
+Las cifras de cada tema se recalculan solas con cada actualización y están en la sección [Análisis](https://duranzzz.github.io/clima-scz/#/analisis) del portal. Cada capítulo va acompañado de figuras animadas que entran por los costados al llegar a él y se van al terminarlo; algunas las mueve la propia lectura: el helado se derrite a medida que se baja por el capítulo del calentamiento.
+
+<p align="center">
+  <a href="https://duranzzz.github.io/clima-scz/#/analisis">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/img/analisis-dark.webp">
+      <img src="docs/img/analisis-light.webp" alt="Un capítulo de la sección Análisis, con una figura animada a cada lado del texto">
+    </picture>
+  </a>
+</p>
 
 ## Qué hay en el portal
 
@@ -42,7 +51,7 @@ Las cifras de cada tema se recalculan solas con cada actualización y están en 
 
 Cada gráfico se puede descargar como imagen, con su título, su leyenda y la fuente; en Explorar y en el Laboratorio, también sus datos en CSV. Cada vista se puede compartir con su link. El portal está en español e inglés, en tema claro y oscuro, y cambia de uno a otro sin recargar.
 
-**El fondo muestra el tiempo que hace ahora en Santa Cruz**, según el último reporte de sus aeropuertos: sol o luna, nubes, lluvia con la fuerza y la inclinación del viento reales, tormenta, niebla o humo. Con buen tiempo pasan parabas, un tucán y un picaflor; cuando llueve se refugian y un perezoso duerme en su rama; de noche salen cocuyos. Para ver otro clima se agrega `?clima=` a la dirección: [`lluvia`](https://duranzzz.github.io/clima-scz/?clima=lluvia), [`tormenta`](https://duranzzz.github.io/clima-scz/?clima=tormenta), [`despejado,dia`](https://duranzzz.github.io/clima-scz/?clima=despejado,dia), [`despejado,noche`](https://duranzzz.github.io/clima-scz/?clima=despejado,noche), `nublado`, `niebla`, `humo`, `viento` o `surazo`.
+**El fondo muestra el tiempo que hace ahora en Santa Cruz**, según el último reporte de sus aeropuertos: sol o luna, nubes, lluvia con la fuerza y la inclinación del viento reales, tormenta, niebla o humo. De día pasan parabas, un tucán y un picaflor, salvo con lluvia fuerte, cuando se refugian; de noche salen cocuyos. Para ver otro clima se agrega `?clima=` a la dirección: [`lluvia`](https://duranzzz.github.io/clima-scz/?clima=lluvia), [`tormenta`](https://duranzzz.github.io/clima-scz/?clima=tormenta), [`despejado,dia`](https://duranzzz.github.io/clima-scz/?clima=despejado,dia), [`despejado,noche`](https://duranzzz.github.io/clima-scz/?clima=despejado,noche), `nublado`, `niebla`, `humo`, `viento` o `surazo`.
 
 ## Cómo funciona
 
@@ -81,7 +90,7 @@ pipeline/            descarga, agregación, validación y archivos del portal (P
   build_daily.py     horario -> data/daily.csv
   build_web.py       data/daily.csv -> web/data/*.json, y la página en inglés web/en/
   build_map.py       mapa de la ciudad desde OpenStreetMap -> web/assets/scz-map.svg
-tools/build_art.py   ilustraciones de fondo (toborochi, sol, luna, nubes, tormenta) y bandera -> web/assets/
+tools/build_art.py   ilustraciones de fondo (toborochi, sol, luna, nubes, tormenta) -> web/assets/art.svg
 tools/check_i18n.mjs revisa que cada texto del portal tenga su traducción al inglés
 tools/preload.mjs    lista en web/index.html los módulos de la primera página, para que se pidan todos a la vez
 tools/echarts_bundle.mjs  arma la biblioteca de gráficos solo con lo que usa el portal -> web/vendor/
@@ -113,7 +122,9 @@ Para el día a día basta con `python -m pipeline.update`.
 
 ## Fuentes y licencia
 
-Datos meteorológicos de [Open-Meteo.com](https://open-meteo.com/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), a partir del reanálisis ERA5 y ERA5-Land del [Copernicus Climate Change Service](https://climate.copernicus.eu/). Los valores horarios se agregaron a escala diaria. La validación usa datos de la estación El Trompillo de NOAA GHCN-Daily, obtenidos con [Meteostat](https://meteostat.net/); solo se publican estadísticas derivadas. El tiempo actual de la página de inicio son los reportes METAR de los aeropuertos El Trompillo y Viru Viru, vía la [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/) (Universidad Estatal de Iowa), y el pronóstico viene de la API de pronóstico de Open-Meteo. El mapa de la ciudad usa datos de © [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL). Tipografías Unbounded, Bricolage Grotesque, Instrument Serif y UnifrakturCook, esta última solo para las letras de las rosas de los vientos (SIL Open Font License, incluidas en `web/fonts`), íconos de [Lucide](https://lucide.dev) (ISC) e íconos animados del tiempo de [Meteocons](https://github.com/basmilius/weather-icons), de Bas Milius (MIT, licencia en `web/assets/weather`). Los animales del fondo son animaciones de [LottieFiles](https://lottiefiles.com) (Lottie Simple License, en `web/assets/wildlife`): la paraba y el tucán de Summer kc, el picaflor de Ridwan Ridun y el perezoso de Katarina Šeme.
+Datos meteorológicos de [Open-Meteo.com](https://open-meteo.com/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), a partir del reanálisis ERA5 y ERA5-Land del [Copernicus Climate Change Service](https://climate.copernicus.eu/). Los valores horarios se agregaron a escala diaria. La validación usa datos de la estación El Trompillo de NOAA GHCN-Daily, obtenidos con [Meteostat](https://meteostat.net/); solo se publican estadísticas derivadas. El tiempo actual de la página de inicio son los reportes METAR de los aeropuertos El Trompillo y Viru Viru, vía la [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/) (Universidad Estatal de Iowa), y el pronóstico viene de la API de pronóstico de Open-Meteo. El mapa de la ciudad usa datos de © [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL). Tipografías Unbounded, Bricolage Grotesque, Instrument Serif y UnifrakturCook, esta última solo para las letras de las rosas de los vientos (SIL Open Font License, incluidas en `web/fonts`), íconos de [Lucide](https://lucide.dev) (ISC) e íconos animados del tiempo de [Meteocons](https://github.com/basmilius/weather-icons), de Bas Milius (MIT, licencia en `web/assets/weather`). Los animales del fondo son animaciones de [LottieFiles](https://lottiefiles.com) (Lottie Simple License, en `web/assets/wildlife`): la paraba y el tucán de Summer kc y el picaflor de Ridwan Ridun. También son de LottieFiles las figuras de la sección Análisis; sus autores están en [`web/assets/figures/LICENSE.txt`](web/assets/figures/LICENSE.txt), y las mueve [lottie-web](https://github.com/airbnb/lottie-web) (MIT). Los gráficos usan [Apache ECharts](https://echarts.apache.org) (Apache 2.0).
+
+Los datos se pueden usar y compartir citando la fuente e indicando que fueron transformados (agregados de horario a diario). Las referencias completas están en la [metodología](docs/es/methodology.md#11-citas).
 
 El código es [MIT](LICENSE).
 

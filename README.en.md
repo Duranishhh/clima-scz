@@ -27,7 +27,16 @@ An open portal with **57 daily climate variables** for Santa Cruz de la Sierra, 
 - **Wind and sun**: where the wind comes from in each season and how much solar energy arrives month by month.
 - **How reliable is it?**: a comparison of the reanalysis with the El Trompillo airport thermometer.
 
-The figures for each topic are recomputed with every update and live in the portal's [Análisis](https://duranzzz.github.io/clima-scz/#/analisis) section.
+The figures for each topic are recomputed with every update and live in the portal's [Análisis](https://duranzzz.github.io/clima-scz/#/analisis) section. Animated figures keep each chapter company: they come in from the sides when it is reached and leave when it ends, and some are moved by the reading itself: the ice cream melts as you go down the chapter on warming.
+
+<p align="center">
+  <a href="https://duranzzz.github.io/clima-scz/#/analisis">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/img/analisis-dark.webp">
+      <img src="docs/img/analisis-light.webp" alt="A chapter of the Análisis section, with an animated figure on each side of the text">
+    </picture>
+  </a>
+</p>
 
 ## What the portal offers
 
@@ -42,7 +51,7 @@ The figures for each topic are recomputed with every update and live in the port
 
 Every chart can be downloaded as an image with its title, legend and source; in Explorar and Laboratorio, its data too, as CSV. Every view can be shared by its link. The portal is in Spanish and English, in light and dark, and switches between them without reloading.
 
-**The background shows the weather in Santa Cruz right now**, from the latest report of its airports: sun or moon, clouds, rain as heavy and as slanted as the real one, storms, fog or smoke. In good weather macaws, a toucan and a hummingbird fly by; when it rains they take shelter and a sloth sleeps on its branch; at night there are fireflies. To see another weather, add `?clima=` to the address: [`lluvia`](https://duranzzz.github.io/clima-scz/?clima=lluvia) (rain), [`tormenta`](https://duranzzz.github.io/clima-scz/?clima=tormenta) (storm), [`despejado,dia`](https://duranzzz.github.io/clima-scz/?clima=despejado,dia) (clear day), [`despejado,noche`](https://duranzzz.github.io/clima-scz/?clima=despejado,noche) (clear night), `nublado` (cloudy), `niebla` (fog), `humo` (smoke), `viento` (wind) or `surazo` (cold surge).
+**The background shows the weather in Santa Cruz right now**, from the latest report of its airports: sun or moon, clouds, rain as heavy and as slanted as the real one, storms, fog or smoke. By day macaws, a toucan and a hummingbird fly by, except in heavy rain, when they take shelter; at night there are fireflies. To see another weather, add `?clima=` to the address: [`lluvia`](https://duranzzz.github.io/clima-scz/?clima=lluvia) (rain), [`tormenta`](https://duranzzz.github.io/clima-scz/?clima=tormenta) (storm), [`despejado,dia`](https://duranzzz.github.io/clima-scz/?clima=despejado,dia) (clear day), [`despejado,noche`](https://duranzzz.github.io/clima-scz/?clima=despejado,noche) (clear night), `nublado` (cloudy), `niebla` (fog), `humo` (smoke), `viento` (wind) or `surazo` (cold surge).
 
 ## How it works
 
@@ -81,7 +90,7 @@ pipeline/            download, aggregation, validation and portal files (Python)
   build_daily.py     hourly -> data/daily.csv
   build_web.py       data/daily.csv -> web/data/*.json, and the English page web/en/
   build_map.py       city map from OpenStreetMap -> web/assets/scz-map.svg
-tools/build_art.py   background line art (toborochi, sun, moon, clouds, storm) and flag -> web/assets/
+tools/build_art.py   background line art (toborochi, sun, moon, clouds, storm) -> web/assets/art.svg
 tools/check_i18n.mjs checks that every portal text has its English translation
 tools/preload.mjs    lists the first page's modules in web/index.html, so they are requested all at once
 tools/echarts_bundle.mjs  builds the chart library with only what the portal uses -> web/vendor/
@@ -113,7 +122,9 @@ Day to day, `python -m pipeline.update` is enough.
 
 ## Sources and licence
 
-Weather data by [Open-Meteo.com](https://open-meteo.com/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), from the ERA5 and ERA5-Land reanalyses of the [Copernicus Climate Change Service](https://climate.copernicus.eu/). Hourly values were aggregated to daily. The validation uses El Trompillo station data from NOAA GHCN-Daily, fetched with [Meteostat](https://meteostat.net/); only derived statistics are published. The current weather on the home page comes from the METAR reports of the El Trompillo and Viru Viru airports, via the [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/) (Iowa State University), and the forecast from Open-Meteo's forecast API. The city map uses data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL). Typefaces Unbounded, Bricolage Grotesque, Instrument Serif and, only for the letters on the compasses, UnifrakturCook (SIL Open Font License, bundled in `web/fonts`), icons by [Lucide](https://lucide.dev) (ISC) and animated weather icons from [Meteocons](https://github.com/basmilius/weather-icons) by Bas Milius (MIT, licence in `web/assets/weather`). The animals in the background are animations from [LottieFiles](https://lottiefiles.com) (Lottie Simple License, in `web/assets/wildlife`): the macaw and the toucan by Summer kc, the hummingbird by Ridwan Ridun and the sloth by Katarina Šeme.
+Weather data by [Open-Meteo.com](https://open-meteo.com/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), from the ERA5 and ERA5-Land reanalyses of the [Copernicus Climate Change Service](https://climate.copernicus.eu/). Hourly values were aggregated to daily. The validation uses El Trompillo station data from NOAA GHCN-Daily, fetched with [Meteostat](https://meteostat.net/); only derived statistics are published. The current weather on the home page comes from the METAR reports of the El Trompillo and Viru Viru airports, via the [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/) (Iowa State University), and the forecast from Open-Meteo's forecast API. The city map uses data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL). Typefaces Unbounded, Bricolage Grotesque, Instrument Serif and, only for the letters on the compasses, UnifrakturCook (SIL Open Font License, bundled in `web/fonts`), icons by [Lucide](https://lucide.dev) (ISC) and animated weather icons from [Meteocons](https://github.com/basmilius/weather-icons) by Bas Milius (MIT, licence in `web/assets/weather`). The animals in the background are animations from [LottieFiles](https://lottiefiles.com) (Lottie Simple License, in `web/assets/wildlife`): the macaw and the toucan by Summer kc and the hummingbird by Ridwan Ridun. The figures of the Análisis section are from LottieFiles too; their authors are in [`web/assets/figures/LICENSE.txt`](web/assets/figures/LICENSE.txt), and [lottie-web](https://github.com/airbnb/lottie-web) (MIT) moves them. The charts use [Apache ECharts](https://echarts.apache.org) (Apache 2.0).
+
+The data may be used and shared as long as the source is credited and the change is stated (aggregated from hourly to daily). The full references are in the [methodology](docs/en/methodology.md#11-citations).
 
 The code is [MIT](LICENSE).
 
