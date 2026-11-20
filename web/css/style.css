@@ -704,13 +704,14 @@ body:is([data-sky="clear"], [data-sky="partly"], [data-sky="cloudy"], :not([data
 :is([data-sky="cloudy"], [data-sky="overcast"]) .sky-clouds,
 [data-sky="rain"] .sky-rain, [data-sky="storm"] .sky-storm, :is([data-sky="fog"], [data-sky="smoke"]) .sky-fog, [data-wind="strong"] .sky-wind { opacity: 1; }
 [data-sky="cloudy"] :is(.sky-sun, .sky-moon) { opacity: 0.6 !important; }
+:is(.sky-clouds, .sky-rain, .sky-storm) .art-ink { opacity: calc(var(--art-ink-o) * 0.28); }
 
 .life { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; contain: strict; }
 .life > * { position: absolute; top: 0; left: 0; will-change: transform; }
 .life svg { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
 .life-animal { width: auto; max-width: none; filter: drop-shadow(0 6px 10px rgba(10, 20, 45, 0.18)); }
 .life-ink { stroke: color-mix(in srgb, var(--art) var(--life), transparent); }
-.life .life-cloud { fill: color-mix(in srgb, var(--surface) 55%, transparent); opacity: 0.75; }
+.life .life-cloud { opacity: 0.1; } /* a hint of sky: they cross behind the texts */
 .life-pink { stroke: color-mix(in srgb, var(--s3) 78%, transparent); }
 .life-pink ellipse { fill: color-mix(in srgb, var(--s3) 24%, transparent); }
 .life-gust path { stroke-dasharray: 0.75 1; animation: gust var(--time, 5s) var(--wait, 0s) ease-in-out both; }
@@ -776,7 +777,6 @@ body { --veil: #b9c3d2; }
     mask-image: linear-gradient(90deg, #000 var(--edge), rgba(0, 0, 0, 0.28) var(--in), rgba(0, 0, 0, 0.28) calc(100% - var(--in)), #000 calc(100% - var(--edge)));
   }
 }
-:is([data-page="analisis"], [data-page="datos"]) .life .life-cloud { opacity: 0.4; }
 @media (max-width: 1099px) { :is([data-page="analisis"], [data-page="datos"]) :is(.bg-art, .life-passing) { opacity: 0.45; } }
 
 /* ---------------------------------------------------------------- data page: a centred column of topics */
