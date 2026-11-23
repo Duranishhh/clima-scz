@@ -98,6 +98,7 @@
   --art-ink-o: 0.2;
   --art-accent-o: 0.5;
   --life: 46%;
+  --thicker: 0.03em; /* stroke of the bold words in the serif; light text on dark needs less */
 
   --s1: #1f6feb; --s2: #d47d00; --s3: #d42f78; --s4: #a07f00;
   --brass: #8a4f00; --star: 0.3; --s5: #0891b2; --s6: #cf2f28; --s7: #7553e6; --s8: #0f8a4f;
@@ -125,7 +126,7 @@
     --tt-bg: #f1f4f9; --tt-text: #0d121a; --tt-text-2: #586273;
     --shadow: 0 18px 40px -28px rgba(0, 0, 0, 0.9); --hi: inset 0 1px 0 rgba(255, 255, 255, 0.045);
     --glow-1: rgba(58, 134, 255, 0.16); --glow-2: rgba(232, 71, 140, 0.10);
-    --art: #eef2f7; --art-ink-o: 0.1; --art-accent-o: 0.27; --life: 38%;
+    --art: #eef2f7; --art-ink-o: 0.1; --art-accent-o: 0.27; --life: 38%; --thicker: 0.014em;
     --s1: #3a86ff; --s2: #df8400; --s3: #e8478c; --s4: #b89b00;
     --brass: #c8a35a; --star: 0.17; --s5: #0aa6c2; --s6: #e2322f; --s7: #8c6ff5; --s8: #13ad65;
     --q1: #0d2a5c; --q2: #14418c; --q3: #1d5cc0; --q4: #3a86ff; --q5: #6ba6ff; --q6: #a4c7ff; --q7: #d7e6ff;
@@ -141,7 +142,7 @@
   --tt-bg: #f1f4f9; --tt-text: #0d121a; --tt-text-2: #586273;
   --shadow: 0 18px 40px -28px rgba(0, 0, 0, 0.9); --hi: inset 0 1px 0 rgba(255, 255, 255, 0.045);
   --glow-1: rgba(58, 134, 255, 0.16); --glow-2: rgba(232, 71, 140, 0.10);
-  --art: #eef2f7; --art-ink-o: 0.1; --art-accent-o: 0.27; --life: 38%;
+  --art: #eef2f7; --art-ink-o: 0.1; --art-accent-o: 0.27; --life: 38%; --thicker: 0.014em;
   --s1: #3a86ff; --s2: #df8400; --s3: #e8478c; --s4: #b89b00;
   --brass: #c8a35a; --star: 0.17; --s5: #0aa6c2; --s6: #e2322f; --s7: #8c6ff5; --s8: #13ad65;
   --q1: #0d2a5c; --q2: #14418c; --q3: #1d5cc0; --q4: #3a86ff; --q5: #6ba6ff; --q6: #a4c7ff; --q7: #d7e6ff;
@@ -442,7 +443,9 @@ input[type="number"] { width: 120px; }
 /* ---------------------------------------------------------------- home */
 .hero { grid-column: span 8; display: flex; flex-direction: column; padding: 0 4px; min-width: 0; }
 .hero h1 { margin: 2px 0 0; text-wrap: balance; }
-.hero-text p.lead { font: italic 400 1.3rem/1.34 var(--font-serif); color: var(--text-2); max-width: 50ch; margin: 0; }
+.hero-text p.lead { font: italic 400 1.3rem/1.34 var(--font-serif); color: color-mix(in srgb, var(--text) 55%, var(--text-2)); max-width: 60rem; margin: 7px 0 0; text-wrap: pretty; }
+/* Instrument Serif has a single weight: a fine stroke thickens it cleanly, the browser's own bold smears it */
+.hero-text .lead strong { font-weight: 400; -webkit-text-stroke: var(--thicker) currentColor; letter-spacing: 0.01em; white-space: nowrap; color: var(--text); }
 .now-card { grid-column: span 4; }
 @media (max-width: 1180px) { .hero, .now-card { grid-column: span 12; } }
 
@@ -464,9 +467,9 @@ input[type="number"] { width: 120px; }
 .m-ring-4 path { stroke: var(--text); stroke-width: 2.2; }
 .m-river path { fill: none; stroke: var(--s1); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: 0.6; }
 .m-cell { fill: var(--accent-wash); stroke: var(--s1); stroke-width: 1.2; stroke-dasharray: 5 4; }
-.m-station circle, .m-offmap path { fill: var(--s2); stroke: var(--page); stroke-width: 2; }
-.m-point circle { fill: var(--text); stroke: var(--page); stroke-width: 2; }
-.m-label, .m-ring-label, .m-credit { font-family: var(--font); paint-order: stroke; stroke: var(--page); stroke-width: 3px; stroke-linejoin: round; }
+.m-station circle, .m-offmap path { fill: var(--s2); stroke: var(--surface); stroke-width: 2; }
+.m-point circle { fill: var(--text); stroke: var(--surface); stroke-width: 2; }
+.m-label, .m-ring-label, .m-credit { font-family: var(--font); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
 .m-label { font-size: 11px; font-weight: 600; fill: var(--text); }
 .m-river-label, .m-cell-label { font-weight: 400; font-style: italic; fill: var(--text-2); }
 .m-point-label { text-anchor: end; }
@@ -658,18 +661,13 @@ img.wx-icon { filter: var(--wx-shadow); }
 .forecast .wx-icon { margin: 0 auto; width: 30px; height: 30px; }
 
 /* ---------------------------------------------------------------- GitHub and LinkedIn buttons */
-.btn-halo { color: #fff; border: 1px solid rgba(255, 255, 255, 0.16); transition: box-shadow 0.25s, translate 0.25s; }
-.btn-halo:hover { color: #fff; translate: 0 -2px; }
-.btn-github, .btn-github:hover { background: #000; }
-.btn-github { box-shadow: 0 0 0 4px color-mix(in srgb, var(--text) 8%, transparent), 0 12px 32px -8px rgba(20, 30, 60, 0.6); }
-.btn-github:hover { box-shadow: 0 0 0 5px color-mix(in srgb, var(--text) 13%, transparent), 0 18px 40px -8px rgba(20, 30, 60, 0.75); }
-.btn-linkedin, .btn-linkedin:hover { background: #0a66c2; }
-.btn-linkedin { box-shadow: 0 0 0 4px rgba(10, 102, 194, 0.17), 0 12px 32px -8px rgba(10, 102, 194, 0.85); }
-.btn-linkedin:hover { box-shadow: 0 0 0 5px rgba(10, 102, 194, 0.25), 0 18px 40px -8px rgba(10, 102, 194, 0.95); }
-.btn-halo.is-soon { cursor: default; translate: none; }
-.btn-halo small { font: 600 0.68rem/1 var(--font); background: rgba(255, 255, 255, 0.2); padding: 4px 7px; border-radius: 99px; margin-left: 2px; }
-:root[data-theme="dark"] .btn-github { box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.07), 0 0 34px -4px rgba(160, 190, 255, 0.4); }
-@media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) .btn-github { box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.07), 0 0 34px -4px rgba(160, 190, 255, 0.4); } }
+.btn-pill { gap: 7px; padding: 6px 13px; font-size: 0.86rem; font-weight: 500; line-height: 1.25; background: color-mix(in srgb, var(--page) 60%, transparent); border: 1px solid var(--border-strong); color: var(--text); box-shadow: none; transition: background 0.2s, border-color 0.2s; }
+.btn-pill:hover { background: color-mix(in srgb, var(--text) 7%, var(--page)); border-color: color-mix(in srgb, var(--text) 32%, transparent); }
+/* not there yet: present, but nothing to press */
+.btn-pill.is-soon, .btn-pill.is-soon:hover { cursor: default; background: color-mix(in srgb, var(--page) 60%, transparent); border-color: var(--border); color: var(--text-2); }
+.btn-pill .pill-short { display: none; }
+@media (max-width: 480px) { .btn-pill .pill-long { display: none; } .btn-pill .pill-short { display: inline; } }
+.btn-pill small { font: 500 0.72rem/1 var(--font); color: var(--text-2); border-left: 1px solid var(--border-strong); padding-left: 8px; margin-left: 2px; }
 
 /* ---------------------------------------------------------------- home charts: the face of the portal */
 .home-card { overflow: hidden; padding: 12px 18px; isolation: isolate; }
@@ -865,17 +863,16 @@ body { --veil: #b9c3d2; }
 
 /* ---------------------------------------------------------------- cover of the home page */
 .city-map-svg svg { width: 100%; height: 100%; display: block; overflow: hidden; }
-.hero-actions { display: flex; flex-direction: column; gap: 14px; }
-.hero-actions .btn { justify-content: center; padding-block: 12px; font-size: 1rem; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 11px 0 12px; }
+/* The map and what it shows, in a card like the weather's; translucent, so the flowers and the birds behind are still there. */
+.map-card { display: flex; align-items: center; justify-content: center; gap: clamp(22px, 2.3vw, 44px); padding: 14px 26px 14px 16px; background: color-mix(in srgb, var(--surface) 44%, transparent); }
+.map-card .city-map-svg { flex: none; aspect-ratio: 360 / 382; } /* the viewBox printed by pipeline.build_map */
+.map-card .map-info { flex: 0 1 46ch; min-width: 0; }
 /* Wide screens: cover and current weather take exactly the first screen. */
 @media (min-width: 1181px) {
   .hero, .now-card, .boot-now { height: var(--first); min-height: 0; }
-  .hero-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 26px; margin-top: 9px; }
-  .hero-left, .hero-right { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
-  .city-map-svg { flex: 1; min-height: 0; margin-top: 8px; }
-  /* the buttons go halfway between the title and the text about the map */
-  .hero-actions { margin: auto; width: min(290px, 100%); gap: 30px; }
-  .hero-right { margin-top: -9px; } /* from the title itself, so they end exactly in the middle */
+  .map-card { flex: 1; min-height: 0; }
+  .map-card .city-map-svg { height: 100%; }
   .now-card > [data-chart-host] { flex: 1; min-height: 0; display: flex; flex-direction: column; }
   .now-chart { flex: 1; height: auto; min-height: 60px; }
   /* Tu día: the day and its card, whole under the title */
@@ -886,14 +883,9 @@ body { --veil: #b9c3d2; }
 }
 /* Narrower: one column, in reading order. */
 @media (max-width: 1180px) {
-  .hero-grid { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 12px 24px; margin-top: 8px; align-items: center; }
-  .hero-left, .hero-right { display: contents; }
-  .hero-grid .lead { grid-column: 1 / -1; }
-  .hero-actions { grid-column: 1 / -1; order: 1; flex-direction: row; flex-wrap: wrap; }
-  .hero-actions .btn { flex: 1 1 200px; }
-  .city-map-svg { aspect-ratio: 360 / 382; } /* the viewBox printed by pipeline.build_map */
+  .map-card .city-map-svg { width: min(46%, 400px); }
 }
-@media (max-width: 640px) { .hero-grid { grid-template-columns: minmax(0, 1fr); } .hero-actions { order: 0; } .city-map-svg { order: 1; } .map-info { order: 2; } .city-map-svg { max-width: 340px; width: 100%; margin-inline: auto; } }
+@media (max-width: 640px) { .map-card { flex-direction: column; align-items: stretch; gap: 14px; padding: 14px 16px; } .map-card .city-map-svg { width: min(100%, 340px); margin-inline: auto; } .map-card .map-info { flex: none; } }
 /* Explorar on a wide screen: each option beside its name, in one line */
 @media (min-width: 1000px) { [data-page="explorar"] .controls > .control { flex-direction: row; align-items: center; gap: 8px; } }
 @media (max-width: 620px) {

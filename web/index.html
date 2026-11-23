@@ -96,11 +96,11 @@
       <div class="bento boot-home">
         <section class="hero hero-text">
           <h1>El clima de Santa Cruz de la Sierra, desde 1979</h1>
-          <div class="hero-grid"><div class="hero-left"><p class="lead">48 años de datos horarios convertidos en 57 variables diarias: temperatura, lluvia, viento, sol, humedad, suelo y más. Explóralos, compáralos y saca tus propias conclusiones.</p></div></div>
+          <p class="lead"><strong>48 años</strong> de datos horarios convertidos en <strong>57 variables</strong> diarias: temperatura, lluvia, viento, sol, humedad, suelo y más. Explóralos, compáralos y saca tus propias conclusiones.</p>
         </section>
         <i class="sk boot-now"></i>
       </div>
-      <script>(function (p) { p.textContent = p.textContent.replace("48", Math.round((Date.now() - Date.UTC(1979, 0, 8)) / 31557600000)); })(document.querySelector(".boot-home .lead"));</script>
+      <script>(function (p) { p.textContent = p.textContent.replace("48", Math.round((Date.now() - Date.UTC(1979, 0, 8)) / 31557600000)); })(document.querySelector(".boot-home .lead strong"));</script>
       <div class="boot-other"><i class="sk sk-title"></i><i class="sk sk-line"></i><i class="sk sk-card"></i><i class="sk sk-card"></i></div>
     </div>
   </main>

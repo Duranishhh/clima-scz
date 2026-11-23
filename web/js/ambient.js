@@ -79,7 +79,7 @@ function play(node, frames, options) {
 /** Is that point of the screen background, with no card over it? */
 function open(x, y) {
   const e = document.elementFromPoint(x, y);
-  return Boolean(e) && !e.closest(".card, .finding, .site-header, .tabs, p, h1, a");
+  return Boolean(e) && !e.closest(".card:not(.map-card), .finding, .site-header, .tabs, p, h1, a");
 }
 
 /** Wind towards the right (+1) or the left (-1) of the screen, as on a map with north up. */

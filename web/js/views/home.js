@@ -15,7 +15,7 @@ import { STATIONS, getForecast, getObservation } from "../live.js";
 import { applyCompass } from "../compass.js";
 import { roseData, roseLegend, roseOption } from "../windrose.js";
 import { anomalies, mean, quantile, resample, sortedFinite } from "../stats.js";
-import { checkbox, control, el, segmented, select, varSelect } from "../ui.js";
+import { checkbox, control, el, emphasis, segmented, select, varSelect } from "../ui.js";
 import { t as tr } from "../i18n.js";
 
 const MONTH_STARTS = [1, 32, 61, 92, 122, 153, 183, 214, 245, 275, 306, 336];
@@ -42,20 +42,15 @@ export async function render(root, meta) {
   root.append(el("div", { class: "bento" },
     el("section", { class: "hero hero-text" },
       el("h1", {}, tr("home.title")),
-      // Two columns that end together: text and map, buttons and what the map shows.
-      el("div", { class: "hero-grid" },
-        el("div", { class: "hero-left" },
-          el("p", { class: "lead" }, tr("home.lead", { years, n: meta.variables.length })), cityMap()),
-        el("div", { class: "hero-right" },
-          el("div", { class: "hero-actions" },
-            el("a", { class: "btn btn-halo btn-github", href: LINKS.github, rel: "noopener" }, brandIcon("github", 18), tr("home.cta.github")),
-            linkedinButton()),
-          mapInfo()))),
+      el("p", { class: "lead" }, ...emphasis(tr("home.lead", { years, n: meta.variables.length }))),
+      el("div", { class: "hero-actions" },
+        el("a", { class: "btn btn-pill", href: LINKS.github, rel: "noopener" }, brandIcon("github", 15), ...pillLabel("home.cta.github", "GitHub")),
+        linkedinButton()),
+      el("div", { class: "card map-card" }, cityMap(), mapInfo())),
     nowCard,
     ...tiles,
     curve.node, stripes.node, print.node, wind.node, rose.node));
 
-  centreActions(root.querySelector(".hero-grid"), nowCard);
   fillNow(nowCard);
   clearInterval(refreshTimer);
   refreshTimer = setInterval(() => {
@@ -72,25 +67,14 @@ export async function render(root, meta) {
   quickRose(rose);
 }
 
-/** The buttons go exactly halfway between the city on the map and the weather card, whatever the screen. */
-function centreActions(grid, card) {
-  const actions = grid.querySelector(".hero-actions");
-  const place = () => {
-    const city = grid.querySelector(".m-cell")?.getBoundingClientRect(), right = card.getBoundingClientRect().left;
-    const box = actions.getBoundingClientRect(), shift = parseFloat(actions.style.translate) || 0;
-    const side = city && box.left - shift > city.right && right > box.right; // only where they are side by side
-    const move = side ? Math.round((city.right + right) / 2 - (box.left - shift + box.width / 2)) : 0;
-    actions.style.translate = `${move}px`;
-  };
-  new ResizeObserver(place).observe(grid);
-  mapSvg.then(() => requestAnimationFrame(place)).catch(() => {});
-}
+/** The label of a button of the cover: whole, or only the name on phones, so both fit in one row. */
+const pillLabel = (key, name) => [el("span", { class: "pill-long" }, tr(key)), el("span", { class: "pill-short" }, name)];
 
 /** The post does not exist yet: until config.js has its address, the button says so instead of leading nowhere. */
 function linkedinButton() {
-  const inside = [brandIcon("linkedin", 18), tr("home.cta.linkedin")];
-  if (LINKS.linkedin) return el("a", { class: "btn btn-halo btn-linkedin", href: LINKS.linkedin, rel: "noopener" }, ...inside);
-  return el("span", { class: "btn btn-halo btn-linkedin is-soon", "aria-disabled": "true" }, ...inside, el("small", {}, tr("home.cta.soon")));
+  const inside = [brandIcon("linkedin", 15), ...pillLabel("home.cta.linkedin", "LinkedIn")];
+  if (LINKS.linkedin) return el("a", { class: "btn btn-pill", href: LINKS.linkedin, rel: "noopener" }, ...inside);
+  return el("span", { class: "btn btn-pill is-soon", "aria-disabled": "true" }, ...inside, el("small", {}, tr("home.cta.soon")));
 }
 
 // ================================================================== city map

@@ -82,9 +82,9 @@ SHELL_EN = [
     ('<a class="lang-switch" href="en/" hreflang="en" lang="en">EN</a>', '<a class="lang-switch" href="../" hreflang="es" lang="es">ES</a>'),
     ("Cargando…", "Loading…"),
     ("<h1>El clima de Santa Cruz de la Sierra, desde 1979</h1>", "<h1>The climate of Santa Cruz de la Sierra, since 1979</h1>"),
-    ("años de datos horarios convertidos en 57 variables diarias: temperatura, lluvia, viento, sol, humedad, suelo y más. "
+    ("años</strong> de datos horarios convertidos en <strong>57 variables</strong> diarias: temperatura, lluvia, viento, sol, humedad, suelo y más. "
      "Explóralos, compáralos y saca tus propias conclusiones.",
-     "years of hourly data turned into 57 daily variables: temperature, rain, wind, sun, humidity, soil and more. "
+     "years</strong> of hourly data turned into <strong>57 daily variables</strong>: temperature, rain, wind, sun, humidity, soil and more. "
      "Explore them, compare them and draw your own conclusions."),
 ]
 

@@ -7,7 +7,7 @@ export default {
   "ctl.days": ({ n }) => `${n} days`,
   "col.year": "Year",
   "home.title": "The climate of Santa Cruz de la Sierra, since 1979",
-  "home.lead": ({ years, n }) => `${years} years of hourly data turned into ${n} daily variables: temperature, rain, wind, sun, humidity, soil and more. Explore them, compare them and draw your own conclusions.`,
+  "home.lead": ({ years, n }) => `**${years} years** of hourly data turned into **${n} daily variables**: temperature, rain, wind, sun, humidity, soil and more. Explore them, compare them and draw your own conclusions.`,
   "home.cta.github": "Code on GitHub",
   "home.cta.linkedin": "LinkedIn post",
   "home.cta.soon": "soon",

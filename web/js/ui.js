@@ -21,6 +21,11 @@ export function el(tag, attrs = {}, ...children) {
   return node;
 }
 
+/** Text of a catalog with its **key words** in bold, as children for el(). */
+export function emphasis(text) {
+  return text.split("**").map((part, k) => (k % 2 ? el("strong", {}, part) : part));
+}
+
 /**
  * A pill that slides to the chosen button of a group instead of jumping. Its
  * two edges move at different speeds (see .thumb in the CSS), so it stretches

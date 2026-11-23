@@ -7,7 +7,7 @@ export default {
   "ctl.days": ({ n }) => `${n} días`,
   "col.year": "Año",
   "home.title": "El clima de Santa Cruz de la Sierra, desde 1979",
-  "home.lead": ({ years, n }) => `${years} años de datos horarios convertidos en ${n} variables diarias: temperatura, lluvia, viento, sol, humedad, suelo y más. Explóralos, compáralos y saca tus propias conclusiones.`,
+  "home.lead": ({ years, n }) => `**${years} años** de datos horarios convertidos en **${n} variables** diarias: temperatura, lluvia, viento, sol, humedad, suelo y más. Explóralos, compáralos y saca tus propias conclusiones.`,
   "home.cta.github": "Código en GitHub",
   "home.cta.linkedin": "Publicación en LinkedIn",
   "home.cta.soon": "pronto",
