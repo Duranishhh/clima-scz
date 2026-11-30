@@ -66,7 +66,7 @@ SHELL_EN = [
      "Explore, compare and analyse the climate. Updated every day."),
     ("57 variables climáticas diarias desde 1979, actualizadas cada día. Explora, compara y analiza.",
      "57 daily climate variables since 1979, updated every day. Explore, compare and analyse."),
-    ('content="https://duranzzz.github.io/clima-scz/">', 'content="https://duranzzz.github.io/clima-scz/en/">'),
+    ('content="https://duranishhh.github.io/clima-scz/">', 'content="https://duranishhh.github.io/clima-scz/en/">'),
     ('content="es_BO"', 'content="en_GB"'),
     ("Saltar al contenido", "Skip to content"),
     ('aria-label="Cambiar a tema claro u oscuro" title="Cambiar tema"',

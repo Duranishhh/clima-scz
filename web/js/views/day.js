@@ -375,7 +375,7 @@ export async function render(root, meta) {
     }
     // footer: the address and the data credit (Open-Meteo asks for attribution)
     ctx.font = `600 26px ${ui}`; ctx.fillStyle = C.link;
-    ctx.fillText("duranzzz.github.io/clima-scz", X, C.h - X + 6);
+    ctx.fillText("duranishhh.github.io/clima-scz", X, C.h - X + 6);
     ctx.font = `400 22px ${ui}`; ctx.fillStyle = C.text2; ctx.textAlign = "right";
     ctx.fillText(tr("day.card.data"), W - X, C.h - X + 6);
     ctx.textAlign = "left";

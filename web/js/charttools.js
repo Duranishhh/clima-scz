@@ -151,7 +151,7 @@ async function saveImage(chart, host, t) {
   ctx.font = smallFont; ctx.fillStyle = t.text2;
   ctx.fillText(tr("chart.credit"), pad, H - 20);
   ctx.textAlign = "right"; ctx.fillStyle = t.accent; ctx.font = `600 12px ${t.font}`;
-  ctx.fillText("duranzzz.github.io/clima-scz", W - pad, H - 20);
+  ctx.fillText("duranishhh.github.io/clima-scz", W - pad, H - 20);
 
   // PNG keeps lines and text sharp and is small for flat colours; only a very
   // dense chart is lighter as JPEG.

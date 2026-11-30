@@ -2,16 +2,16 @@
 
 # Clima SCZ — el clima de Santa Cruz de la Sierra, desde 1979
 
-[![Actualizar datos y publicar](https://github.com/Duranzzz/clima-scz/actions/workflows/update.yml/badge.svg)](https://github.com/Duranzzz/clima-scz/actions/workflows/update.yml)
+[![Actualizar datos y publicar](https://github.com/Duranishhh/clima-scz/actions/workflows/update.yml/badge.svg)](https://github.com/Duranishhh/clima-scz/actions/workflows/update.yml)
 [![Datos: CC BY 4.0](https://img.shields.io/badge/datos-CC%20BY%204.0-blue)](https://creativecommons.org/licenses/by/4.0/)
 [![Código: MIT](https://img.shields.io/badge/c%C3%B3digo-MIT-lightgrey)](LICENSE)
 
-**Portal: https://duranzzz.github.io/clima-scz/**
+**Portal: https://duranishhh.github.io/clima-scz/**
 
 Un portal abierto con **57 variables climáticas diarias** de Santa Cruz de la Sierra, Bolivia, desde 1979 hasta hoy: temperatura, lluvia, viento, sol, humedad, presión, nubes, suelo y más. **Se actualiza solo cada mañana**, y cualquiera puede explorar, comparar y analizar los datos sin programar.
 
 <p align="center">
-  <a href="https://duranzzz.github.io/clima-scz/">
+  <a href="https://duranishhh.github.io/clima-scz/">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/img/portal-dark.webp">
       <img src="docs/img/portal-light.webp" alt="Inicio del portal: mapa de Santa Cruz con sus anillos, el tiempo medido ahora y el pronóstico">
@@ -27,10 +27,10 @@ Un portal abierto con **57 variables climáticas diarias** de Santa Cruz de la S
 - **Viento y sol**: de dónde viene el viento en cada época y cuánta energía solar llega mes a mes.
 - **¿Qué tan confiable es?**: una comparación del reanálisis con el termómetro del aeropuerto El Trompillo.
 
-Las cifras de cada tema se recalculan solas con cada actualización y están en la sección [Análisis](https://duranzzz.github.io/clima-scz/#/analisis) del portal. Cada capítulo va acompañado de figuras animadas que entran por los costados al llegar a él y se van al terminarlo; algunas las mueve la propia lectura: el helado se derrite a medida que se baja por el capítulo del calentamiento.
+Las cifras de cada tema se recalculan solas con cada actualización y están en la sección [Análisis](https://duranishhh.github.io/clima-scz/#/analisis) del portal. Cada capítulo va acompañado de figuras animadas que entran por los costados al llegar a él y se van al terminarlo; algunas las mueve la propia lectura: el helado se derrite a medida que se baja por el capítulo del calentamiento.
 
 <p align="center">
-  <a href="https://duranzzz.github.io/clima-scz/#/analisis">
+  <a href="https://duranishhh.github.io/clima-scz/#/analisis">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/img/analisis-dark.webp">
       <img src="docs/img/analisis-light.webp" alt="Un capítulo de la sección Análisis, con una figura animada a cada lado del texto">
@@ -51,7 +51,7 @@ Las cifras de cada tema se recalculan solas con cada actualización y están en 
 
 Cada gráfico se puede descargar como imagen, con su título, su leyenda y la fuente; en Explorar y en el Laboratorio, también sus datos en CSV. Cada vista se puede compartir con su link. El portal está en español e inglés, en tema claro y oscuro, y cambia de uno a otro sin recargar.
 
-**El fondo muestra el tiempo que hace ahora en Santa Cruz**, según el último reporte de sus aeropuertos: sol o luna, nubes, lluvia con la fuerza y la inclinación del viento reales, tormenta, niebla o humo. De día pasan parabas, un tucán y un picaflor, salvo con lluvia fuerte, cuando se refugian; de noche salen cocuyos. Para ver otro clima se agrega `?clima=` a la dirección: [`lluvia`](https://duranzzz.github.io/clima-scz/?clima=lluvia), [`tormenta`](https://duranzzz.github.io/clima-scz/?clima=tormenta), [`despejado,dia`](https://duranzzz.github.io/clima-scz/?clima=despejado,dia), [`despejado,noche`](https://duranzzz.github.io/clima-scz/?clima=despejado,noche), `nublado`, `niebla`, `humo`, `viento` o `surazo`.
+**El fondo muestra el tiempo que hace ahora en Santa Cruz**, según el último reporte de sus aeropuertos: sol o luna, nubes, lluvia con la fuerza y la inclinación del viento reales, tormenta, niebla o humo. De día pasan parabas, un tucán y un picaflor, salvo con lluvia fuerte, cuando se refugian; de noche salen cocuyos. Para ver otro clima se agrega `?clima=` a la dirección: [`lluvia`](https://duranishhh.github.io/clima-scz/?clima=lluvia), [`tormenta`](https://duranishhh.github.io/clima-scz/?clima=tormenta), [`despejado,dia`](https://duranishhh.github.io/clima-scz/?clima=despejado,dia), [`despejado,noche`](https://duranishhh.github.io/clima-scz/?clima=despejado,noche), `nublado`, `niebla`, `humo`, `viento` o `surazo`.
 
 ## Cómo funciona
 

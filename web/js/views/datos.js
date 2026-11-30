@@ -125,5 +125,5 @@ export async function render(root, meta, { entering }) {
         tr("dt.dl.csv", { n: meta.variables.length, rows: fmtInt(ti.n) })),
       el("li", {}, tr("dt.dl.chartsBefore"), el("em", {}, tr("foot.csv")), tr("dt.dl.chartsAfter")),
       el("li", {}, tr("dt.dl.codeBefore"),
-        el("a", { href: "https://github.com/Duranzzz/clima-scz", rel: "noopener" }, "GitHub"), tr("dt.dl.codeAfter")))));
+        el("a", { href: "https://github.com/Duranishhh/clima-scz", rel: "noopener" }, "GitHub"), tr("dt.dl.codeAfter")))));
 }

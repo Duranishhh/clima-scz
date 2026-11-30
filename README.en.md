@@ -2,16 +2,16 @@
 
 # Clima SCZ — the climate of Santa Cruz de la Sierra since 1979
 
-[![Update data and publish](https://github.com/Duranzzz/clima-scz/actions/workflows/update.yml/badge.svg)](https://github.com/Duranzzz/clima-scz/actions/workflows/update.yml)
+[![Update data and publish](https://github.com/Duranishhh/clima-scz/actions/workflows/update.yml/badge.svg)](https://github.com/Duranishhh/clima-scz/actions/workflows/update.yml)
 [![Data: CC BY 4.0](https://img.shields.io/badge/data-CC%20BY%204.0-blue)](https://creativecommons.org/licenses/by/4.0/)
 [![Code: MIT](https://img.shields.io/badge/code-MIT-lightgrey)](LICENSE)
 
-**Portal: https://duranzzz.github.io/clima-scz/** (Spanish and English, with the EN button) (in Spanish)
+**Portal: https://duranishhh.github.io/clima-scz/** (Spanish and English, with the EN button)
 
 An open portal with **57 daily climate variables** for Santa Cruz de la Sierra, Bolivia, from 1979 to today: temperature, rain, wind, sun, humidity, pressure, clouds, soil and more. **It updates itself every morning**, and anyone can explore, compare and analyse the data without writing code.
 
 <p align="center">
-  <a href="https://duranzzz.github.io/clima-scz/">
+  <a href="https://duranishhh.github.io/clima-scz/">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/img/portal-dark.webp">
       <img src="docs/img/portal-light.webp" alt="Home page of the portal: map of Santa Cruz and its ring roads, the weather measured now and the forecast">
@@ -27,10 +27,10 @@ An open portal with **57 daily climate variables** for Santa Cruz de la Sierra, 
 - **Wind and sun**: where the wind comes from in each season and how much solar energy arrives month by month.
 - **How reliable is it?**: a comparison of the reanalysis with the El Trompillo airport thermometer.
 
-The figures for each topic are recomputed with every update and live in the portal's [Análisis](https://duranzzz.github.io/clima-scz/#/analisis) section. Animated figures keep each chapter company: they come in from the sides when it is reached and leave when it ends, and some are moved by the reading itself: the ice cream melts as you go down the chapter on warming.
+The figures for each topic are recomputed with every update and live in the portal's [Análisis](https://duranishhh.github.io/clima-scz/#/analisis) section. Animated figures keep each chapter company: they come in from the sides when it is reached and leave when it ends, and some are moved by the reading itself: the ice cream melts as you go down the chapter on warming.
 
 <p align="center">
-  <a href="https://duranzzz.github.io/clima-scz/#/analisis">
+  <a href="https://duranishhh.github.io/clima-scz/#/analisis">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/img/analisis-dark.webp">
       <img src="docs/img/analisis-light.webp" alt="A chapter of the Análisis section, with an animated figure on each side of the text">
@@ -51,7 +51,7 @@ The figures for each topic are recomputed with every update and live in the port
 
 Every chart can be downloaded as an image with its title, legend and source; in Explorar and Laboratorio, its data too, as CSV. Every view can be shared by its link. The portal is in Spanish and English, in light and dark, and switches between them without reloading.
 
-**The background shows the weather in Santa Cruz right now**, from the latest report of its airports: sun or moon, clouds, rain as heavy and as slanted as the real one, storms, fog or smoke. By day macaws, a toucan and a hummingbird fly by, except in heavy rain, when they take shelter; at night there are fireflies. To see another weather, add `?clima=` to the address: [`lluvia`](https://duranzzz.github.io/clima-scz/?clima=lluvia) (rain), [`tormenta`](https://duranzzz.github.io/clima-scz/?clima=tormenta) (storm), [`despejado,dia`](https://duranzzz.github.io/clima-scz/?clima=despejado,dia) (clear day), [`despejado,noche`](https://duranzzz.github.io/clima-scz/?clima=despejado,noche) (clear night), `nublado` (cloudy), `niebla` (fog), `humo` (smoke), `viento` (wind) or `surazo` (cold surge).
+**The background shows the weather in Santa Cruz right now**, from the latest report of its airports: sun or moon, clouds, rain as heavy and as slanted as the real one, storms, fog or smoke. By day macaws, a toucan and a hummingbird fly by, except in heavy rain, when they take shelter; at night there are fireflies. To see another weather, add `?clima=` to the address: [`lluvia`](https://duranishhh.github.io/clima-scz/?clima=lluvia) (rain), [`tormenta`](https://duranishhh.github.io/clima-scz/?clima=tormenta) (storm), [`despejado,dia`](https://duranishhh.github.io/clima-scz/?clima=despejado,dia) (clear day), [`despejado,noche`](https://duranishhh.github.io/clima-scz/?clima=despejado,noche) (clear night), `nublado` (cloudy), `niebla` (fog), `humo` (smoke), `viento` (wind) or `surazo` (cold surge).
 
 ## How it works
 
