@@ -1,6 +1,6 @@
-// Links shown on the home page. When the LinkedIn post is published, paste its
-// address here: the button turns from "coming soon" into a normal link.
+// Links shown on the home page. Without an address, the LinkedIn button says
+// "coming soon" and leads nowhere.
 export const LINKS = {
   github: "https://github.com/Duranishhh/clima-scz",
-  linkedin: "",
+  linkedin: "https://www.linkedin.com/posts/leonardo-dur%C3%A1n-cuenca_santacruzdelasierra-bolivia-clima-ugcPost-7538767350058246144-sB9P/",
 };

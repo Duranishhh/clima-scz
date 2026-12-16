@@ -70,7 +70,7 @@ export async function render(root, meta) {
 /** The label of a button of the cover: whole, or only the name on phones, so both fit in one row. */
 const pillLabel = (key, name) => [el("span", { class: "pill-long" }, tr(key)), el("span", { class: "pill-short" }, name)];
 
-/** The post does not exist yet: until config.js has its address, the button says so instead of leading nowhere. */
+/** Without the address of the post in config.js, the button says so instead of leading nowhere. */
 function linkedinButton() {
   const inside = [brandIcon("linkedin", 15), ...pillLabel("home.cta.linkedin", "LinkedIn")];
   if (LINKS.linkedin) return el("a", { class: "btn btn-pill", href: LINKS.linkedin, rel: "noopener" }, ...inside);
