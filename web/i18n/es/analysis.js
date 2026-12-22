@@ -231,7 +231,7 @@ export default {
   "an.ch7.p4": ({ era, st, year, jump, lower, between, before, after }) =>
     `El Trompillo cuenta algo distinto: su máxima sube ${st} °C por década, y la del reanálisis en esos mismos días, ${era}. `
     + `Pero la diferencia no crece de a poco, aparece de golpe alrededor de ${year}. Desde entonces ese termómetro marca ${jump} °C ${lower ? "menos" : "más"} que antes `
-    + `en comparación con ERA5, y el salto también aparece al compararlo solo con Viru Viru, sin ERA5 de por medio (${between} °C). `
+    + `en comparación con ERA5, y ${between} °C ${lower ? "menos" : "más"} al compararlo solo con Viru Viru, sin ERA5 de por medio. `
     + `Antes y después del salto, por separado, su máxima sube ${before.st} y ${after.st} °C por década, no muy lejos de ERA5 (${before.era} y ${after.era}). `
     + "Un salto así suele venir de un cambio de instrumento, de lugar o de forma de medir, no del clima. No se encontró un registro público que diga cuál fue.",
   "an.ch7.rain": ({ months, r, less }) =>

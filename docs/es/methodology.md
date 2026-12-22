@@ -102,7 +102,7 @@ El portal es un sitio estático, sin servidor. Cada variable es un archivo JSON 
 
 Cómo se compara:
 
-- **Misma definición.** Los valores diarios del termómetro salen de las lecturas horarias del día local, igual que los de ERA5. Un día cuenta solo si se reportaron las horas que deciden el valor: 4 de las 6 de la tarde (12 a 17 h) para la máxima, 4 de las 6 del amanecer (3 a 8 h) para la mínima y 20 de las 24 para la media. Se descartan las lecturas que NOAA marca como sospechosas o erróneas.
+- **Misma definición.** Los valores diarios del termómetro salen de las lecturas horarias del día local, igual que los de ERA5. Un día cuenta solo si se reportaron las horas que deciden el valor: 4 de las 6 de la tarde (12 a 17 h) para la máxima, 4 de las 6 del amanecer (3 a 8 h) para la mínima y 20 de las 24 para la media. Se descartan las lecturas que NOAA marca como sospechosas o erróneas, y los errores de tipeo que se le escapan: las que saltan más de 8 °C respecto de la anterior y de la siguiente, como un −5 °C entre 4,6 y 5,0 (99 de unas 604.000).
 - **Mismos días.** Solo se usan los días con dato en ambas fuentes, en los años con al menos 200.
 - **Misma época del año.** El promedio anual se calcula con anomalías respecto del calendario propio de cada fuente, para que un hueco en invierno no parezca un año cálido.
 - **Saltos.** A la diferencia anual entre dos series se le aplica la prueba de Pettitt. Un cambio real del clima mueve las dos series; un cambio de instrumento, de lugar o de forma de medir mueve solo una.
@@ -111,12 +111,12 @@ Tendencias en °C por década, con su intervalo del 95 %:
 
 | | ERA5, mismos días | Termómetro | Salto en la diferencia |
 |---|---|---|---|
-| Viru Viru, media | +0,29 [0,20 a 0,44] | +0,32 [0,21 a 0,44] | no (p = 0,69) |
-| Viru Viru, máxima | +0,35 [0,20 a 0,54] | +0,33 [0,21 a 0,45] | no (p = 0,50) |
-| Viru Viru, mínima | +0,21 [0,13 a 0,32] | +0,28 [0,18 a 0,37] | 2007, +0,2 °C (p = 0,01) |
-| El Trompillo, máxima | +0,49 [0,36 a 0,61] | +0,27 [0,18 a 0,40] | 2002, −0,6 °C (p < 0,001) |
+| Viru Viru, media | +0,29 [0,20 a 0,44] | +0,32 [0,21 a 0,44] | no (p = 0,78) |
+| Viru Viru, máxima | +0,35 [0,20 a 0,54] | +0,32 [0,21 a 0,45] | no (p = 0,56) |
+| Viru Viru, mínima | +0,21 [0,13 a 0,32] | +0,27 [0,17 a 0,36] | no (p = 0,06) |
+| El Trompillo, máxima | +0,49 [0,36 a 0,61] | +0,28 [0,18 a 0,40] | 2002, −0,6 °C (p < 0,001) |
 
-El salto de El Trompillo también aparece al comparar los dos aeropuertos entre sí, sin usar ERA5 (2002, −0,3 °C, p = 0,008), y se mantiene al quitar 1997 y 1998, sus dos años más apartados. Por eso se atribuye a la estación. No se encontró un registro público que diga qué cambió.
+Al comparar los dos aeropuertos entre sí, sin usar ERA5, El Trompillo también baja respecto de Viru Viru (2002, −0,3 °C, p = 0,01). Por eso la diferencia se atribuye a esa estación o a su entorno. Si se quitan 1997 y 1998, sus dos años más apartados, el salto respecto de ERA5 se mantiene (2002, −0,5 °C, p = 0,002); entre aeropuertos queda una diferencia menor y sin fecha clara (−0,2 °C, p = 0,03). No se encontró un registro público que diga qué cambió.
 
 **Corrección (diciembre de 2026).** Una versión anterior usaba solo El Trompillo, con los valores diarios de GHCN-Daily, y concluía que ERA5 exagera el calentamiento de las máximas. Con Viru Viru se vio que la diferencia viene de esa estación.
 

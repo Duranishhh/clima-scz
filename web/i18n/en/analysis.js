@@ -233,7 +233,7 @@ export default {
   "an.ch7.p4": ({ era, st, year, jump, lower, between, before, after }) =>
     `El Trompillo tells a different story: its maximum rises by ${st} °C per decade, against ${era} in the reanalysis on the same days. `
     + `But the gap does not grow little by little, it appears all at once around ${year}. Since then that thermometer has read ${jump} °C ${lower ? "less" : "more"} than before `
-    + `relative to ERA5, and the step also shows up when it is compared with Viru Viru alone, with no ERA5 involved (${between} °C). `
+    + `relative to ERA5, and ${between} °C ${lower ? "less" : "more"} when it is compared with Viru Viru alone, with no ERA5 involved. `
     + `Taken separately, before and after the step its maximum rises by ${before.st} and ${after.st} °C per decade, not far from ERA5 (${before.era} and ${after.era}). `
     + "A step like this usually comes from a change of instrument, site or measuring practice, not from the climate. No public record was found that says which one it was.",
   "an.ch7.rain": ({ months, r, less }) =>

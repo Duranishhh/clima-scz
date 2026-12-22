@@ -79,7 +79,22 @@ def fetch_station(station_id, first, last):
     df = pd.concat(years, ignore_index=True)
     df["local"] = pd.to_datetime(df["DATE"]) + UTC_OFFSET
     good = df["temperature"].between(-5, 48) & ~df["temperature_Quality_Code"].fillna("").isin(BAD_CODES)
-    return df[good]
+    return drop_spikes(df[good])
+
+
+def drop_spikes(df, jump=8, hours=3):
+    """
+    Drop single readings that leap away from both neighbours and come straight back.
+
+    They are typing errors that the archive lets through, such as -5 °C between
+    4.6 and 5.0. A cold front also drops the temperature fast, but it stays down.
+    """
+    df = df.sort_values("local", kind="stable")
+    t, gap = df["temperature"], df["local"].diff() <= pd.Timedelta(hours=hours)
+    before, after = t - t.shift(), t - t.shift(-1)
+    spike = gap & gap.shift(-1, fill_value=False) & (before * after > 0) & (np.minimum(before.abs(), after.abs()) > jump)
+    print(f"  {int(spike.sum())} wrong readings dropped out of {len(df)}")
+    return df[~spike]
 
 
 def daily_values(hourly):
