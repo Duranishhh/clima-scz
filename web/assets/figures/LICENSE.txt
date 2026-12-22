@@ -41,6 +41,12 @@ satelite.json     "Satelite" by Luis Quintanilla,
                   https://lottiefiles.com/animations/satelite-YwTOH3fuR7
 antena.json       "Tower with signal" by Dani Fachrudien,
                   https://lottiefiles.com/animations/tower-with-signal-22Ix7wRUT9
+avion.json        "Airplane flying" by Alex,
+                  https://lottiefiles.com/free-animation/airplane-flying-RzvHIAffjc
+fogata.json       "Fire crackling in a campfire" by Anna Plebanek,
+                  https://lottiefiles.com/free-animation/fire-crackling-in-a-campfire-luei8qcUJW
+observador.json   "Man looking through binoculars" by Abdul Latif,
+                  https://lottiefiles.com/free-animation/man-looking-through-binoculars-mExiNKu1Ln
 lector.json       "reading book" by DU AMV,
                   https://lottiefiles.com/animations/reading-book-g7dbUguEWh
 jaguar.json       "jaguar" by H2W,

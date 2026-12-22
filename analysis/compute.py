@@ -1,8 +1,8 @@
 """
 The portal's own analysis: every number quoted on the Análisis page.
 
-Reads data/daily.csv (plus analysis/validation.json if present) and writes
-web/data/analysis.json. It runs in the daily GitHub Action, so the figures in
+Reads data/daily.csv, the airport readings and analysis/validation.json, and
+writes web/data/analysis.json. It runs in the daily GitHub Action, so the figures in
 the text always match the data on the page.
 
     python -m analysis.compute
@@ -24,7 +24,7 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-from pipeline import config
+from pipeline import airports, config
 
 OUT = config.WEB_DATA_DIR / "analysis.json"
 VALIDATION = config.ROOT / "analysis" / "validation.json"
@@ -310,6 +310,46 @@ def soil(d, full_years, baseline):
     }
 
 
+def smoke(last_year):
+    """
+    Dense smoke at Viru Viru, as its observers noted it hour by hour.
+
+    ERA5 has no smoke. Only smoke with visibility of 5 km or less is counted:
+    the criterion for noting it changed in 1993 (see pipeline/airports.py).
+    """
+    hourly = airports.load(last=last_year)
+    d = airports.daily(hourly, "SLVR").loc["1985":str(last_year)]  # 1984 is not a whole year
+    hours = d["smoke"].groupby(d.index.year).sum()
+    month = d["smoke"].groupby([d.index.year, d.index.month]).sum().unstack()
+    normal = month.mean()
+
+    # the longest run of days with smoke, and its worst day
+    smoky = d["smoke"] >= 6
+    runs = [r for _, r in d[smoky].groupby((~smoky).cumsum()[smoky])]
+    longest = max(runs, key=len)
+    worst = longest.sort_values(["smoke", "vis"], ascending=[False, True]).index[0]
+    whole = d.index[d["smoke"] == 24].year.value_counts()
+
+    # two airports, two groups of observers: do they tell the same story?
+    day = hourly[hourly["time"].dt.hour.between(7, 18) & (hourly["time"].dt.year >= 1985)]
+    dense = day["wx"].str.contains("S") & (day["vis"] <= airports.DENSE_SMOKE)
+    share = dense.groupby([day["time"].dt.year, day["station"]]).mean().unstack()
+
+    ranked = hours.sort_values(ascending=False)
+    return {
+        "annual": {"year": [int(y) for y in hours.index], "hours": [int(h) for h in hours]},
+        "monthly": [[int(h) for h in row] for row in month.to_numpy()],
+        "monthly_normal": rlist(normal, 1),
+        "season_share": r(normal.loc[8:10].sum() / normal.sum(), 3),
+        "trend": trend(hours.index, hours),
+        "top": [{"year": int(y), "hours": int(h)} for y, h in ranked.head(5).items()],
+        "quiet": [{"year": int(y), "hours": int(h)} for y, h in ranked.tail(2)[::-1].items()],
+        "whole_days": {"total": int(whole.sum()), "year": int(whole.index[0]), "n": int(whole.iloc[0])},
+        "episode": {"from": f"{longest.index[0]:%Y-%m-%d}", "to": f"{longest.index[-1]:%Y-%m-%d}", "days": len(longest), "worst": f"{worst:%Y-%m-%d}"},
+        "agreement": r(share["SLVR"].corr(share["SLET"])),
+    }
+
+
 def main():
     d = pd.read_csv(config.DAILY_CSV, parse_dates=["date"]).set_index("date")
     last = d.index.max()
@@ -328,6 +368,7 @@ def main():
         "wind": wind(d, full_years),
         "sun": sun(d, baseline),
         "soil": soil(d, full_years, baseline),
+        "smoke": smoke(full_years[-1]),
     }
     if VALIDATION.exists():
         out["validation"] = json.loads(VALIDATION.read_text(encoding="utf-8"))

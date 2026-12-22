@@ -7,7 +7,7 @@
 import { weatherIcon } from "../weather-icons.js";
 import { applyCompass } from "../compass.js";
 import {
-  axisTooltip, baseOption, categoryAxis, chartFooter, createChart, lineSeries, refLine, tableView, tokens, valueAxis,
+  alpha, axisTooltip, baseOption, categoryAxis, chartFooter, createChart, lineSeries, refLine, tableView, tokens, valueAxis,
 } from "../charts.js";
 import { DIRS, MONTHS, MONTHS_LONG, fmtDayMonth, fmtInt, fmtLongDate, fmtNum, fmtSigned, listJoin, loadJSON } from "../data.js";
 import { passage } from "../figures.js";
@@ -37,7 +37,7 @@ function finding(iconName, value, label) {
 }
 
 const CHAPTER_ICON = { calor: "thermometer-warmer", lluvia: "rain", surazos: "wind", viento: "compass", sol: "clear-day", suelo: "humidity",
-  validacion: "barometer", resumen: "horizon" };
+  validacion: "barometer", humo: "smoke", resumen: "horizon" };
 
 function chapter(id, num, title, ...content) {
   return el("section", { class: "chapter", id },
@@ -103,9 +103,10 @@ export async function render(root, meta) {
     finding("thermometer-warmer", `${fmtSigned(tm.total, 1)} °C`, tr("an.find.temp", { a: tm.from, b: tm.to })),
     finding("starry-night", `${N(ex.first_decade.tn90p, 0)} → ${N(ex.last_decade.tn90p, 0)}`, tr("an.find.nights", { a: ex.first_label, b: ex.last_label })),
     finding("raindrops", tr("an.find.rain", { dir: direction(gauge.gauge_trend) }), tr("an.find.rainLabel", { a: gauge.from, b: gauge.to })),
-    finding("wind", tr("an.find.surazos", { n: N(S.mean_per_year, 0) }), tr("an.find.surazosLabel", { season: surazoSeason }))),
+    finding("wind", tr("an.find.surazos", { n: N(S.mean_per_year, 0) }), tr("an.find.surazosLabel", { season: surazoSeason })),
+    finding("smoke", tr("an.find.smoke", { hours: fmtInt(a.smoke.top[0].hours) }), tr("an.find.smokeLabel", { year: a.smoke.top[0].year }))),
   el("nav", { class: "toc", "aria-label": tr("an.toc") },
-    ...["calor", "lluvia", "surazos", "viento", "sol", "suelo", "validacion", "resumen"]
+    ...["calor", "lluvia", "surazos", "viento", "sol", "suelo", "validacion", "humo", "resumen"]
       .map((id) => el("a", { href: "#/analisis", onclick: (e) => { e.preventDefault(); document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }); } },
         tr(`an.toc.${id}`)))));
 
@@ -444,6 +445,51 @@ export async function render(root, meta) {
     });
   }
 
+  // ================================================================ 8. smoke
+  {
+    const Z = a.smoke;
+    const { year, hours } = Z.annual;
+    const [low, low2] = Z.quiet;
+    const top = new Set(Z.top.map((x) => x.year));
+    const peak = Z.monthly_normal.indexOf(Math.max(...Z.monthly_normal));
+    const c1 = chartCard(tr("an.ch8.c1.title"), tr("an.ch8.c1.sub"), 270);
+    const c2 = chartCard(tr("an.ch8.c2.title"), tr("an.ch8.c2.sub"), 300);
+    art.append(chapter("humo", tr("an.chapter", { n: 8 }), tr("an.ch8.title"),
+      passage({ left: "avion" }, p(tr("an.ch8.p1", { from: year[0] })),
+        p(tr("an.ch8.p2", { top: listJoin(Z.top.map((x, k) => tr("an.ch8.top", { year: x.year, hours: fmtInt(x.hours), first: k === 0 }))),
+          low: low.year, lowHours: low.hours, low2: low2.year, lowHours2: low2.hours, trend: trendText(Z.trend, "h", "grow", 0) })),
+        c1.card),
+      passage({ right: "fogata", left: "observador" }, p(tr("an.ch8.p3", { share: N(Z.season_share * 100, 0), peak: MONTHS_LONG[peak], peakHours: N(Z.monthly_normal[peak], 0) })),
+        c2.card,
+        p(tr("an.ch8.p4", { days: Z.whole_days.total, n: Z.whole_days.n, year: Z.whole_days.year, from: fmtDayMonth(isoMs(Z.episode.from)), to: fmtLongDate(isoMs(Z.episode.to)), run: Z.episode.days }),
+          el("a", { href: `#/tu-dia?d=${Z.episode.worst}` }, tr("an.ch8.link")), "."),
+        p(tr("an.ch8.p5", { r: N(Z.agreement, 2) })),
+        el("p", { class: "note" }, tr("an.ch8.note")))));
+    draws.push(() => {
+      const o = baseOption(t);
+      o.xAxis = categoryAxis(t, year.map(String));
+      o.yAxis = valueAxis(t, { scale: false, min: 0, axisLabel: { color: t.text2, fontSize: 11, formatter: "{value} h" } });
+      o.series = [{ type: "bar", barMaxWidth: 24, data: hours.map((h, k) => ({ value: h, itemStyle: { color: top.has(year[k]) ? t.series[1] : t.text2, borderRadius: [4, 4, 0, 0] } })) }];
+      o.tooltip.formatter = axisTooltip({ res: "year", rows: (list) => list.map((q) => ({ color: top.has(year[q.dataIndex]) ? t.series[1] : t.text2, value: `${fmtInt(q.value)} h`, label: tr("an.ch8.hours") })) });
+      createChart(c1.node).setOption(o);
+      const table = () => tableView([tr("col.year"), tr("an.ch8.col.hours"), ...MONTHS.map(cap)], year.map((y, k) => [String(y), fmtInt(hours[k]), ...Z.monthly[k].map((h) => N(h, 0))]));
+      c1.card.append(chartFooter({ note: tr("an.ch8.source"), onTable: table }));
+
+      // year by month: the darker (or, on the dark theme, the brighter) the thicker the season
+      const o2 = baseOption(t), most = Math.max(...Z.monthly.flat());
+      o2.xAxis = categoryAxis(t, year.map(String), { axisLine: { show: false } });
+      o2.yAxis = categoryAxis(t, MONTHS, { inverse: true, axisLine: { show: false } });
+      o2.series = [{ type: "custom", data: year.flatMap((_, k) => Z.monthly[k].map((h, m) => [k, m, h])), renderItem: (_, api) => {
+        const [x, y] = api.coord([api.value(0), api.value(1)]), [w, h] = api.size([1, 1]), v = api.value(2);
+        return { type: "rect", shape: { x: x - w / 2 + 1, y: y - h / 2 + 1, width: w - 2, height: h - 2, r: 2 }, style: { fill: v ? alpha(t.text, 0.14 + 0.86 * Math.sqrt(v / most)) : t.surface2 } };
+      } }];
+      o2.tooltip = { ...o2.tooltip, trigger: "item", formatter: ({ value: [k, m, h] }) => el("div", { class: "tt" }, el("div", { class: "tt-title" }, `${cap(MONTHS_LONG[m])} ${year[k]}`),
+        el("div", { class: "tt-row" }, el("b", {}, tr("an.ch8.tip", { h: N(h, 0), total: 24 * new Date(Date.UTC(year[k], m + 1, 0)).getUTCDate() })), el("span", {}, tr("an.ch8.hours")))) };
+      createChart(c2.node).setOption(o2);
+      c2.card.append(chartFooter({ note: tr("an.ch8.source"), onTable: table }));
+    });
+  }
+
   // ================================================================ summary
   art.append(chapter("resumen", tr("an.sum.kicker"), tr("an.sum.title"),
     passage({ right: "lector", left: "jaguar" }, el("ul", { class: "prose" },
@@ -454,6 +500,7 @@ export async function render(root, meta) {
       el("li", {}, tr("an.sum.water", { trend: trendText(L.trend.et0, "mm", "grow", 0),
         drying: Boolean(L.trend.sm_dry_season?.significant && L.trend.sm_dry_season.per_decade < 0) })),
       el("li", {}, tr("an.sum.surazos", { n: N(S.mean_per_year, 0), season: surazoSeason, changed: Boolean(S.trend?.significant) })),
+      el("li", {}, tr("an.sum.smoke", { share: N(a.smoke.season_share * 100, 0), top: a.smoke.top[0].year, topHours: fmtInt(a.smoke.top[0].hours), low: a.smoke.quiet[0].year, lowHours: a.smoke.quiet[0].hours })),
       el("li", {}, tr("an.sum.sun", { sw: N(U.annual_sw, 1) }))),
     p(tr("an.end.before"), el("a", { href: "#/laboratorio" }, tr("an.end.lab")), tr("an.end.middle"),
       el("a", { href: "#/datos" }, tr("an.end.data")), tr("an.end.after")),

@@ -46,7 +46,7 @@ Las cifras de cada tema se recalculan solas con cada actualización y están en 
 | **Explorar** | Las 57 variables en un solo gráfico: varias a la vez, cada una dibujada como quieras (línea, área, barras, puntos, escalones), diaria, semanal, mensual o anual, como valores o como anomalías |
 | **Laboratorio** | Comparar años, matriz de correlación, dispersión, distribución, umbrales y rachas, calendario, ciclo diario y rosa de vientos |
 | **Tu día** | El tiempo que hizo en cualquier fecha desde 1979 (un cumpleaños, por ejemplo): cómo se compara con la misma fecha de cada año, si entró un surazo, cuánto cambió el clima desde entonces y una tarjeta para descargar o compartir |
-| **Análisis** | Siete capítulos: calentamiento, lluvia, surazos, viento, sol, suelo y una comparación con los termómetros de los dos aeropuertos |
+| **Análisis** | Ocho capítulos: calentamiento, lluvia, surazos, viento, sol, suelo, una comparación con lo medido y el humo que anotan los aeropuertos |
 | **Datos** | Fuente, decisiones, limitaciones, cómo se calcula cada variable y descarga completa en CSV |
 
 Cada gráfico se puede descargar como imagen, con su título, su leyenda y la fuente; en Explorar y en el Laboratorio, también sus datos en CSV. Cada vista se puede compartir con su link. El portal está en español e inglés, en tema claro y oscuro, y cambia de uno a otro sin recargar.

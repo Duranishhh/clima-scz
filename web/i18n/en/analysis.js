@@ -48,6 +48,8 @@ export default {
   "an.find.rainLabel": ({ a, b }) => `in the city's official rain gauge, ${a}–${b}`,
   "an.find.surazos": ({ n }) => `${n} a year`,
   "an.find.surazosLabel": ({ season }) => `surazos (cold southerly surges) on average, mostly ${season}`,
+  "an.find.smoke": ({ hours }) => `${hours} h`,
+  "an.find.smokeLabel": ({ year }) => `of dense smoke in ${year}, the year with the most`,
   "an.toc": "Chapters",
   "an.toc.calor": "1. Warming",
   "an.toc.lluvia": "2. Rain",
@@ -56,6 +58,7 @@ export default {
   "an.toc.sol": "5. Sun",
   "an.toc.suelo": "6. Water and soil",
   "an.toc.validacion": "7. How reliable?",
+  "an.toc.humo": "8. Smoke",
   "an.toc.resumen": "In summary",
 
   // ---------------------------------------------------------------- 1. warming
@@ -256,6 +259,35 @@ export default {
   "an.ch7.col.era": ({ kind }) => `${kind}, ERA5`,
   "an.ch7.col.viru": ({ kind }) => `${kind}, Viru Viru`,
 
+  // ---------------------------------------------------------------- 8. smoke
+  "an.ch8.title": "Smoke: what the reanalysis does not see",
+  "an.ch8.c1.title": "Hours of dense smoke per year",
+  "an.ch8.c1.sub": "Viru Viru airport: hours in which the observer noted smoke and could see 5 km or less. In orange, the five years with the most.",
+  "an.ch8.c2.title": "The months it arrives",
+  "an.ch8.c2.sub": "Each square is one month of one year: the stronger it is, the more hours of dense smoke.",
+  "an.ch8.p1": ({ from }) => "ERA5 knows nothing about the fires: it uses average values of particles in the air, the same in a clean year as in a year of burning. "
+    + "The airport observers, on the other hand, note hour by hour whether there is smoke. "
+    + `What is counted here is dense smoke, the kind that hides everything beyond 5 km, at Viru Viru since ${from}.`,
+  "an.ch8.top": ({ year, hours, first }) => `${year} (${hours}${first ? " hours" : ""})`,
+  "an.ch8.p2": ({ top, low, lowHours, low2, lowHours2, trend }) =>
+    `It is neither recent nor an every-year event. The years with the most dense smoke were ${top}. At the other end, ${low} had ${lowHours} hours and ${low2} had ${lowHours2}. `
+    + `With swings like these, the yearly total ${trend}.`,
+  "an.ch8.p3": ({ share, peak, peakHours }) =>
+    `The season does repeat itself: ${share}% of the dense smoke arrives between August and October, and ${peak} is the month with the most (${peakHours} hours on average).`,
+  "an.ch8.p4": ({ days, n, year, from, to, run }) =>
+    `Once it settles in, it lasts. There were ${days} days with dense smoke around the clock, ${n} of them in ${year}. `
+    + `The longest episode ran from ${from} to ${to}: ${run} days in a row with at least 6 hours of dense smoke. `,
+  "an.ch8.link": "See one of those days, hour by hour",
+  "an.ch8.p5": ({ r }) =>
+    "Can something judged by eye be trusted? Different observers work at the two airports, and they tell almost the same story: "
+    + `from one year to the next, the correlation between their notes is ${r}.`,
+  "an.ch8.note": "Until 1992 smoke was noted even with 10 km of visibility; since then, only with 5 km or less. "
+    + "Counting every note would suggest that there used to be far more smoke. That is why only dense smoke is counted.",
+  "an.ch8.hours": "hours of dense smoke",
+  "an.ch8.tip": ({ h, total }) => `${h} h out of ${total}`,
+  "an.ch8.source": "Viru Viru observers, NOAA's GHCNh archive",
+  "an.ch8.col.hours": "Dense smoke (h)",
+
   // ---------------------------------------------------------------- summary
   "an.sum.kicker": "Wrapping up",
   "an.sum.title": "In summary",
@@ -270,6 +302,8 @@ export default {
     + `and the model's soils ${drying ? "are ending the dry season drier and drier" : "show no clear trend at the end of the dry season"}.`,
   "an.sum.surazos": ({ n, season, changed }) =>
     `About ${n} surazos arrive each year, mostly ${season}, and their frequency ${changed ? "has changed" : "has not clearly changed"}.`,
+  "an.sum.smoke": ({ share, top, topHours, low, lowHours }) => `Dense smoke, which ERA5 does not see, almost always arrives between August and October (${share}%) `
+    + `and varies widely from year to year: ${topHours} hours in ${top} and ${lowHours} in ${low}.`,
   "an.sum.sun": ({ sw }) => `There is sun to spare: ${sw} kWh/m² a day on average, peaking in high summer.`,
   "an.end.before": "Want to check for yourself? Everything on this page can be reproduced in the ",
   "an.end.lab": "Lab",

@@ -46,7 +46,7 @@ The figures for each topic are recomputed with every update and live in the port
 | **Explorar** (explore) | All 57 variables on a single chart: several at once, each drawn your way (line, area, bars, points, steps), daily/weekly/monthly/yearly, as values or anomalies |
 | **Laboratorio** (lab) | Compare years, correlation matrix, scatter, distribution, thresholds and streaks, calendar, daily cycle and wind rose |
 | **Tu día** | The weather on any date since 1979 (a birthday, say): how it compares with the same date in every year, whether a cold surge arrived, how much the climate has changed since, and a card to download or share |
-| **Análisis** (analysis) | Seven chapters: warming, rain, cold surges, wind, sun, soil, and a comparison with the thermometers of the two airports |
+| **Análisis** (analysis) | Eight chapters: warming, rain, cold surges, wind, sun, soil, a comparison with what was measured, and the smoke noted at the airports |
 | **Datos** (data) | Source, decisions, limitations, how each variable is computed, and the full CSV download |
 
 Every chart can be downloaded as an image with its title, legend and source; in Explorar and Laboratorio, its data too, as CSV. Every view can be shared by its link. The portal is in Spanish and English, in light and dark, and switches between them without reloading.

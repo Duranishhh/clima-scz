@@ -46,6 +46,8 @@ export default {
   "an.find.rainLabel": ({ a, b }) => `en el pluviómetro oficial de la ciudad, ${a}–${b}`,
   "an.find.surazos": ({ n }) => `${n} por año`,
   "an.find.surazosLabel": ({ season }) => `surazos en promedio, sobre todo ${season}`,
+  "an.find.smoke": ({ hours }) => `${hours} h`,
+  "an.find.smokeLabel": ({ year }) => `de humo denso en ${year}, el año con más`,
   "an.toc": "Capítulos",
   "an.toc.calor": "1. Calentamiento",
   "an.toc.lluvia": "2. Lluvia",
@@ -54,6 +56,7 @@ export default {
   "an.toc.sol": "5. Sol",
   "an.toc.suelo": "6. Agua y suelo",
   "an.toc.validacion": "7. ¿Son confiables?",
+  "an.toc.humo": "8. El humo",
   "an.toc.resumen": "En resumen",
 
   // ---------------------------------------------------------------- 1. warming
@@ -254,6 +257,35 @@ export default {
   "an.ch7.col.era": ({ kind }) => `${kind} ERA5`,
   "an.ch7.col.viru": ({ kind }) => `${kind} Viru Viru`,
 
+  // ---------------------------------------------------------------- 8. smoke
+  "an.ch8.title": "El humo: lo que el reanálisis no ve",
+  "an.ch8.c1.title": "Horas de humo denso por año",
+  "an.ch8.c1.sub": "Aeropuerto Viru Viru: horas en que el observador anotó humo y se veía a 5 km o menos. En naranja, los cinco años con más.",
+  "an.ch8.c2.title": "En qué meses llega",
+  "an.ch8.c2.sub": "Cada cuadro es un mes de un año: cuanto más marcado, más horas de humo denso.",
+  "an.ch8.p1": ({ from }) => "ERA5 no se entera de los incendios: usa valores promedio de partículas en el aire, iguales en un año limpio y en uno de fuegos. "
+    + "Los observadores de los aeropuertos, en cambio, anotan hora por hora si hay humo. "
+    + `Aquí se cuenta el humo denso, el que no deja ver más allá de 5 km, en Viru Viru desde ${from}.`,
+  "an.ch8.top": ({ year, hours, first }) => `${year} (${hours}${first ? " horas" : ""})`,
+  "an.ch8.p2": ({ top, low, lowHours, low2, lowHours2, trend }) =>
+    `No es algo reciente ni de todos los años. Los de más humo denso fueron ${top}. En el otro extremo, ${low} tuvo ${lowHours} horas y ${low2}, ${lowHours2}. `
+    + `Con saltos así, el total de cada año ${trend}.`,
+  "an.ch8.p3": ({ share, peak, peakHours }) =>
+    `La temporada sí se repite: el ${share} % del humo denso llega entre agosto y octubre, y ${peak} es el mes con más (${peakHours} horas en promedio).`,
+  "an.ch8.p4": ({ days, n, year, from, to, run }) =>
+    `Cuando se instala, dura. Hubo ${days} días con humo denso las 24 horas, ${n} de ellos en ${year}. `
+    + `El episodio más largo fue del ${from} al ${to}: ${run} días seguidos con al menos 6 horas de humo denso. `,
+  "an.ch8.link": "Mira uno de esos días, hora por hora",
+  "an.ch8.p5": ({ r }) =>
+    "¿Se puede confiar en algo anotado a ojo? En los dos aeropuertos trabajan observadores distintos y cuentan casi lo mismo: "
+    + `de un año a otro, la correlación entre sus anotaciones es de ${r}.`,
+  "an.ch8.note": "Hasta 1992 se anotaba humo aunque se viera a 10 km; desde entonces, solo si se ve a 5 km o menos. "
+    + "Contar todas las anotaciones haría creer que antes había mucho más humo. Por eso se cuenta solo el denso.",
+  "an.ch8.hours": "horas de humo denso",
+  "an.ch8.tip": ({ h, total }) => `${h} h de ${total}`,
+  "an.ch8.source": "observadores de Viru Viru, archivo GHCNh de NOAA",
+  "an.ch8.col.hours": "Humo denso (h)",
+
   // ---------------------------------------------------------------- summary
   "an.sum.kicker": "Para cerrar",
   "an.sum.title": "En resumen",
@@ -268,6 +300,8 @@ export default {
     `La demanda de agua de la atmósfera ${trend}, y los suelos del modelo terminan la época seca ${drying ? "cada vez más secos" : "sin una tendencia clara"}.`,
   "an.sum.surazos": ({ n, season, changed }) =>
     `Llegan unos ${n} surazos por año, sobre todo ${season}, y su frecuencia ${changed ? "cambió" : "no cambió de forma clara"}.`,
+  "an.sum.smoke": ({ share, top, topHours, low, lowHours }) => `El humo denso, que ERA5 no ve, llega casi siempre entre agosto y octubre (el ${share} %) `
+    + `y cambia mucho de un año a otro: ${topHours} horas en ${top} y ${lowHours} en ${low}.`,
   "an.sum.sun": ({ sw }) => `Hay sol de sobra: ${sw} kWh/m² por día en promedio, con el máximo en pleno verano.`,
   "an.end.before": "¿Quieres comprobarlo tú? Todo lo de esta página se puede reproducir en el ",
   "an.end.lab": "Laboratorio",
