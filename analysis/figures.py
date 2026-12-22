@@ -172,12 +172,12 @@ def fig_surazos(a):
 
 
 def fig_validation(a):
-    v = a["validation"]["variables"]["t_mean"]
+    v = a["validation"]["stations"]["viru_viru"]["variables"]["t_mean"]
     tr = v["trend"]
     fig, ax = plt.subplots(figsize=(10, 5.2), dpi=150)
     fig.subplots_adjust(left=0.08, right=0.84, top=0.78, bottom=0.12)
     header(fig, f"El reanálisis y el termómetro del aeropuerto ven el mismo calentamiento",
-           f"Anomalía anual de la temperatura media, solo días con dato en ambos (estación El Trompillo, NOAA GHCN-Daily). "
+           f"Anomalía anual de la temperatura media, solo días con dato en ambos (aeropuerto Viru Viru, NOAA GHCNh). "
            f"Tendencia: {signed(tr['era5_trend']['per_decade'], 2)} y {signed(tr['station_trend']['per_decade'], 2)} °C por década.")
     ax.plot(tr["year"], tr["era5"], color=S[0], lw=2, marker="o", ms=4.5, mec=SURFACE, mew=1.5)
     ax.plot(tr["year"], tr["station"], color=S[1], lw=2, marker="o", ms=4.5, mec=SURFACE, mew=1.5)
@@ -280,7 +280,8 @@ def carousel(a):
                         "La mayoría llega\nentre julio y septiembre.", sur_draw))
 
     if "validation" in a:
-        vm = a["validation"]["variables"]["t_mean"]
+        viru = a["validation"]["stations"]["viru_viru"]["variables"]
+        vm, vx = viru["t_mean"], viru["t_max"]
 
         def valid_draw(fig):
             ax = fig.add_axes([0.1, 0.1, 0.84, 0.3])
@@ -292,9 +293,8 @@ def carousel(a):
             ax.set_ylabel("anomalía (°C)", fontsize=15)
             es_axis(ax, 1)
             ax.legend(["modelo (ERA5)", "estación"], fontsize=15, loc="upper left")
-        vx = a["validation"]["variables"]["t_max"]
         slides.append(slide("¿Y se puede confiar?",
-                            f"Lo comparé con el termómetro del aeropuerto\nEl Trompillo: {fmt(vm['n_days'], 0)} días.\n\n"
+                            f"Lo comparé con el termómetro del aeropuerto\nViru Viru: {fmt(vm['n_days'], 0)} días.\n\n"
                             f"Correlación diaria: {fmt(vm['r'], 2)}. Calentamiento:\n"
                             f"{signed(vm['trend']['era5_trend']['per_decade'], 2)} °C/década en el modelo, "
                             f"{signed(vm['trend']['station_trend']['per_decade'], 2)} en la estación.\n\n"
