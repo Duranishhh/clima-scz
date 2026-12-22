@@ -110,4 +110,6 @@ RAW_HOURLY_DIR = ROOT / "data" / "raw" / "hourly"     # one parquet per year, lo
 DAILY_CSV = ROOT / "data" / "daily.csv"               # the versioned dataset
 DIURNAL_CSV = ROOT / "data" / "diurnal_1991_2020.csv"  # mean daily cycle by month
 WINDROSE_CSV = ROOT / "data" / "windrose_1991_2020.csv"  # hourly wind by month/sector/speed
+AIRPORTS_DIR = ROOT / "data" / "airports"             # hourly airport readings, one CSV per year
+INE_CSV = ROOT / "data" / "ine_santa_cruz.csv"         # official monthly rain and temperature
 WEB_DATA_DIR = ROOT / "web" / "data"                   # generated for the portal
