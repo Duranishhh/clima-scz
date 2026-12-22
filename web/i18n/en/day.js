@@ -4,6 +4,9 @@ const ord = (k) => {
   return `${k}${s}`;
 };
 
+const clock = (h) => `${String(h).padStart(2, "0")}:00`;
+const at = (h) => `at ${clock(h)}`;
+
 export default {
   "day.kicker": "The day you were born",
   "day.title": "What was the weather like that day?",
@@ -51,6 +54,34 @@ export default {
   "day.card.since": ({ x }) => `It has warmed ${x} °C since then`,
   "day.card.data": "Data: Open-Meteo.com · ERA5 (Copernicus)",
   "day.file": ({ d }) => `clima-scz-${d}.png`,
+
+  // hour by hour at the airports
+  "day.air.title": "Hour by hour, at the airports",
+  "day.air.sub": "What the thermometers read that day and what the observers noted, from the reports kept by NOAA.",
+  "day.air.export": ({ date }) => `Hour by hour, ${date}`,
+  "day.air.credit": "Data: reports of Santa Cruz's airports, NOAA's GHCNh archive",
+  "day.air.none": "NOAA's archive has no readings for that day at either airport.",
+  "day.air.range": ({ name, max, maxH, min, minH }) => `At ${name} the highest reading was ${max} °C, ${at(maxH)}, and the lowest ${min} °C, ${at(minH)}.`,
+  "day.air.drop": ({ drop, a, b }) => `Between ${clock(a)} and ${clock(b)} the temperature fell ${drop} °C.`,
+  "day.air.notes": ({ list }) => `Noted by the observers: ${list}.`,
+  "day.air.noted": ({ what, n }) => `${what} (${n} h)`,
+  "day.air.storm": "Storm", "day.air.rain": "Rain", "day.air.fog": "Fog", "day.air.smoke": "Smoke", "day.air.wind": "Wind",
+  "day.air.at": ({ name, h }) => `${name}, ${at(h)}`,
+  "day.air.versus": ({ other, model }) => `${other ? `${other}. ` : ""}ERA5: ${model}`,
+  "day.air.max": "Highest reading", "day.air.min": "Lowest reading",
+  "day.air.rainFact": "Measured rain",
+  "day.air.rainWindow": ({ name, before }) => `${name}, in the 24 h ${before ? "up to" : "from"} 08:00`,
+  "day.air.rainAlso": ({ mm, before }) => `${mm} mm in the 24 h ${before ? "before" : "after"}`,
+  "day.air.rainUnknown": "It rained", "day.air.rainLost": "The amount did not reach the archive",
+  "day.air.rainNone": "No record for that day",
+  "day.air.gust": "Strongest gust", "day.air.gustNone": "No gusts were reported",
+  "day.air.vis": "Lowest visibility", "day.air.visClear": "10 km or more",
+  "day.air.count": "Hours with a reading", "day.air.of24": ({ n }) => `${n} of 24`,
+  "day.air.otherCount": ({ name, n }) => `${name}: ${n}`,
+  "day.air.h": ({ h }) => clock(h),
+  "day.air.calm": "Calm wind",
+  "day.air.windTip": ({ dir, v, gust }) => `Wind from ${dir}, ${v} km/h${gust ? `, gusts of ${gust}` : ""}`,
+  "day.air.humidity": "humidity", "day.air.visibility": "visibility",
 
   "day.years.title": ({ date }) => `Every ${date} since 1979`,
   "day.years.sub": "The same date in every year. Years before your date are grey; the line is the normal for that day.",

@@ -5,6 +5,7 @@
 // The date lives in the URL (#/tu-dia?d=1995-07-12&v=t_max), so every result
 // can be shared as a link. Nothing here needs a manual update.
 
+import { airportCard } from "../airportday.js";
 import { alpha, bandSeries, baseOption, categoryAxis, createChart, lineSeries, tokens, valueAxis } from "../charts.js";
 import { icon } from "../icons.js";
 import { t as tr } from "../i18n.js";
@@ -73,10 +74,12 @@ export async function render(root, meta) {
   const sinceCard = el("section", { class: "card span-12" },
     el("div", { class: "card-head" }, el("div", {}, sinceTitle, el("p", {}, tr("day.since.sub")))), sinceChart, sinceNote);
 
+  const air = airportCard();
+
   root.append(
     el("div", { class: "page-head page-head-row" }, el("div", {}, el("span", { class: "kicker" }, tr("day.kicker")), el("h1", {}, tr("day.title"))),
       el("p", {}, tr("day.lead", { first: fmtLongDate(ti.ms[0]) }))),
-    el("div", { class: "bento" }, dayCard, shareCard, yearsCard, sinceCard));
+    el("div", { class: "bento" }, dayCard, shareCard, air.node, yearsCard, sinceCard));
 
   const [cols, analysis] = await Promise.all([loadVars(VARS), loadJSON("analysis.json")]);
   const data = Object.fromEntries(VARS.map((id, k) => [id, cols[k]]));
@@ -191,6 +194,7 @@ export async function render(root, meta) {
     yearsTitle.textContent = tr("day.years.title", { date: fmtDayMonth(s.ms) });
     sinceTitle.textContent = tr("day.since.title", { y: s.year });
     drawYear(s);
+    air.update(state.d, s.i, { t_max: v("t_max"), t_min: v("t_min"), wg_max: v("wg_max") }, tr("day.air.export", { date: fmtLongDate(s.ms) }));
     drawYears(s);
     drawSince(s);
     drawCard(s);

@@ -149,7 +149,7 @@ async function saveImage(chart, host, t) {
   }
   ctx.drawImage(img, 0, 0, img.width, chartH * R, pad, headH, chart.getWidth(), chartH);
   ctx.font = smallFont; ctx.fillStyle = t.text2;
-  ctx.fillText(tr("chart.credit"), pad, H - 20);
+  ctx.fillText(host.querySelector("[data-export-credit]")?.dataset.exportCredit || tr("chart.credit"), pad, H - 20);
   ctx.textAlign = "right"; ctx.fillStyle = t.accent; ctx.font = `600 12px ${t.font}`;
   ctx.fillText("duranishhh.github.io/clima-scz", W - pad, H - 20);
 

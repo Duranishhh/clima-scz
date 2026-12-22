@@ -1,6 +1,8 @@
 // "Tu día": the weather on any date since 1979, for birthdays and other dates.
 const ord = (k, fem = false) => `${k}.${fem ? "ª" : "º"}`;
 
+const aLas = (h) => `${+h === 1 ? "a la" : "a las"} ${h} h`;
+
 export default {
   "day.kicker": "El día que naciste",
   "day.title": "¿Qué tiempo hizo ese día?",
@@ -51,6 +53,34 @@ export default {
   "day.card.since": ({ x }) => `Desde entonces se calentó ${x} °C`,
   "day.card.data": "Datos: Open-Meteo.com · ERA5 (Copernicus)",
   "day.file": ({ d }) => `clima-scz-${d}.png`,
+
+  // hour by hour at the airports
+  "day.air.title": "Hora por hora, en los aeropuertos",
+  "day.air.sub": "Lo que marcaron los termómetros ese día y lo que anotaron los observadores, según los reportes que guarda NOAA.",
+  "day.air.export": ({ date }) => `Hora por hora, ${date}`,
+  "day.air.credit": "Datos: reportes de los aeropuertos de Santa Cruz, archivo GHCNh de NOAA",
+  "day.air.none": "El archivo de NOAA no tiene lecturas de ese día en ninguno de los dos aeropuertos.",
+  "day.air.range": ({ name, max, maxH, min, minH }) => `En ${name} la lectura más alta fue de ${max} °C, ${aLas(maxH)}, y la más baja, de ${min} °C, ${aLas(minH)}.`,
+  "day.air.drop": ({ drop, a, b }) => `Entre las ${a} y las ${b} h la temperatura cayó ${drop} °C.`,
+  "day.air.notes": ({ list }) => `Los observadores anotaron ${list}.`,
+  "day.air.noted": ({ what, n }) => `${what} (${n} h)`,
+  "day.air.storm": "Tormenta", "day.air.rain": "Lluvia", "day.air.fog": "Niebla", "day.air.smoke": "Humo", "day.air.wind": "Viento",
+  "day.air.at": ({ name, h }) => `${name}, ${aLas(h)}`,
+  "day.air.versus": ({ other, model }) => `${other ? `${other}. ` : ""}ERA5: ${model}`,
+  "day.air.max": "Máxima leída", "day.air.min": "Mínima leída",
+  "day.air.rainFact": "Lluvia medida",
+  "day.air.rainWindow": ({ name, before }) => `${name}, en las 24 h ${before ? "hasta" : "desde"} las 8 de la mañana`,
+  "day.air.rainAlso": ({ mm, before }) => `${mm} mm en las 24 h ${before ? "anteriores" : "siguientes"}`,
+  "day.air.rainUnknown": "Llovió", "day.air.rainLost": "La cantidad no llegó al archivo",
+  "day.air.rainNone": "Sin registro para ese día",
+  "day.air.gust": "Ráfaga más fuerte", "day.air.gustNone": "No se informaron ráfagas",
+  "day.air.vis": "Visibilidad más baja", "day.air.visClear": "10 km o más",
+  "day.air.count": "Horas con lectura", "day.air.of24": ({ n }) => `${n} de 24`,
+  "day.air.otherCount": ({ name, n }) => `${name}: ${n}`,
+  "day.air.h": ({ h }) => `${h} h`,
+  "day.air.calm": "Viento en calma",
+  "day.air.windTip": ({ dir, v, gust }) => `Viento del ${dir}, ${v} km/h${gust ? `, ráfagas de ${gust}` : ""}`,
+  "day.air.humidity": "humedad", "day.air.visibility": "visibilidad",
 
   // every year on that date
   "day.years.title": ({ date }) => `Cada ${date} desde 1979`,
