@@ -83,7 +83,8 @@ export function airportCard() {
       if (drop >= BIG_DROP && (!fall || drop > fall.drop)) fall = { drop, a: h, b: h + k };
     }
     if (fall) parts.push(tr("day.air.drop", { drop: num(fall.drop), a: fall.a, b: fall.b }));
-    const noted = NOTES.map(([letter, key]) => [key, HOURS.filter((h) => d.wx[h].includes(letter)).length]).filter(([, n]) => n);
+    // at either airport, as in the chart
+    const noted = NOTES.map(([letter, key]) => [key, HOURS.filter((h) => open(day).some((x) => x.wx[h].includes(letter))).length]).filter(([, n]) => n);
     if (noted.length) parts.push(tr("day.air.notes", { list: listJoin(noted.map(([key, n]) => tr("day.air.noted", { what: tr(`day.air.${key}`).toLowerCase(), n }))) }));
     return parts.join(" ");
   }
