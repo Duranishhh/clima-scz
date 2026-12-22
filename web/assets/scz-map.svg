@@ -26,6 +26,6 @@
 <text class="m-label m-cell-label" x="30.6" y="349.8">celda del modelo (11 km)</text>
 <g class="m-station"><title>Aeropuerto El Trompillo: aquí se mide el tiempo de ahora</title><circle cx="260.2" cy="235.2" r="5"/></g><text class="m-label" x="269.2" y="239.2">El Trompillo</text>
 <g class="m-point"><title>Centro de la ciudad: el punto de los datos del portal</title><circle cx="224.9" cy="146.4" r="4"/></g><text class="m-label m-point-label" x="216.9" y="137.4">centro</text>
-<g class="m-offmap"><title>Aeropuerto Viru Viru, 17 km al norte del centro</title><path d="M350.0 3l-5 9h10z"/></g><text class="m-label" x="341.0" y="12" text-anchor="end">Viru Viru, 17 km al norte</text>
+<g class="m-offmap"><title>Aeropuerto Viru Viru, 16 km al norte del centro</title><path d="M350.0 3l-5 9h10z"/></g><text class="m-label" x="341.0" y="12" text-anchor="end">Viru Viru, 16 km al norte</text>
 <a href="https://www.openstreetmap.org/copyright"><text class="m-credit" x="356.0" y="378.0">© OpenStreetMap</text></a>
 </svg>

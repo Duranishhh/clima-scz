@@ -36,7 +36,7 @@ export default {
   "dt.now.title": "El tiempo ahora",
   "dt.now.obsBefore": "La tarjeta \"Ahora en Santa Cruz\" de la página de inicio no usa el reanálisis: "
     + "muestra lo que miden en ese momento los sensores de los aeropuertos. "
-    + "Son los reportes METAR horarios de El Trompillo (en la ciudad) y de Viru Viru (17 km al norte, abierto las 24 horas), obtenidos de la ",
+    + "Son los reportes METAR horarios de El Trompillo (en la ciudad) y de Viru Viru (16 km al norte, abierto las 24 horas), obtenidos de la ",
   "dt.now.obsAfter": " de la Universidad Estatal de Iowa. Se usa El Trompillo si reportó en la última hora y cuarto; si no, el reporte más reciente de Viru Viru. "
     + "Si ninguno reportó en 3 horas, se muestra la estimación del modelo de Open-Meteo y la tarjeta lo indica.",
   "dt.now.fcBefore": "El pronóstico de 24 horas y 7 días viene de la ",

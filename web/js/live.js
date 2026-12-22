@@ -3,7 +3,7 @@
 // Observations: the hourly METAR reports of Santa Cruz's two airports, through
 // the Iowa Environmental Mesonet (Iowa State University) API. It is the only
 // free METAR source that allows calls from a browser (CORS); aviationweather.gov
-// and NOAA's tgftp do not. El Trompillo (SLET) is in the city, 1.9 km from the
+// and NOAA's tgftp do not. El Trompillo (SLET) is in the city, 3.4 km from the
 // portal's point, but closes at night; Viru Viru (SLVR) reports 24 hours a day.
 //
 // Forecast: Open-Meteo's forecast API (the best available model per hour).

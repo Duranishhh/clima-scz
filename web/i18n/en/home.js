@@ -12,11 +12,11 @@ export default {
   "home.cta.linkedin": "LinkedIn post",
   "home.cta.soon": "soon",
   // Labels drawn inside assets/scz-map.svg (generated in Spanish), Spanish -> this language.
-  "map.svgLabels": { "Viru Viru, 17 km al norte": "Viru Viru, 17 km north", "celda del modelo (11 km)": "model cell (11 km)", centro: "centre", "río Piraí": "Piraí river" },
+  "map.svgLabels": { "Viru Viru, 16 km al norte": "Viru Viru, 16 km north", "celda del modelo (11 km)": "model cell (11 km)", centro: "centre", "río Piraí": "Piraí river" },
   "map.title": "Santa Cruz and its ring roads",
   "map.intro": "Where this portal's data comes from:",
   "map.cell": "The historical record describes this 11 km cell of the climate model, centred on the city.",
-  "map.station": "The weather right now is measured at El Trompillo airport, or at Viru Viru, 17 km north, when El Trompillo does not report.",
+  "map.station": "The weather right now is measured at El Trompillo airport, or at Viru Viru, 16 km north, when El Trompillo does not report.",
   "home.curve.title": "Historical curve",
   "home.curve.sub": "Every grey line is a year. Pick a variable and a year to compare it with the others and with normal.",
   "home.stripes.title": "Climate stripes",

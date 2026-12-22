@@ -10,7 +10,7 @@ export default {
   "live.station.SLET": "aeropuerto El Trompillo",
   "live.station.SLVR": "aeropuerto Viru Viru",
   "live.where.SLET": "en la ciudad",
-  "live.where.SLVR": "a 17 km al norte",
+  "live.where.SLVR": "a 16 km al norte",
   "live.sky.clear": "despejado",
   "live.sky.FEW": "pocas nubes",
   "live.sky.SCT": "nubes dispersas",

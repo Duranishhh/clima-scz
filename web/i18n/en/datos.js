@@ -33,7 +33,7 @@ export default {
   // ---- the weather now
   "dt.now.title": "The weather now",
   "dt.now.obsBefore": "The \"Now in Santa Cruz\" card on the home page does not use the reanalysis: it shows what the airport sensors are measuring at that moment. "
-    + "These are the hourly METAR reports from El Trompillo (in the city) and Viru Viru (17 km north, open 24 hours), obtained from the ",
+    + "These are the hourly METAR reports from El Trompillo (in the city) and Viru Viru (16 km north, open 24 hours), obtained from the ",
   "dt.now.obsAfter": " at Iowa State University. El Trompillo is used if it has reported in the last 75 minutes; otherwise, the latest report from Viru Viru. "
     + "If neither has reported in 3 hours, the Open-Meteo model estimate is shown and the card says so.",
   "dt.now.fcBefore": "The 24-hour and 7-day forecast comes from the ",

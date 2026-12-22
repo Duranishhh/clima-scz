@@ -43,7 +43,7 @@ SKIP_HIGHWAYS = {"path", "track", "service", "footway", "steps", "construction",
 # Points of interest (lat, lon)
 POINT = (config.LATITUDE, config.LONGITUDE)       # the portal's point
 TROMPILLO = (-17.8116, -63.1715)                  # SLET, city airport
-VIRU_VIRU = (-17.6448, -63.1354)                  # SLVR, 17 km north (off the map)
+VIRU_VIRU = (-17.6448, -63.1354)                  # SLVR, 16 km north (off the map)
 CELL = (-17.80, -63.20, 0.1)                       # ERA5-Land grid cell: centre lat, lon, size (degrees)
 
 W = 360                                            # SVG width in user units (about its display size)
@@ -218,9 +218,9 @@ def main():
     # Viru Viru lies north of the frame: point at it from the top edge
     # its real bearing may fall just past the frame's east edge: keep the marker inside
     vx = min(proj(*VIRU_VIRU)[0], W - 10)
-    out.append(f'<g class="m-offmap"><title>Aeropuerto Viru Viru, 17 km al norte del centro</title>'
+    out.append(f'<g class="m-offmap"><title>Aeropuerto Viru Viru, 16 km al norte del centro</title>'
                f'<path d="M{vx:.1f} 3l-5 9h10z"/></g>'
-               f'<text class="m-label" x="{vx - 9:.1f}" y="12" text-anchor="end">Viru Viru, 17 km al norte</text>')
+               f'<text class="m-label" x="{vx - 9:.1f}" y="12" text-anchor="end">Viru Viru, 16 km al norte</text>')
 
     out.append(f'<a href="https://www.openstreetmap.org/copyright"><text class="m-credit" x="{W - PAD:.1f}" y="{H - 4:.1f}">© OpenStreetMap</text></a>')
     out.append("</svg>")
