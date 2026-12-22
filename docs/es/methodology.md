@@ -89,11 +89,42 @@ El portal es un sitio estático, sin servidor. Cada variable es un archivo JSON 
 - **Inicio de la época de lluvias.** Primer día desde el 1 de septiembre en que la lluvia de 5 días llega a 25 mm, sin una racha de 10 días con menos de 5 mm en los 30 días siguientes.
 - **Racha seca.** El mayor número de días seguidos con menos de 1 mm dentro de cada año.
 
-## 8. Comparación con una estación real
+## 8. Comparación con los termómetros de los aeropuertos
 
-[`analysis/validation.py`](../../analysis/validation.py) compara el reanálisis con la estación del aeropuerto **El Trompillo** (OMM 85245, a 1,9 km del punto), con datos diarios de NOAA GHCN-Daily obtenidos con la librería `meteostat`. Se usan solo los días en que ambas fuentes tienen dato. Para las tendencias se compara la anomalía anual de cada fuente respecto de sus propias medias mensuales, en los años con al menos 150 días comparables. Solo se guardan las estadísticas resultantes (`analysis/validation.json`), no los datos de la estación.
+[`analysis/validation.py`](../../analysis/validation.py) compara el reanálisis con los reportes horarios de los dos aeropuertos de la ciudad, del archivo [GHCNh](https://www.ncei.noaa.gov/products/global-historical-climatology-network-hourly) de NOAA (dominio público, CC0). Es un estudio único y no forma parte de la actualización diaria. Solo se guardan las estadísticas resultantes (`analysis/validation.json`), no las lecturas.
 
-Es un estudio único y no forma parte de la actualización diaria. La lluvia no se pudo validar: en GHCN-Daily la estación solo tiene 10 meses con lluvia registrada en al menos 25 días.
+| | Viru Viru (SLVR) | El Trompillo (SLET) |
+|---|---|---|
+| Distancia al punto del portal | 16,2 km | 3,4 km |
+| Horario | las 24 horas | cierra de noche |
+| Qué se compara | media, máxima y mínima | máxima |
+| Años comparables | 1985–2025 (41) | 1979–2025 (42) |
+
+Cómo se compara:
+
+- **Misma definición.** Los valores diarios del termómetro salen de las lecturas horarias del día local, igual que los de ERA5. Un día cuenta solo si se reportaron las horas que deciden el valor: 4 de las 6 de la tarde (12 a 17 h) para la máxima, 4 de las 6 del amanecer (3 a 8 h) para la mínima y 20 de las 24 para la media. Se descartan las lecturas que NOAA marca como sospechosas o erróneas.
+- **Mismos días.** Solo se usan los días con dato en ambas fuentes, en los años con al menos 200.
+- **Misma época del año.** El promedio anual se calcula con anomalías respecto del calendario propio de cada fuente, para que un hueco en invierno no parezca un año cálido.
+- **Saltos.** A la diferencia anual entre dos series se le aplica la prueba de Pettitt. Un cambio real del clima mueve las dos series; un cambio de instrumento, de lugar o de forma de medir mueve solo una.
+
+Tendencias en °C por década, con su intervalo del 95 %:
+
+| | ERA5, mismos días | Termómetro | Salto en la diferencia |
+|---|---|---|---|
+| Viru Viru, media | +0,29 [0,20 a 0,44] | +0,32 [0,21 a 0,44] | no (p = 0,69) |
+| Viru Viru, máxima | +0,35 [0,20 a 0,54] | +0,33 [0,21 a 0,45] | no (p = 0,50) |
+| Viru Viru, mínima | +0,21 [0,13 a 0,32] | +0,28 [0,18 a 0,37] | 2007, +0,2 °C (p = 0,01) |
+| El Trompillo, máxima | +0,49 [0,36 a 0,61] | +0,27 [0,18 a 0,40] | 2002, −0,6 °C (p < 0,001) |
+
+El salto de El Trompillo también aparece al comparar los dos aeropuertos entre sí, sin usar ERA5 (2002, −0,3 °C, p = 0,008), y se mantiene al quitar 1997 y 1998, sus dos años más apartados. Por eso se atribuye a la estación. No se encontró un registro público que diga qué cambió.
+
+**Corrección (diciembre de 2026).** Una versión anterior usaba solo El Trompillo, con los valores diarios de GHCN-Daily, y concluía que ERA5 exagera el calentamiento de las máximas. Con Viru Viru se vio que la diferencia viene de esa estación.
+
+Lo que esta comparación no alcanza a decir:
+
+- Viru Viru empieza en 1984. Para 1979–1984 la única comprobación es El Trompillo.
+- ERA5 incorpora reportes de superficie (Simmons et al., 2021), que pueden incluir los de estos aeropuertos. No son fuentes del todo independientes.
+- **La lluvia coincide menos.** El archivo horario casi no la trae, así que se usan los totales mensuales de GHCN-Daily, en los meses con reporte de al menos 25 días. En Viru Viru (135 meses) la correlación es de 0,67 y ERA5 da un 18 % menos de agua; en El Trompillo (68 meses), 0,67 y un 13 % menos. NOAA advierte que esos datos de lluvia se usen con cautela.
 
 ## 9. Limitaciones
 
@@ -104,7 +135,7 @@ Es un estudio único y no forma parte de la actualización diaria. La lluvia no 
 
 ## 10. El tiempo ahora
 
-La tarjeta "Ahora en Santa Cruz" de la página de inicio no usa el reanálisis. Muestra la última observación real de los aeropuertos: los reportes METAR horarios de El Trompillo (SLET, en la ciudad) y Viru Viru (SLVR, 17 km al norte, abierto las 24 horas), obtenidos de la API de la [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/). Es la única fuente gratuita de METAR que permite consultas desde el navegador (aviationweather.gov y el servidor de NOAA no lo permiten), y el portal no tiene servidor propio.
+La tarjeta "Ahora en Santa Cruz" de la página de inicio no usa el reanálisis. Muestra la última observación real de los aeropuertos: los reportes METAR horarios de El Trompillo (SLET, en la ciudad) y Viru Viru (SLVR, 16 km al norte, abierto las 24 horas), obtenidos de la API de la [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/). Es la única fuente gratuita de METAR que permite consultas desde el navegador (aviationweather.gov y el servidor de NOAA no lo permiten), y el portal no tiene servidor propio.
 
 - Se usa El Trompillo si reportó en los últimos 75 minutos; si no, el reporte más reciente de Viru Viru.
 - Si ninguno reportó en 3 horas, se muestra la estimación de la API de pronóstico de Open-Meteo, y la tarjeta lo indica.
@@ -117,5 +148,7 @@ La tarjeta "Ahora en Santa Cruz" de la página de inicio no usa el reanálisis. 
 - Hersbach, H. et al. (2023). *ERA5 hourly data on single levels from 1940 to present*. ECMWF. https://doi.org/10.24381/cds.adbb2d47
 - Muñoz Sabater, J. (2019). *ERA5-Land hourly data from 1950 to present*. ECMWF. https://doi.org/10.24381/cds.e2161bac
 - Menne, M. J. et al. (2012). *Global Historical Climatology Network – Daily (GHCN-Daily)*. NOAA National Climatic Data Center. https://doi.org/10.7289/V5D21VHZ
+- Menne, M. J. et al. (2023). *Global Historical Climatology Network – Hourly (GHCNh)*. NOAA National Centers for Environmental Information. https://doi.org/10.25921/jp3d-3v19
+- Simmons, A. et al. (2021). *Low frequency variability and trends in surface air temperature and humidity from ERA5 and other datasets*. ECMWF Technical Memorandum 881. https://doi.org/10.21957/ly5vbtbfd
 
 Generado con información del Copernicus Climate Change Service. Ni la Comisión Europea ni el ECMWF son responsables del uso que se haga de ella.

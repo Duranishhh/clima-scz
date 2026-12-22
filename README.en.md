@@ -25,7 +25,7 @@ An open portal with **57 daily climate variables** for Santa Cruz de la Sierra, 
 - **Rain and water**: how much and when it rains, the start of the rainy season, dry spells, the atmosphere's water demand and soil moisture.
 - **Cold surges (surazos)**: every cold front in the record, when they arrive and how they change temperature and pressure.
 - **Wind and sun**: where the wind comes from in each season and how much solar energy arrives month by month.
-- **How reliable is it?**: a comparison of the reanalysis with the El Trompillo airport thermometer.
+- **How reliable is it?**: a comparison of the reanalysis with the thermometers of the two airports, Viru Viru and El Trompillo.
 
 The figures for each topic are recomputed with every update and live in the portal's [Análisis](https://duranishhh.github.io/clima-scz/#/analisis) section. Animated figures keep each chapter company: they come in from the sides when it is reached and leave when it ends, and some are moved by the reading itself: the ice cream melts as you go down the chapter on warming.
 
@@ -46,7 +46,7 @@ The figures for each topic are recomputed with every update and live in the port
 | **Explorar** (explore) | All 57 variables on a single chart: several at once, each drawn your way (line, area, bars, points, steps), daily/weekly/monthly/yearly, as values or anomalies |
 | **Laboratorio** (lab) | Compare years, correlation matrix, scatter, distribution, thresholds and streaks, calendar, daily cycle and wind rose |
 | **Tu día** | The weather on any date since 1979 (a birthday, say): how it compares with the same date in every year, whether a cold surge arrived, how much the climate has changed since, and a card to download or share |
-| **Análisis** (analysis) | Seven chapters: warming, rain, cold surges, wind, sun, soil, and a validation against the airport station |
+| **Análisis** (analysis) | Seven chapters: warming, rain, cold surges, wind, sun, soil, and a comparison with the thermometers of the two airports |
 | **Datos** (data) | Source, decisions, limitations, how each variable is computed, and the full CSV download |
 
 Every chart can be downloaded as an image with its title, legend and source; in Explorar and Laboratorio, its data too, as CSV. Every view can be shared by its link. The portal is in Spanish and English, in light and dark, and switches between them without reloading.
@@ -75,7 +75,7 @@ There is no server and no database. A GitHub Action downloads the new days, vali
 - **Own hourly-to-daily aggregation**, with documented rules and Open-Meteo's hour-stamping convention corrected.
 - **Relative thresholds** (percentiles of each date) for heat and cold, because the reanalysis runs cooler than a thermometer in the city.
 - **No extreme value removed.** Only physically impossible values are rejected, and if one appears nothing is published.
-- **Validated against a real station** (El Trompillo, NOAA GHCN-Daily).
+- **Compared with real thermometers**, those of the Viru Viru and El Trompillo airports (NOAA hourly readings). Two on purpose: that is how you notice when a station changed and not the climate.
 
 Full details in the [methodology](docs/en/methodology.md).
 
@@ -96,7 +96,7 @@ tools/preload.mjs    lists the first page's modules in web/index.html, so they a
 tools/echarts_bundle.mjs  builds the chart library with only what the portal uses -> web/vendor/
 analysis/            the portal's analysis
   compute.py         analysis figures (runs daily)
-  validation.py      station comparison (one-off study)
+  validation.py      comparison with the two airports (one-off study)
   figures.py         static figures, social image and carousel (not versioned)
 data/                daily.csv and hourly climatologies (versioned)
 web/                 the portal: HTML, CSS and JavaScript with no build step
@@ -122,7 +122,7 @@ Day to day, `python -m pipeline.update` is enough.
 
 ## Sources and licence
 
-Weather data by [Open-Meteo.com](https://open-meteo.com/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), from the ERA5 and ERA5-Land reanalyses of the [Copernicus Climate Change Service](https://climate.copernicus.eu/). Hourly values were aggregated to daily. The validation uses El Trompillo station data from NOAA GHCN-Daily, fetched with [Meteostat](https://meteostat.net/); only derived statistics are published. The current weather on the home page comes from the METAR reports of the El Trompillo and Viru Viru airports, via the [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/) (Iowa State University), and the forecast from Open-Meteo's forecast API. The city map uses data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL). Typefaces Unbounded, Bricolage Grotesque, Instrument Serif and, only for the letters on the compasses, UnifrakturCook (SIL Open Font License, bundled in `web/fonts`), icons by [Lucide](https://lucide.dev) (ISC) and animated weather icons from [Meteocons](https://github.com/basmilius/weather-icons) by Bas Milius (MIT, licence in `web/assets/weather`). The animals in the background are animations from [LottieFiles](https://lottiefiles.com) (Lottie Simple License, in `web/assets/wildlife`): the macaw and the toucan by Summer kc and the hummingbird by Ridwan Ridun. The figures of the Análisis section are from LottieFiles too; their authors are in [`web/assets/figures/LICENSE.txt`](web/assets/figures/LICENSE.txt), and [lottie-web](https://github.com/airbnb/lottie-web) (MIT) moves them. The charts use [Apache ECharts](https://echarts.apache.org) (Apache 2.0).
+Weather data by [Open-Meteo.com](https://open-meteo.com/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), from the ERA5 and ERA5-Land reanalyses of the [Copernicus Climate Change Service](https://climate.copernicus.eu/). Hourly values were aggregated to daily. The comparison with thermometers uses the hourly readings of the Viru Viru and El Trompillo airports from NOAA's [GHCNh](https://www.ncei.noaa.gov/products/global-historical-climatology-network-hourly) archive (public domain) and, for rain, GHCN-Daily; only derived statistics are published. The current weather on the home page comes from the METAR reports of the El Trompillo and Viru Viru airports, via the [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/) (Iowa State University), and the forecast from Open-Meteo's forecast API. The city map uses data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL). Typefaces Unbounded, Bricolage Grotesque, Instrument Serif and, only for the letters on the compasses, UnifrakturCook (SIL Open Font License, bundled in `web/fonts`), icons by [Lucide](https://lucide.dev) (ISC) and animated weather icons from [Meteocons](https://github.com/basmilius/weather-icons) by Bas Milius (MIT, licence in `web/assets/weather`). The animals in the background are animations from [LottieFiles](https://lottiefiles.com) (Lottie Simple License, in `web/assets/wildlife`): the macaw and the toucan by Summer kc and the hummingbird by Ridwan Ridun. The figures of the Análisis section are from LottieFiles too; their authors are in [`web/assets/figures/LICENSE.txt`](web/assets/figures/LICENSE.txt), and [lottie-web](https://github.com/airbnb/lottie-web) (MIT) moves them. The charts use [Apache ECharts](https://echarts.apache.org) (Apache 2.0).
 
 The data may be used and shared as long as the source is credited and the change is stated (aggregated from hourly to daily). The full references are in the [methodology](docs/en/methodology.md#11-citations).
 
