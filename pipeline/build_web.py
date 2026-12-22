@@ -133,7 +133,24 @@ def build_measured(out, calendar):
         meta.append(variable_meta(var, MEASURED_EN) | {"station": var["station"], "first": f"{values.first_valid_index():%Y-%m-%d}",
                                                        "has_normal": bool(normal)})
     build_hourly(out / "airports", hourly)
+    build_coverage(out / "coverage.json", tables, len(hourly))
+
+    # everything measured, one row per day, to download
+    wide = pd.concat({prefix: tables[s] for prefix, s in (("vv", "SLVR"), ("et", "SLET"))}, axis=1)
+    wide.columns = [f"{prefix}_{column}" for prefix, column in wide.columns]
+    wide.round(2).to_csv(out / "clima_scz_aeropuertos.csv", index_label="date", date_format="%Y-%m-%d", float_format="%g", lineterminator="\n")
     return meta
+
+
+def build_coverage(path, tables, readings):
+    """How much of each month was measured (% of its days), for the calendar of the data page."""
+    shown = {"t_max": "t_max", "t_min": "t_min", "rain": "rain", "notes": "smoke"}  # smoke, fog and storms come together
+    out = {"readings": readings, "airports": {}}
+    for station, table in tables.items():
+        month = [table.index.year, table.index.month]
+        out["airports"][station] = {name: (100 * table[column].notna().groupby(month).mean()).round().astype(int).tolist()
+                                    for name, column in shown.items()}
+    path.write_text(json.dumps(out, separators=(",", ":")), encoding="utf-8")
 
 
 def build_hourly(folder, hourly):

@@ -30,7 +30,24 @@ export default {
   "dt.source.baselineText": ({ a, b }) => `${a}–${b}, la normal climática estándar de la Organización Meteorológica Mundial. `
     + `"Normal" y "anomalía" siempre se refieren a él.`,
   "dt.source.update": "Actualización: ",
-  "dt.source.updateText": "una tarea automática descarga cada mañana los últimos 14 días y agrega los que ya están completos. ERA5 se publica con unos 5 días de retraso.",
+  "dt.source.updateText": "una tarea automática descarga cada mañana los últimos 14 días y agrega los que ya están completos. ERA5 se publica con unos 5 días de retraso. También suma las lecturas nuevas de los aeropuertos.",
+
+  // ---- what was measured
+  "dt.meas.title": "Lo medido en la ciudad",
+  "dt.meas.lead": "ERA5 es un modelo. El portal lo compara con lo que se midió en Santa Cruz, y suma lo que un modelo no ve:",
+  "dt.meas.airports": "Los dos aeropuertos: ",
+  "dt.meas.airportsText": ({ n }) => `${n} lecturas, una por hora, de Viru Viru (desde julio de 1984, las 24 horas) y de El Trompillo (desde 1979; cierra de noche). `
+    + "Traen temperatura, humedad, viento, visibilidad, lluvia y lo que anotó el observador: humo, niebla o tormenta. Son del ",
+  "dt.meas.airportsLink": "archivo horario de NOAA",
+  "dt.meas.airportsAfter": ", de dominio público, y llegan con unos tres días de retraso.",
+  "dt.meas.gauge": "El pluviómetro oficial: ",
+  "dt.meas.gaugeText": "la lluvia y la temperatura media de cada mes desde 1990, sin meses faltantes, medidas por el SENAMHI en El Trompillo. ",
+  "dt.meas.gaugeSource": "Fuente: Instituto Nacional de Estadística.",
+  "dt.meas.gaps": "Lo medido tiene huecos, y aquí no se rellenan. Cada cuadro es un mes: cuanto más intenso, más días con dato. "
+    + "El hueco grande de la lluvia, de 2009 a 2018, está en el archivo original: se anotaba que llovía, pero la cantidad no llegó.",
+  "dt.cov.what": "Días con dato de",
+  "dt.cov.t_max": "Máxima", "dt.cov.t_min": "Mínima", "dt.cov.rain": "Lluvia", "dt.cov.notes": "Humo, niebla y tormenta",
+  "dt.cov.tip": "de los días del mes tienen dato",
 
   // ---- the weather now
   "dt.now.title": "El tiempo ahora",
@@ -51,7 +68,7 @@ export default {
   "dt.why.model.title": "Por qué un modelo fijo. ",
   "dt.why.model.body": "La opción por defecto de Open-Meteo combina varios modelos y cambia a otro (ECMWF IFS) a partir de 2017. "
     + "Un cambio de modelo a mitad de la serie puede parecer un cambio de clima. Este portal fija ERA5-Seamless para todo el período, "
-    + "así cualquier tendencia es del clima y no de la fuente.",
+    + "así un cambio de modelo no se confunde con uno del clima.",
   "dt.why.hourly.title": "Por qué se agregan los datos horarios aquí. ",
   "dt.why.hourly.body": "En lugar de pedir resúmenes diarios ya hechos, se descargan los valores horarios y se agregan con reglas documentadas "
     + "(tabla de abajo). Así cada número diario se puede rastrear hasta las 24 horas que lo forman, y se aprovechan variables que solo existen hora a hora.",
@@ -72,7 +89,7 @@ export default {
 
   // ---- variables table
   "dt.vars.title": "Variables",
-  "dt.vars.lead": ({ n }) => `Las ${n} variables diarias, cómo se calculan a partir de los datos horarios y cómo se agrupan por semana, mes o año en el explorador.`,
+  "dt.vars.lead": ({ n, measured }) => `Las ${n} variables diarias de ERA5 y las ${measured} medidas en los aeropuertos, cómo se calculan a partir de los datos horarios y cómo se agrupan por semana, mes o año en el explorador.`,
   "dt.vars.filter": "Filtrar variables…",
   "dt.vars.filterLabel": "Filtrar variables",
   "dt.col.variable": "Variable",
@@ -108,6 +125,11 @@ export default {
   // ---- downloads
   "dt.dl.title": "Descargas",
   "dt.dl.csv": ({ n, rows }) => ` — las ${n} variables, un día por fila (${rows} filas).`,
+  "dt.dl.airports": " — lo medido cada día en Viru Viru (vv) y El Trompillo (et), con sus huecos.",
+  "dt.dl.hourlyBefore": "En GitHub están también ",
+  "dt.dl.hourlyLink": "las lecturas hora por hora",
+  "dt.dl.hourlyMid": ", un archivo por año, y ",
+  "dt.dl.hourlyAfter": ", la serie oficial de cada mes (no se puede usar con fines comerciales sin permiso del INE).",
   "dt.dl.chartsBefore": "Cada gráfico del portal se puede guardar como imagen con el ícono de su esquina; en Explorar y en el Laboratorio, ",
   "dt.dl.chartsAfter": " baja los datos exactos que muestra.",
   "dt.dl.codeBefore": "El código del proceso completo (descarga, agregación, validación y portal) está en ",

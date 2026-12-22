@@ -28,7 +28,24 @@ export default {
   "dt.source.baseline": "Reference period: ",
   "dt.source.baselineText": ({ a, b }) => `${a}–${b}, the World Meteorological Organization's standard climate normal. "Normal" and "anomaly" always refer to it.`,
   "dt.source.update": "Updates: ",
-  "dt.source.updateText": "an automatic job downloads the last 14 days every morning and adds the ones that are complete. ERA5 is published about 5 days late.",
+  "dt.source.updateText": "an automatic job downloads the last 14 days every morning and adds the ones that are complete. ERA5 is published about 5 days late. It also adds the airports' new readings.",
+
+  // ---- what was measured
+  "dt.meas.title": "What was measured in the city",
+  "dt.meas.lead": "ERA5 is a model. The portal compares it with what was measured in Santa Cruz, and adds what a model cannot see:",
+  "dt.meas.airports": "The two airports: ",
+  "dt.meas.airportsText": ({ n }) => `${n} readings, one per hour, from Viru Viru (since July 1984, around the clock) and El Trompillo (since 1979; closed at night). `
+    + "They carry temperature, humidity, wind, visibility, rain and what the observer noted: smoke, fog or storms. They come from ",
+  "dt.meas.airportsLink": "NOAA's hourly archive",
+  "dt.meas.airportsAfter": ", in the public domain, and arrive about three days late.",
+  "dt.meas.gauge": "The official rain gauge: ",
+  "dt.meas.gaugeText": "the rain and mean temperature of each month since 1990, with no month missing, measured by SENAMHI at El Trompillo. ",
+  "dt.meas.gaugeSource": "Fuente: Instituto Nacional de Estadística.",
+  "dt.meas.gaps": "What was measured has gaps, and they are not filled in here. Each square is a month: the stronger it is, the more days with data. "
+    + "The big gap in rain, from 2009 to 2018, is in the original archive: rain was noted, but the amounts did not arrive.",
+  "dt.cov.what": "Days with data for",
+  "dt.cov.t_max": "Maximum", "dt.cov.t_min": "Minimum", "dt.cov.rain": "Rain", "dt.cov.notes": "Smoke, fog and storms",
+  "dt.cov.tip": "of the days of the month have data",
 
   // ---- the weather now
   "dt.now.title": "The weather now",
@@ -48,7 +65,7 @@ export default {
   "dt.why.model.title": "Why a fixed model. ",
   "dt.why.model.body": "Open-Meteo's default option blends several models and switches to another one (ECMWF IFS) from 2017 onwards. "
     + "A change of model halfway through the series can look like a change in climate. This portal pins ERA5-Seamless for the whole period, "
-    + "so any trend comes from the climate and not from the source.",
+    + "so a change of model is not mistaken for a change in the climate.",
   "dt.why.hourly.title": "Why the hourly data is aggregated here. ",
   "dt.why.hourly.body": "Instead of requesting ready-made daily summaries, the hourly values are downloaded and aggregated with documented rules "
     + "(table below). That way every daily figure can be traced back to the 24 hours that make it up, and variables that only exist hour by hour can be used.",
@@ -69,7 +86,7 @@ export default {
 
   // ---- variables table
   "dt.vars.title": "Variables",
-  "dt.vars.lead": ({ n }) => `The ${n} daily variables, how they are computed from the hourly data and how Explore groups them by week, month or year.`,
+  "dt.vars.lead": ({ n, measured }) => `ERA5's ${n} daily variables and the ${measured} measured at the airports, how they are computed from the hourly data and how Explore groups them by week, month or year.`,
   "dt.vars.filter": "Filter variables…",
   "dt.vars.filterLabel": "Filter variables",
   "dt.col.variable": "Variable",
@@ -104,6 +121,11 @@ export default {
   // ---- downloads
   "dt.dl.title": "Downloads",
   "dt.dl.csv": ({ n, rows }) => `: all ${n} variables, one day per row (${rows} rows).`,
+  "dt.dl.airports": " — what was measured each day at Viru Viru (vv) and El Trompillo (et), gaps included.",
+  "dt.dl.hourlyBefore": "GitHub also has ",
+  "dt.dl.hourlyLink": "the hour-by-hour readings",
+  "dt.dl.hourlyMid": ", one file per year, and ",
+  "dt.dl.hourlyAfter": ", the official monthly series (commercial use needs INE's permission).",
   "dt.dl.chartsBefore": "Every chart in the portal can be saved as an image with the icon in its corner; in Explore and the Lab, ",
   "dt.dl.chartsAfter": " gives you exactly the data it shows.",
   "dt.dl.codeBefore": "The code for the whole process (download, aggregation, validation and portal) is on ",

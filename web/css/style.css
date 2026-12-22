@@ -807,6 +807,9 @@ body { --veil: #b9c3d2; }
 .doc-card li::marker { color: var(--accent); }
 .doc-card > .btn-primary { margin: 2px 0 16px; }
 /* the table needs more room than the text: it grows the same on both sides */
+.coverage-one { position: relative; margin-top: 10px; }
+.coverage h3 { margin: 0 0 4px; font-size: 0.95rem; }
+.coverage-chart { height: 136px; }
 .doc-wide { margin-inline: min(0px, calc((100% - min(1240px, 100vw - 2 * var(--gutter) - 4px)) / 2)); }
 .doc-wide :is(th, td) { text-align: left; }
 .doc-search { width: 100%; max-width: 360px; margin: 4px 0 12px; }

@@ -1,8 +1,9 @@
 // Datos, the data and methodology page: sources, licence, how every variable
 // is built, what was left out and why, and the downloads.
 
-import { fmtDate, fmtInt, getTimeIndex, siteUrl } from "../data.js";
-import { el } from "../ui.js";
+import { MONTHS, MONTHS_LONG, fmtDate, fmtInt, getTimeIndex, loadJSON, siteUrl } from "../data.js";
+import { alpha, baseOption, categoryAxis, createChart, tokens } from "../charts.js";
+import { el, segmented } from "../ui.js";
 import { t as tr } from "../i18n.js";
 import { icon } from "../icons.js";
 import { animate } from "../reveal.js";
@@ -29,9 +30,39 @@ function figure(entering, iconName, value, format, label) {
   return node;
 }
 
+/** Two calendars, one per airport: how much of each month since 1979 was measured. */
+function coverageCalendar(coverage, year0) {
+  const AIRPORTS = [["SLVR", "Viru Viru", 1], ["SLET", "El Trompillo", 2]];
+  const KINDS = ["t_max", "t_min", "rain", "notes"];
+  const charts = AIRPORTS.map(([id, name, slot]) => ({ id, name, slot, node: el("div", { class: "chart coverage-chart", dataset: { exportCredit: tr("day.air.credit") } }) }));
+  const draw = (kind) => {
+    const t = tokens();
+    for (const { id, name, slot, node } of charts) {
+      node.dataset.exportTitle = `${name}. ${tr("dt.cov.what")}: ${tr(`dt.cov.${kind}`)}`;
+      const values = coverage.airports[id][kind];
+      const years = Array.from({ length: Math.ceil(values.length / 12) }, (_, k) => String(year0 + k));
+      const o = baseOption(t);
+      o.grid = { left: 34, right: 4, top: 4, bottom: 22 };
+      o.xAxis = categoryAxis(t, years, { axisLine: { show: false } });
+      o.yAxis = categoryAxis(t, MONTHS, { inverse: true, axisLine: { show: false }, axisLabel: { color: t.text2, fontSize: 10, interval: 2 } });
+      o.series = [{ type: "custom", data: values.map((v, k) => [Math.floor(k / 12), k % 12, v]), renderItem: (_, api) => {
+        const [x, y] = api.coord([api.value(0), api.value(1)]), [w, h] = api.size([1, 1]), v = api.value(2);
+        return { type: "rect", shape: { x: x - w / 2 + 0.75, y: y - h / 2 + 0.75, width: w - 1.5, height: h - 1.5 }, style: { fill: v ? alpha(t.series[slot], 0.15 + (0.85 * v) / 100) : t.surface2 } };
+      } }];
+      o.tooltip = { ...o.tooltip, trigger: "item", formatter: ({ value: [k, m, v] }) => el("div", { class: "tt" }, el("div", { class: "tt-title" }, `${MONTHS_LONG[m]} ${years[k]}`),
+        el("div", { class: "tt-row" }, el("b", {}, `${v} %`), el("span", {}, tr("dt.cov.tip")))) };
+      (window.echarts.getInstanceByDom(node) || createChart(node)).setOption(o, true);
+    }
+  };
+  const node = el("div", { class: "coverage" }, el("div", { class: "controls" }, segmented(tr("dt.cov.what"), KINDS.map((k) => ({ value: k, label: tr(`dt.cov.${k}`) })), "t_max", draw)),
+    ...charts.map(({ name, node: chart }) => el("div", { class: "coverage-one", dataset: { chartHost: "" } }, el("h3", {}, name), chart)));
+  return { node, draw: () => draw("t_max") };
+}
+
 export async function render(root, meta, { entering }) {
   const ti = getTimeIndex();
   const years = (ti.n / 365.25).toFixed(0);
+  const coverage = await loadJSON("coverage.json");
 
   const doc = el("div", { class: "doc" });
   root.append(doc);
@@ -58,6 +89,17 @@ export async function render(root, meta, { entering }) {
       el("li", {}, el("strong", {}, tr("dt.source.baseline")), tr("dt.source.baselineText", { a: meta.baseline[0], b: meta.baseline[1] })),
       el("li", {}, el("strong", {}, tr("dt.source.update")), tr("dt.source.updateText")))));
 
+  const calendar = coverageCalendar(coverage, ti.year[0]);
+  doc.append(topic("thermometer-warmer", tr("dt.meas.title"),
+    el("p", {}, tr("dt.meas.lead")),
+    el("ul", {},
+      el("li", {}, el("strong", {}, tr("dt.meas.airports")), tr("dt.meas.airportsText", { n: fmtInt(coverage.readings) }),
+        el("a", { href: "https://www.ncei.noaa.gov/products/global-historical-climatology-network-hourly", rel: "noopener" }, tr("dt.meas.airportsLink")), tr("dt.meas.airportsAfter")),
+      el("li", {}, el("strong", {}, tr("dt.meas.gauge")), tr("dt.meas.gaugeText"), tr("dt.meas.gaugeSource"))),
+    el("p", {}, tr("dt.meas.gaps")),
+    calendar.node));
+  calendar.draw();
+
   doc.append(topic("windsock", tr("dt.now.title"),
     el("p", {}, tr("dt.now.obsBefore"),
       el("a", { href: "https://mesonet.agron.iastate.edu/", rel: "noopener" }, "Iowa Environmental Mesonet"),
@@ -82,8 +124,8 @@ export async function render(root, meta, { entering }) {
   const heads = ["variable", "unit", "category", "daily", "resample", "desc"].map((k) => tr(`dt.col.${k}`));
   table.append(el("thead", {}, el("tr", {}, ...heads.map((h) => el("th", { scope: "col" }, h)))));
   const tbody = el("tbody");
-  for (const v of meta.variables) {
-    const calc = v.agg === "derived" ? tr("dt.calc.derived", { formula: v.formula || tr("dt.calc.astro") })
+  for (const v of meta.all) {
+    const calc = v.agg === "measured" ? v.agg_text : v.agg === "derived" ? tr("dt.calc.derived", { formula: v.formula || tr("dt.calc.astro") })
       : tr("dt.calc.hourly", { agg: v.agg_text, source: v.source });
     const row = el("tr", { dataset: { q: `${v.name} ${v.id} ${v.desc} ${meta.catById[v.category].name}`.toLowerCase() } },
       el("td", { style: "white-space:normal;min-width:180px" }, v.name, el("br"), el("code", { class: "muted small" }, v.id)),
@@ -102,13 +144,13 @@ export async function render(root, meta, { entering }) {
     const q = search.value.trim().toLowerCase();
     [...tbody.rows].forEach((row, k) => { row.hidden = q ? !row.dataset.q.includes(q) : !all && k >= FIRST_ROWS; });
     more.hidden = Boolean(q);
-    more.textContent = all ? tr("dt.vars.less") : tr("dt.vars.more", { n: meta.variables.length });
+    more.textContent = all ? tr("dt.vars.less") : tr("dt.vars.more", { n: meta.all.length });
     more.setAttribute("aria-expanded", String(all));
   };
   more.addEventListener("click", () => { all = !all; paint(); });
   search.addEventListener("input", paint);
   paint();
-  const wide = topic("thermometer", tr("dt.vars.title"), el("p", {}, tr("dt.vars.lead", { n: meta.variables.length })), search,
+  const wide = topic("thermometer", tr("dt.vars.title"), el("p", {}, tr("dt.vars.lead", { n: meta.variables.length, measured: meta.measured.length })), search,
     el("div", { class: "table-view" }, el("div", { class: "table-scroll" }, table)), el("div", { class: "doc-more" }, more),
     el("p", { class: "small muted" }, tr("dt.timeNote")));
   wide.classList.add("doc-wide");
@@ -123,6 +165,9 @@ export async function render(root, meta, { entering }) {
     el("ul", {},
       el("li", {}, el("a", { href: siteUrl("data/clima_scz_diario.csv"), download: "" }, "clima_scz_diario.csv"),
         tr("dt.dl.csv", { n: meta.variables.length, rows: fmtInt(ti.n) })),
+      el("li", {}, el("a", { href: siteUrl("data/clima_scz_aeropuertos.csv"), download: "" }, "clima_scz_aeropuertos.csv"), tr("dt.dl.airports")),
+      el("li", {}, tr("dt.dl.hourlyBefore"), el("a", { href: "https://github.com/Duranishhh/clima-scz/tree/main/data/airports", rel: "noopener" }, tr("dt.dl.hourlyLink")),
+        tr("dt.dl.hourlyMid"), el("a", { href: "https://github.com/Duranishhh/clima-scz/blob/main/data/ine_santa_cruz.csv", rel: "noopener" }, "ine_santa_cruz.csv"), tr("dt.dl.hourlyAfter")),
       el("li", {}, tr("dt.dl.chartsBefore"), el("em", {}, tr("foot.csv")), tr("dt.dl.chartsAfter")),
       el("li", {}, tr("dt.dl.codeBefore"),
         el("a", { href: "https://github.com/Duranishhh/clima-scz", rel: "noopener" }, "GitHub"), tr("dt.dl.codeAfter")))));

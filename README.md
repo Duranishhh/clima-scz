@@ -43,11 +43,11 @@ Las cifras de cada tema se recalculan solas con cada actualización y están en 
 | Sección | Para qué |
 |---|---|
 | **Inicio** | Un mapa de la ciudad que muestra de dónde vienen los datos, el tiempo medido ahora en los aeropuertos y el pronóstico, las cifras clave, la curva histórica de cualquier variable, las barras del clima, la huella de cada día y el viento |
-| **Explorar** | Las 57 variables en un solo gráfico: varias a la vez, cada una dibujada como quieras (línea, área, barras, puntos, escalones), diaria, semanal, mensual o anual, como valores o como anomalías |
+| **Explorar** | Las 57 variables de ERA5 y las 10 medidas en los aeropuertos, en un solo gráfico: varias a la vez, cada una dibujada como quieras (línea, área, barras, puntos, escalones), diaria, semanal, mensual o anual, como valores o como anomalías |
 | **Laboratorio** | Comparar años, matriz de correlación, dispersión, distribución, umbrales y rachas, calendario, ciclo diario y rosa de vientos |
-| **Tu día** | El tiempo que hizo en cualquier fecha desde 1979 (un cumpleaños, por ejemplo): cómo se compara con la misma fecha de cada año, si entró un surazo, cuánto cambió el clima desde entonces y una tarjeta para descargar o compartir |
+| **Tu día** | El tiempo que hizo en cualquier fecha desde 1979 (un cumpleaños, por ejemplo): cómo se compara con la misma fecha de cada año, qué marcaron los aeropuertos hora por hora, si hubo humo, lluvia o tormenta, si entró un surazo, cuánto cambió el clima desde entonces y una tarjeta para descargar o compartir |
 | **Análisis** | Ocho capítulos: calentamiento, lluvia, surazos, viento, sol, suelo, una comparación con lo medido y el humo que anotan los aeropuertos |
-| **Datos** | Fuente, decisiones, limitaciones, cómo se calcula cada variable y descarga completa en CSV |
+| **Datos** | Fuentes, decisiones, limitaciones, un calendario de los días con y sin mediciones, cómo se calcula cada variable y descarga completa en CSV |
 
 Cada gráfico se puede descargar como imagen, con su título, su leyenda y la fuente; en Explorar y en el Laboratorio, también sus datos en CSV. Cada vista se puede compartir con su link. El portal está en español e inglés, en tema claro y oscuro, y cambia de uno a otro sin recargar.
 
@@ -59,6 +59,10 @@ Cada gráfico se puede descargar como imagen, con su título, su leyenda y la fu
 flowchart LR
     A[Open-Meteo<br/>ERA5 / ERA5-Land<br/>datos horarios] -->|cada mañana,<br/>últimos 14 días| B[pipeline/update.py<br/>agrega a diario<br/>y valida]
     B --> C[(data/daily.csv<br/>versionado en git)]
+    H[NOAA GHCNh<br/>reportes horarios de<br/>los dos aeropuertos] -->|cada mañana,<br/>el año en curso| I[pipeline/airports.py<br/>limpia y pasa<br/>a hora local]
+    I --> J[(data/airports/<br/>un CSV por año)]
+    J --> D
+    J --> E
     C --> D[pipeline/build_web.py<br/>un JSON por variable]
     C --> E[analysis/compute.py<br/>cifras del análisis]
     D --> F[GitHub Pages<br/>sitio estático]
