@@ -102,6 +102,7 @@ export async function render(root, meta) {
   el("div", { class: "findings" },
     finding("thermometer-warmer", `${fmtSigned(tm.total, 1)} °C`, tr("an.find.temp", { a: tm.from, b: tm.to })),
     finding("starry-night", `${N(ex.first_decade.tn90p, 0)} → ${N(ex.last_decade.tn90p, 0)}`, tr("an.find.nights", { a: ex.first_label, b: ex.last_label })),
+    finding("clear-day", `${N(a.hot_days.first.mean, 0)} → ${N(a.hot_days.last.mean, 0)}`, tr("an.find.hot", { limit: a.hot_days.limit, a: a.hot_days.first, b: a.hot_days.last })),
     finding("raindrops", tr("an.find.rain", { dir: direction(gauge.gauge_trend) }), tr("an.find.rainLabel", { a: gauge.from, b: gauge.to })),
     finding("wind", tr("an.find.surazos", { n: N(S.mean_per_year, 0) }), tr("an.find.surazosLabel", { season: surazoSeason })),
     finding("smoke", tr("an.find.smoke", { hours: fmtInt(a.smoke.top[0].hours) }), tr("an.find.smokeLabel", { year: a.smoke.top[0].year }))),
@@ -123,6 +124,9 @@ export async function render(root, meta) {
       [legendLine(t.series[0], tr("an.ch1.annualMean")), legendLine(t.text2, tr("trend"), true)]);
     const c2 = chartCard(tr("an.ch1.c2.title"), tr("an.ch1.c2.sub", { base }), 280,
       [legendRect(t.series[1], tr("an.ch1.warmNights")), legendLine(t.text2, tr("trend"), true)]);
+    const H = a.hot_days; // measured: a fixed limit makes no sense with ERA5's cooler highs
+    const c3 = chartCard(tr("an.ch1.c3.title", { limit: H.limit }), tr("an.ch1.c3.sub"), 270,
+      [legendRect(t.series[5], tr("an.ch1.hotDays")), legendLine(t.text2, tr("trend"), true)]);
     art.append(chapter("calor", tr("an.chapter", { n: 1 }), tr("an.ch1.title", { warming: tm.significant && tm.per_decade > 0 }),
       passage({ left: "helado" }, p(tr("an.ch1.p1", { trend: trendText(tm, "°C", "rose"), from: tm.from, to: tm.to, sig: tm.significant, total: fmtSigned(tm.total, 1),
         warmer: decades.every((d, k) => k === 0 || d.t_mean > decades[k - 1].t_mean),
@@ -135,8 +139,12 @@ export async function render(root, meta) {
         vv ? tr("an.ch1.txCheck", { from: vv.t_max.trend.year[0], agree: agree(vv.t_max) }) : ""),
       p(tr("an.ch1.p3", { base, first: ex.first_label, last: ex.last_label, warm0: N(ex.first_decade.tn90p, 0), warm1: N(ex.last_decade.tn90p, 0),
         cold0: N(ex.first_decade.tn10p, 0), cold1: N(ex.last_decade.tn10p, 0), hot0: N(ex.first_decade.tx90p, 0), hot1: N(ex.last_decade.tx90p, 0) })),
-      c2.card)));
+      c2.card),
+      passage({ left: "termometro" }, p(tr("an.ch1.hot", { limit: H.limit, a: H.first, first: N(H.first.mean, 0), b: H.last, last: N(H.last.mean, 0), year: H.max.year, days: H.max.days })),
+        c3.card)));
     draws.push(() => {
+      barsWithTrend(c3.node, t, H.year, H.days, H.trend, t.series[5], "", 0, tr("an.ch1.hotLower", { limit: H.limit }));
+      c3.card.append(chartFooter({ note: tr("an.ch7.source"), onTable: () => tableView([tr("col.year"), tr("an.ch1.col.hotMeasured", { limit: H.limit })], H.year.map((y, k) => [String(y), String(H.days[k])])) }));
       const ch = createChart(c1.node);
       const o = baseOption(t);
       const yrs = W.annual.year;
@@ -180,7 +188,7 @@ export async function render(root, meta) {
       c2.card),
       passage({ right: "rana" }, p(tr("an.ch2.p4", { wetYear: years[0][1], wetTotal: fmtInt(years[0][0]), dryYear: years.at(-1)[1], dryTotal: fmtInt(years.at(-1)[0]) }),
         R.onset.median_doy ? tr("an.ch2.onset", { date: fmtDayMonth(Date.UTC(2001, 0, R.onset.median_doy)) }) : ""),
-      p(tr("an.ch2.use")),
+      p(tr("an.ch2.use"), " ", el("a", { href: "#/explorar?v=p_sum.b.0,vv_p_sum.p.1&r=mes&p=all" }, tr("an.ch2.try")), "."),
       el("p", { class: "note" }, tr("an.ch2.correction")))));
     draws.push(() => {
       const ch = createChart(c1.node);
@@ -388,7 +396,7 @@ export async function render(root, meta) {
       passage({ right: "antena", left: "lupa" },
         et.break.significant && et.segments ? p(tr("an.ch7.p4", { ...perDecade(et.trend), year: et.break.year, jump: N(Math.abs(et.break.jump), 1), lower: et.break.jump < 0,
           between: N(Math.abs(a.validation.between_airports.t_max.break.jump), 1),
-          before: perDecade(et.segments[0]), after: perDecade(et.segments[1]) })) : null,
+          before: perDecade(et.segments[0]), after: perDecade(et.segments[1]) }), " ", el("a", { href: "#/explorar?v=t_max.l.5,vv_t_max.l.1,et_t_max.l.2&r=anio&p=all" }, tr("an.ch7.try")), ".") : null,
         c2.card,
         p(tr("an.ch7.rain", { r: N(gauge.r_monthly, 2), less: N(100 * (1 - gauge.ratio), 0) })),
         el("p", { class: "note" }, tr("an.ch7.correction")))));

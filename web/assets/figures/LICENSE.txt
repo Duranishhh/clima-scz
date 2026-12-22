@@ -9,6 +9,8 @@ ventilador.json   "Electric fan" by Abdul Latif,
                   https://lottiefiles.com/animations/electric-fan-z7AOSxUN8S
 buho.json         "owls" by baba g,
                   https://lottiefiles.com/animations/owls-RLGmtALdE8
+termometro.json   "Temperature" by TheSub,
+                  https://lottiefiles.com/free-animation/temperature-M5Up0pQQie
 nube.json         "rain" by salvatore jotto piccinato,
                   https://lottiefiles.com/animations/rain-T98653dTeD
 botas.json        "Rainboots splashing in a puddle" by Anna Plebanek,

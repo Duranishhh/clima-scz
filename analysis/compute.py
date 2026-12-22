@@ -310,15 +310,34 @@ def soil(d, full_years, baseline):
     }
 
 
-def smoke(last_year):
+def hot_days(viru, limit=35):
+    """
+    Days the thermometer of Viru Viru reached 35 °C.
+
+    A fixed limit only makes sense with a real thermometer: ERA5's highs run
+    more than a degree lower. Years with less than 90% of the days are left out
+    at the start of the record.
+    """
+    t = viru["t_max"]
+    valid = t.notna().groupby(t.index.year).mean()
+    first = int(valid.index[(valid >= 0.9) & (valid.index >= 1985)][0])
+    n = (t >= limit).groupby(t.index.year).sum().loc[first:]
+    return {
+        "limit": limit, "year": [int(y) for y in n.index], "days": [int(v) for v in n],
+        "first": {"from": int(n.index[0]), "to": int(n.index[9]), "mean": r(n.iloc[:10].mean(), 1)},
+        "last": {"from": int(n.index[-10]), "to": int(n.index[-1]), "mean": r(n.iloc[-10:].mean(), 1)},
+        "max": {"year": int(n.idxmax()), "days": int(n.max())}, "trend": trend(n.index, n),
+    }
+
+
+def smoke(hourly, viru):
     """
     Dense smoke at Viru Viru, as its observers noted it hour by hour.
 
     ERA5 has no smoke. Only smoke with visibility of 5 km or less is counted:
     the criterion for noting it changed in 1993 (see pipeline/airports.py).
     """
-    hourly = airports.load(last=last_year)
-    d = airports.daily(hourly, "SLVR").loc["1985":str(last_year)]  # 1984 is not a whole year
+    d = viru.loc["1985":]  # 1984 is not a whole year
     hours = d["smoke"].groupby(d.index.year).sum()
     month = d["smoke"].groupby([d.index.year, d.index.month]).sum().unstack()
     normal = month.mean()
@@ -356,6 +375,8 @@ def main():
     full_years = [y for y in sorted(d.index.year.unique())
                   if (d.index.year == y).sum() >= (366 if pd.Timestamp(y, 12, 31).is_leap_year else 365)]
     baseline = config.BASELINE
+    hourly = airports.load(last=full_years[-1])
+    viru = airports.daily(hourly, "SLVR")
 
     out = {
         "generated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
@@ -368,7 +389,8 @@ def main():
         "wind": wind(d, full_years),
         "sun": sun(d, baseline),
         "soil": soil(d, full_years, baseline),
-        "smoke": smoke(full_years[-1]),
+        "hot_days": hot_days(viru),
+        "smoke": smoke(hourly, viru),
     }
     if VALIDATION.exists():
         out["validation"] = json.loads(VALIDATION.read_text(encoding="utf-8"))

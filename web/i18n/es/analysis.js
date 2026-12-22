@@ -42,6 +42,7 @@ export default {
     + "se llaman \"significativas\" cuando p < 0,05.",
   "an.find.temp": ({ a, b }) => `cambio de la temperatura media, ${a}–${b}`,
   "an.find.nights": ({ a, b }) => `noches cálidas por año (${a} frente a ${b})`,
+  "an.find.hot": ({ limit, a, b }) => `días de ${limit} °C o más por año, medidos en Viru Viru (${a.from}–${a.to} frente a ${b.from}–${b.to})`,
   "an.find.rain": ({ dir }) => ({ flat: "Sin cambio claro", up: "Llueve más", down: "Llueve menos" })[dir],
   "an.find.rainLabel": ({ a, b }) => `en el pluviómetro oficial de la ciudad, ${a}–${b}`,
   "an.find.surazos": ({ n }) => `${n} por año`,
@@ -90,6 +91,14 @@ export default {
   "an.ch1.col.min": "Mínima media (°C)",
   "an.ch1.col.cold": "Noches frías",
   "an.ch1.col.hot": "Días muy calurosos",
+  "an.ch1.c3.title": ({ limit }) => `Días de ${limit} °C o más en Viru Viru`,
+  "an.ch1.c3.sub": "Cuántos días al año el termómetro del aeropuerto llegó a esa temperatura.",
+  "an.ch1.hotDays": "Días por año",
+  "an.ch1.hotLower": ({ limit }) => `días de ${limit} °C o más`,
+  "an.ch1.col.hotMeasured": ({ limit }) => `Días de ${limit} °C o más`,
+  "an.ch1.hot": ({ limit, a, first, b, last, year, days }) =>
+    `Con un termómetro real se puede contar de otra forma: los días en que Viru Viru llegó a ${limit} °C. `
+    + `Entre ${a.from} y ${a.to} fueron ${first} por año en promedio; entre ${b.from} y ${b.to}, ${last}. El récord es ${year}, con ${days}.`,
 
   // ---------------------------------------------------------------- 2. rain
   "an.ch2.title": "La lluvia: mucha, pero concentrada",
@@ -117,6 +126,7 @@ export default {
   "an.ch2.onset": ({ date }) => `Según ERA5, las lluvias regulares empiezan, en mediana, alrededor del ${date}.`,
   "an.ch2.use": "ERA5 no ve bien las tormentas de pocos kilómetros, que aquí dejan buena parte del agua. "
     + "Sirve para saber qué días y qué épocas fueron lluviosos; para cantidades y tendencias, conviene el pluviómetro.",
+  "an.ch2.try": "Compara mes a mes ERA5 y el pluviómetro de Viru Viru en Explorar",
   "an.ch2.correction": "Corrección, diciembre de 2026: este capítulo decía que llueve cada vez menos, según ERA5. "
     + "Al compararlo con el pluviómetro oficial se vio que esa baja no está confirmada.",
   "an.ch2.col.era5": "ERA5 (mm)",
@@ -249,6 +259,7 @@ export default {
   "an.ch7.rain": ({ r, less }) =>
     `La lluvia es la excepción: frente al pluviómetro oficial, la correlación mensual es de ${r} y ERA5 da un ${less} % menos de agua (capítulo 2). `
     + "Y como el reanálisis suaviza las máximas, los umbrales de calor y frío del portal son relativos a cada fecha (percentiles) y no valores fijos como \"35 °C\".",
+  "an.ch7.try": "Compáralos tú en Explorar",
   "an.ch7.correction": "Corrección, diciembre de 2026: este capítulo usaba solo El Trompillo y concluía que ERA5 exagera el calentamiento de las máximas. "
     + "Al sumar Viru Viru se vio que la diferencia viene de esa estación, no de ERA5.",
   "an.ch7.tip": ({ n }) => `Viru Viru (${n} días)`,

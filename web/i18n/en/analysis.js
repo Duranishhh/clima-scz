@@ -44,6 +44,7 @@ export default {
     + "a trend is called \"statistically significant\" when p < 0.05.",
   "an.find.temp": ({ a, b }) => `change in mean temperature, ${a}–${b}`,
   "an.find.nights": ({ a, b }) => `warm nights per year (${a} vs. ${b})`,
+  "an.find.hot": ({ limit, a, b }) => `days of ${limit} °C or more a year, measured at Viru Viru (${a.from}–${a.to} vs. ${b.from}–${b.to})`,
   "an.find.rain": ({ dir }) => ({ flat: "No clear change", up: "More rain", down: "Less rain" })[dir],
   "an.find.rainLabel": ({ a, b }) => `in the city's official rain gauge, ${a}–${b}`,
   "an.find.surazos": ({ n }) => `${n} a year`,
@@ -91,6 +92,14 @@ export default {
   "an.ch1.col.min": "Mean minimum (°C)",
   "an.ch1.col.cold": "Cold nights",
   "an.ch1.col.hot": "Very hot days",
+  "an.ch1.c3.title": ({ limit }) => `Days of ${limit} °C or more at Viru Viru`,
+  "an.ch1.c3.sub": "How many days a year the airport's thermometer reached that temperature.",
+  "an.ch1.hotDays": "Days per year",
+  "an.ch1.hotLower": ({ limit }) => `days of ${limit} °C or more`,
+  "an.ch1.col.hotMeasured": ({ limit }) => `Days of ${limit} °C or more`,
+  "an.ch1.hot": ({ limit, a, first, b, last, year, days }) =>
+    `With a real thermometer there is another way to count: the days Viru Viru reached ${limit} °C. `
+    + `From ${a.from} to ${a.to} there were ${first} a year on average; from ${b.from} to ${b.to}, ${last}. The record is ${year}, with ${days}.`,
 
   // ---------------------------------------------------------------- 2. rain
   "an.ch2.title": "Rain: plentiful, but concentrated",
@@ -118,6 +127,7 @@ export default {
   "an.ch2.onset": ({ date }) => `According to ERA5, the median start of the regular rains is around ${date}.`,
   "an.ch2.use": "ERA5 does not see storms a few kilometres across well, and here they bring much of the water. "
     + "It is good for telling which days and seasons were rainy; for amounts and trends, the gauge is the better guide.",
+  "an.ch2.try": "Compare ERA5 and the Viru Viru gauge month by month in Explore",
   "an.ch2.correction": "Correction, December 2026: this chapter said that it rains less and less, according to ERA5. "
     + "Comparing it with the official gauge showed that this decline is not confirmed.",
   "an.ch2.col.era5": "ERA5 (mm)",
@@ -251,6 +261,7 @@ export default {
   "an.ch7.rain": ({ r, less }) =>
     `Rain is the exception: against the official gauge, the monthly correlation is ${r} and ERA5 gives ${less}% less water (chapter 2). `
     + "And because the reanalysis smooths out the highs, the portal's heat and cold thresholds are relative to each date (percentiles) rather than fixed values such as \"35 °C\".",
+  "an.ch7.try": "Compare them yourself in Explore",
   "an.ch7.correction": "Correction, December 2026: this chapter used only El Trompillo and concluded that ERA5 exaggerates the warming of daily highs. "
     + "Adding Viru Viru showed that the difference comes from that station, not from ERA5.",
   "an.ch7.tip": ({ n }) => `Viru Viru (${n} days)`,

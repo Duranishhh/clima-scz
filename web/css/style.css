@@ -539,7 +539,12 @@ input[type="number"] { width: 120px; }
 .finding strong { display: block; font: 500 1.65rem/1.1 var(--font-display); letter-spacing: -0.04em; margin-bottom: 6px; }
 .finding span { color: var(--text-2); font-size: 0.86rem; }
 .finding:nth-child(1) strong { color: var(--s2); } .finding:nth-child(2) strong { color: var(--s3); }
-.finding:nth-child(3) strong { color: var(--s1); } .finding:nth-child(4) strong { color: var(--s5); } .finding:nth-child(5) strong { color: var(--text-2); }
+.finding:nth-child(3) strong { color: var(--s1); } .finding:nth-child(4) strong { color: var(--s5); }
+/* the analysis has six: warmth, nights, hot days, rain, surazos and smoke */
+.article .findings { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 760px) { .article .findings { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.article .finding:nth-child(3) strong { color: var(--s6); } .article .finding:nth-child(4) strong { color: var(--s1); }
+.article .finding:nth-child(5) strong { color: var(--s5); } .article .finding:nth-child(6) strong { color: var(--text-2); }
 .toc { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; font-size: 0.88rem; }
 .toc a { text-decoration: none; color: var(--text-2); background: var(--surface); border: 1px solid var(--border); padding: 6px 12px; border-radius: 999px; }
 .toc a:hover { color: var(--text); border-color: var(--border-strong); }
