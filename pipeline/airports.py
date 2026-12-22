@@ -39,6 +39,7 @@ MAX_RAIN = 250        # mm in a day; the few larger figures in the archive are t
 FAR = 10              # km: the reports write "10 km or more" as 9999, whatever the real distance
 
 # Readings NOAA marks as suspect or erroneous; letters are failed automatic checks.
+# A suspect one can still be true: see fits_its_neighbours().
 BAD_CODES = set("2367") | set("abcdefhiklmnoprstuvwxz")
 
 WX_COLUMNS = [f"pres_wx_{kind}{k}" for kind in ("MW", "AU", "AW") for k in (1, 2, 3)]
@@ -57,6 +58,22 @@ def fetch_year(station, year):
 
 
 # ------------------------------------------------------------------ cleaning
+def fits_its_neighbours(t, time, step=5, hours=3):
+    """
+    Whether each temperature is close to both the reading before and the one after.
+
+    NOAA marks as suspect whatever is rare for the place. Most of it are typing
+    errors (2 °C between 24 and 28), but the true records are marked too: the
+    whole afternoon of 22 October 2023, the hottest ever measured here (41.3 °C).
+    Those rise and fall little by little with the readings around them.
+    """
+    s = pd.DataFrame({"t": t, "time": time}).dropna(subset=["t"]).sort_values("time", kind="stable")
+    apart = lambda k: (s["t"] - s["t"].shift(k)).abs().where((s["time"] - s["time"].shift(k)).abs() <= pd.Timedelta(hours=hours))
+    before, after = apart(1), apart(-1)
+    fits = (before.fillna(after) < step) & (after.fillna(before) < step)   # at the ends of the day one of them can be missing
+    return fits.reindex(t.index, fill_value=False)
+
+
 def drop_spikes(t, time, jump=8, hours=3):
     """
     Blank single temperatures that leap away from both neighbours and come back.
@@ -107,7 +124,8 @@ def clean(raw, station):
     num = lambda c: pd.to_numeric(raw[c], errors="coerce")
     df = pd.DataFrame({"time": pd.to_datetime(raw["DATE"]) + UTC_OFFSET})
     t = num("temperature")
-    ok = t.between(-5, 48) & ~raw["temperature_Quality_Code"].fillna("").astype(str).isin(BAD_CODES)
+    suspect = raw["temperature_Quality_Code"].fillna("").astype(str).isin(BAD_CODES)
+    ok = t.between(-5, 48) & (~suspect | fits_its_neighbours(t, df["time"]))
     df["t"] = drop_spikes(t.where(ok), df["time"])
     df["rh"] = num("relative_humidity").where(lambda x: x.between(1, 100)).where(df["t"].notna())
     df["wd"] = num("wind_direction").where(lambda x: x.between(0, 360))
