@@ -33,6 +33,7 @@ CATEGORIES = [
     {"id": "suelo", "name": "Suelo"},
     {"id": "agro", "name": "Agua y agro"},
     {"id": "atmosfera", "name": "Atmósfera"},
+    {"id": "aeropuertos", "name": "Medido en los aeropuertos"},
 ]
 
 
@@ -209,6 +210,36 @@ DIURNAL = {
 }
 
 
+# Measured at the airports (pipeline/airports.py): the same kind of entry, plus
+# the airport and its daily value. Days without a reading are gaps, never zeros.
+def measured(id, station, value, name, unit, decimals, desc, resample="mean"):
+    return v(id, name, unit, "aeropuertos", None, "measured", decimals, None, desc, resample) | {"station": station, "value": value}
+
+
+_GAP = " Sin datos de 2009 a 2018 y en otros tramos cortos: la cantidad no llegó al archivo."
+_SMOKE = "Horas del día en que el observador anotó humo con visibilidad de 5 km o menos."
+MEASURED = [
+    measured("vv_t_max", "SLVR", "t_max", "Máxima medida en Viru Viru", "°C", 1,
+             "La lectura horaria más alta del termómetro del aeropuerto Viru Viru, desde julio de 1984."),
+    measured("vv_t_min", "SLVR", "t_min", "Mínima medida en Viru Viru", "°C", 1,
+             "La lectura horaria más baja del termómetro del aeropuerto Viru Viru."),
+    measured("vv_t_mean", "SLVR", "t_mean", "Media medida en Viru Viru", "°C", 1,
+             "Promedio de las lecturas horarias del día en Viru Viru, si hay al menos 20 de las 24."),
+    measured("vv_rh_mean", "SLVR", "rh_mean", "Humedad medida en Viru Viru", "%", 0,
+             "Promedio de la humedad relativa horaria del día en Viru Viru, si hay al menos 20 de las 24 lecturas."),
+    measured("vv_p_sum", "SLVR", "rain", "Lluvia medida en Viru Viru", "mm", 1,
+             "Lluvia del pluviómetro de Viru Viru, de las 8 de la mañana de ese día a las 8 del siguiente." + _GAP, "sum"),
+    measured("vv_smoke", "SLVR", "smoke", "Horas de humo denso en Viru Viru", "h", 0, _SMOKE, "sum"),
+    measured("vv_fog", "SLVR", "fog", "Horas de niebla en Viru Viru", "h", 0,
+             "Horas del día en que el observador anotó niebla (visibilidad menor a 1 km).", "sum"),
+    measured("vv_storm", "SLVR", "storm", "Horas de tormenta en Viru Viru", "h", 0,
+             "Horas del día en que el observador anotó una tormenta eléctrica en el aeropuerto.", "sum"),
+    measured("et_t_max", "SLET", "t_max", "Máxima medida en El Trompillo", "°C", 1,
+             "La lectura horaria más alta del termómetro del aeropuerto El Trompillo. Tiene un salto hacia 2002 que no viene del clima (capítulo 7 del Análisis)."),
+    measured("et_p_sum", "SLET", "rain", "Lluvia medida en El Trompillo", "mm", 1,
+             "Lluvia del pluviómetro de El Trompillo, de las 8 de la mañana de ese día a las 8 del siguiente." + _GAP, "sum"),
+]
+
 # --------------------------------------------------------------------------
 # English (served at /clima-scz/en/). Kept next to the Spanish catalog so a new
 # variable gets both; build_web falls back to Spanish if one is missing.
@@ -216,6 +247,7 @@ DIURNAL = {
 CATEGORY_EN = {
     "temperatura": "Temperature", "humedad": "Humidity", "lluvia": "Rain", "viento": "Wind", "presion": "Pressure",
     "nubes": "Clouds", "sol": "Sun and radiation", "suelo": "Soil", "agro": "Water and farming", "atmosfera": "Atmosphere",
+    "aeropuertos": "Measured at the airports",
 }
 
 VARIABLE_EN = {
@@ -276,6 +308,19 @@ VARIABLE_EN = {
     "lw_mean": ("Leaf wetness probability", "Chance that leaves are wet from rain or dew. Used to anticipate crop diseases."),
     "blh_mean": ("Mean boundary layer height", "Thickness of the air layer in contact with the ground, where heat and pollution mix. A shallow layer traps smoke. No data from January to June 2024: Open-Meteo does not have this variable for that period."),
     "blh_max": ("Maximum boundary layer height", "The highest boundary layer height of the day, usually mid-afternoon. No data from January to June 2024: Open-Meteo does not have this variable for that period."),
+}
+
+MEASURED_EN = {
+    "vv_t_max": ("Maximum measured at Viru Viru", "The highest hourly reading of the thermometer at Viru Viru airport, since July 1984."),
+    "vv_t_min": ("Minimum measured at Viru Viru", "The lowest hourly reading of the thermometer at Viru Viru airport."),
+    "vv_t_mean": ("Mean measured at Viru Viru", "Average of the day's hourly readings at Viru Viru, if there are at least 20 of the 24."),
+    "vv_rh_mean": ("Humidity measured at Viru Viru", "Average hourly relative humidity of the day at Viru Viru, if there are at least 20 of the 24 readings."),
+    "vv_p_sum": ("Rain measured at Viru Viru", "Rain in the Viru Viru gauge from 8 a.m. of that day to 8 a.m. of the next. No data from 2009 to 2018 and in other short stretches: the amounts did not reach the archive."),
+    "vv_smoke": ("Hours of dense smoke at Viru Viru", "Hours of the day in which the observer noted smoke with visibility of 5 km or less."),
+    "vv_fog": ("Hours of fog at Viru Viru", "Hours of the day in which the observer noted fog (visibility under 1 km)."),
+    "vv_storm": ("Hours of storm at Viru Viru", "Hours of the day in which the observer noted a thunderstorm at the airport."),
+    "et_t_max": ("Maximum measured at El Trompillo", "The highest hourly reading of the thermometer at El Trompillo airport. It has a step around 2002 that does not come from the climate (chapter 7 of the Analysis)."),
+    "et_p_sum": ("Rain measured at El Trompillo", "Rain in the El Trompillo gauge from 8 a.m. of that day to 8 a.m. of the next. No data from 2009 to 2018 and in other short stretches: the amounts did not reach the archive."),
 }
 
 DIURNAL_EN = {

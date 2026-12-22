@@ -4,7 +4,8 @@ Generate the static data files the portal loads (web/data/).
 The portal never downloads the whole dataset at once. Each variable is its own
 small JSON array (one value per day, the date implied by its position), and
 the browser fetches only the variables a chart needs. Everything heavier
-(daily cycle, wind rose) is precomputed here into a few kilobytes.
+(daily cycle, wind rose) is precomputed here into a few kilobytes. The hourly
+readings of the airports go in one small file per month: a page shows one day.
 
     python -m pipeline.build_web
 """
@@ -17,9 +18,9 @@ from datetime import datetime, timezone
 import numpy as np
 import pandas as pd
 
-from pipeline import config
+from pipeline import airports, config
 from pipeline.build_daily import SPEED_BINS
-from pipeline.catalog import CATEGORIES, CATEGORY_EN, DIURNAL, DIURNAL_EN, VARIABLE_EN, VARIABLES
+from pipeline.catalog import CATEGORIES, CATEGORY_EN, DIURNAL, DIURNAL_EN, MEASURED, MEASURED_EN, VARIABLE_EN, VARIABLES
 
 AGG_TEXT = {
     "mean": "Promedio de los 24 valores horarios",
@@ -31,6 +32,7 @@ AGG_TEXT = {
     "wet_hours": "Cantidad de horas con al menos 0,1 mm",
     "vector_dir": "Media vectorial de la dirección horaria, ponderada por la velocidad",
     "derived": "Calculada a partir de otras variables diarias",
+    "measured": "Medida: lecturas y anotaciones horarias del aeropuerto",
 }
 AGG_TEXT_EN = {
     "mean": "Average of the 24 hourly values",
@@ -42,6 +44,7 @@ AGG_TEXT_EN = {
     "wet_hours": "Number of hours with at least 0.1 mm",
     "vector_dir": "Speed-weighted vector mean of the hourly direction",
     "derived": "Computed from other daily variables",
+    "measured": "Measured: the airport's hourly readings and notes",
 }
 
 
@@ -111,6 +114,45 @@ def build_english_shell():
     print(f"[OK] web/en/index.html ({len(SHELL_EN) - len(missing)} shell texts translated)")
 
 
+def variable_meta(var, english):
+    """What the portal needs to know of a variable, in both languages."""
+    name_en, desc_en = english.get(var["id"], (var["name"], var["desc"]))
+    return {k: var[k] for k in ("id", "name", "unit", "category", "decimals", "desc", "resample", "kind", "source", "formula", "agg")} | {
+        "agg_text": AGG_TEXT[var["agg"]], "name_en": name_en, "desc_en": desc_en, "agg_text_en": AGG_TEXT_EN[var["agg"]]}
+
+
+def build_measured(out, calendar):
+    """The daily values measured at the airports, on the same calendar as the rest. Returns their metadata."""
+    hourly = airports.load()
+    tables = {s: airports.daily(hourly, s).reindex(calendar) for s in airports.STATIONS}
+    meta = []
+    for var in MEASURED:
+        values = tables[var["station"]][var["value"]]
+        (out / "daily" / f"{var['id']}.json").write_text(json_array(values, var["decimals"]), encoding="utf-8")
+        normal = values[str(config.BASELINE[0]):str(config.BASELINE[1])].notna().mean() >= 0.8
+        meta.append(variable_meta(var, MEASURED_EN) | {"station": var["station"], "first": f"{values.first_valid_index():%Y-%m-%d}",
+                                                       "has_normal": bool(normal)})
+    build_hourly(out / "airports", hourly)
+    return meta
+
+
+def build_hourly(folder, hourly):
+    """airports/<year>-<month>.json: {airport: {column: [one value per hour of the month]}}, only the columns with data."""
+    folder.mkdir(parents=True, exist_ok=True)
+    slot = (hourly["time"].dt.day - 1) * 24 + hourly["time"].dt.hour
+    for month, rows in hourly.assign(slot=slot).groupby(hourly["time"].dt.strftime("%Y-%m")):
+        hours = pd.Period(month).days_in_month * 24
+        parts = []
+        for station, r in rows.groupby("station"):
+            table = r.set_index("slot").reindex(range(hours))
+            cols = [f'"wx":"{"|".join(table["wx"].fillna(""))}"']  # letters of each hour, split by the page
+            for c in ("t", "rh", "wd", "ws", "gust", "vis"):
+                if table[c].notna().any():
+                    cols.append(f'"{c}":[{",".join("null" if x != x else f"{x:g}" for x in table[c].to_numpy())}]')
+            parts.append(f'"{station}":{{{",".join(cols)}}}')
+        (folder / f"{month}.json").write_text("{" + ",".join(parts) + "}", encoding="utf-8")
+
+
 def main():
     build_english_shell()
     out = config.WEB_DATA_DIR
@@ -122,6 +164,7 @@ def main():
     for var in VARIABLES:
         (out / "daily" / f"{var['id']}.json").write_text(
             json_array(daily[var["id"]], var["decimals"]), encoding="utf-8")
+    measured = build_measured(out, pd.DatetimeIndex(daily["date"]))
 
     # Daily cycle: {var: [[24 hourly means] x 12 months]}
     diurnal = pd.read_csv(config.DIURNAL_CSV)
@@ -153,15 +196,8 @@ def main():
         "baseline": list(config.BASELINE),
         "updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
         "categories": [c | {"name_en": CATEGORY_EN.get(c["id"], c["name"])} for c in CATEGORIES],
-        "variables": [
-            {k: var[k] for k in ("id", "name", "unit", "category", "decimals", "desc",
-                                 "resample", "kind", "source", "formula")}
-            | {"agg_text": AGG_TEXT[var["agg"]], "agg": var["agg"],
-               "name_en": VARIABLE_EN.get(var["id"], (var["name"], var["desc"]))[0],
-               "desc_en": VARIABLE_EN.get(var["id"], (var["name"], var["desc"]))[1],
-               "agg_text_en": AGG_TEXT_EN[var["agg"]]}
-            for var in VARIABLES
-        ],
+        "variables": [variable_meta(var, VARIABLE_EN) for var in VARIABLES],
+        "measured": measured,
         "diurnal": [{"id": k, "name": n, "name_en": DIURNAL_EN.get(k, n), "unit": u, "decimals": d}
                     for k, (n, u, d) in DIURNAL.items()],
     }

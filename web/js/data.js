@@ -8,7 +8,7 @@ let timeIndex = null;
 
 /** Put the names of the current language in name, desc and agg_text (Spanish where there is no English). */
 export function localizeMeta(meta) {
-  for (const item of [...meta.variables, ...meta.categories, ...meta.diurnal]) {
+  for (const item of [...meta.variables, ...meta.measured, ...meta.categories, ...meta.diurnal]) {
     for (const f of ["name", "desc", "agg_text"]) {
       if (item[f] === undefined) continue;
       item[`${f}_es`] ??= item[f];
@@ -33,7 +33,7 @@ export function getMeta() {
       return r.json();
     }).then((meta) => {
       localizeMeta(meta);
-      meta.byId = Object.fromEntries(meta.variables.map((v) => [v.id, v]));
+      meta.byId = Object.fromEntries([...meta.variables, ...meta.measured].map((v) => [v.id, v]));
       meta.catById = Object.fromEntries(meta.categories.map((c) => [c.id, c]));
       timeIndex = buildTimeIndex(meta.start, meta.n_days);
       return meta;
