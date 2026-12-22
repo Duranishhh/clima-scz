@@ -44,7 +44,8 @@ export default {
     + "a trend is called \"statistically significant\" when p < 0.05.",
   "an.find.temp": ({ a, b }) => `change in mean temperature, ${a}–${b}`,
   "an.find.nights": ({ a, b }) => `warm nights per year (${a} vs. ${b})`,
-  "an.find.rain": ({ a, b, sig }) => `change in annual rainfall, ${a}–${b}${sig ? "" : " (not significant)"}`,
+  "an.find.rain": ({ dir }) => ({ flat: "No clear change", up: "More rain", down: "Less rain" })[dir],
+  "an.find.rainLabel": ({ a, b }) => `in the city's official rain gauge, ${a}–${b}`,
   "an.find.surazos": ({ n }) => `${n} a year`,
   "an.find.surazosLabel": ({ season }) => `surazos (cold southerly surges) on average, mostly ${season}`,
   "an.toc": "Chapters",
@@ -89,36 +90,39 @@ export default {
   "an.ch1.col.hot": "Very hot days",
 
   // ---------------------------------------------------------------- 2. rain
-  "an.ch2.title": ({ drying }) => (drying ? "Rain: concentrated, and growing scarcer" : "Rain: plentiful, but concentrated"),
+  "an.ch2.title": "Rain: plentiful, but concentrated",
   "an.ch2.c1.title": "Rain in each month of a normal year",
-  "an.ch2.c1.sub": ({ base }) => `${base} average. The vertical line runs from the driest 10% of years to the wettest 10%.`,
-  "an.ch2.c2.title": "Rain each year",
-  "an.ch2.c2.sub": ({ base, total }) => `Yearly total. Grey line: ${base} average (${total} mm).`,
-  "an.ch2.annualRain": "Annual rain",
-  "an.ch2.annualRainLower": "annual rain",
-  "an.ch2.p1": ({ total, share, wettest, wetMm, driest, dryMm }) =>
-    `A normal year brings about ${total} mm of rain, but it is not spread evenly: almost two thirds of it (${share}%) falls between November and March. `
-    + `${wettest} is the wettest month (${wetMm} mm) and ${driest} the driest (${dryMm} mm).`,
-  "an.ch2.p2": ({ trend, sig, diff, less, from }) => `Total yearly rainfall ${trend}`
-    + (sig ? `: about ${diff} mm ${less ? "less" : "more"} than in ${from}. ` : ". "),
-  "an.ch2.seasons": ({ dryNormal, dry, wet }) => `Looking at the seasons, the dry season (May–September, ${dryNormal} mm in a normal year) ${dry}, `
-    + `while rain in the rainy season ${wet}. `,
-  "an.ch2.onset": ({ date, trend }) => `The median start of the regular rains is around ${date}, and that onset ${trend}.`,
-  "an.ch2.p3": ({ wetYear, wetTotal, dryYear, dryTotal, recordDate, record, rx1day, spell }) =>
-    `Rainfall varies enormously from one year to the next: ${wetYear} was the wettest (${wetTotal} mm) and ${dryYear} the driest (${dryTotal} mm). `
-    + `The wettest day on record was ${recordDate}, with ${record} mm. `
-    + `Yet the rain on each year's wettest day ${rx1day}, `
-    + `and each year's longest dry spell ${spell}.`,
-  "an.ch2.note": "Rain is the least precise variable in the reanalysis: it depends on storms a few kilometres across that the model cannot resolve, "
-    + "and it is where it agrees least with what the airports measured (chapter 7). The trends in this chapter are indicative.",
-  "an.ch2.normalRain": "Normal rain",
-  "an.ch2.range": "Range",
-  "an.ch2.tipNormal": ({ a, b }) => `normal (${a}–${b} mm)`,
-  "an.ch2.col.normal": "Normal (mm)",
-  "an.ch2.col.p10": "Dry year, p10 (mm)",
-  "an.ch2.col.p90": "Wet year, p90 (mm)",
-  "an.ch2.col.spell": "Longest dry spell (days)",
-  "an.ch2.col.rx1day": "Wettest day (mm)",
+  "an.ch2.c1.sub": ({ base }) => `${base} average, in the model and in the official gauge at El Trompillo.`,
+  "an.ch2.c2.title": "Rain each year: the model and the gauge",
+  "an.ch2.c2.sub": ({ from }) => `Yearly total. The official gauge series starts in ${from}.`,
+  "an.ch2.era5": "ERA5 (this portal)",
+  "an.ch2.gauge": "Official gauge, El Trompillo",
+  "an.ch2.gaugeShort": "gauge",
+  "an.ch2.source": "Gauge. Fuente: Instituto Nacional de Estadística.",
+  "an.ch2.p1": ({ total, share, wettest, wetMm, driest, dryMm, era5 }) =>
+    `In a normal year the city's official rain gauge collects about ${total} mm. It is not spread evenly: ${share}% of it falls between November and March. `
+    + `${wettest} is the wettest month (${wetMm} mm) and ${driest} the driest (${dryMm} mm). `
+    + `The reanalysis draws the same calendar with less water: ${era5} mm a year.`,
+  "an.ch2.p2": ({ era5, since, from, to, measured, confirmed }) =>
+    `Does it rain less than before? According to ERA5, which starts in ${since}, annual rainfall ${era5}. `
+    + `The gauge ${confirmed ? "agrees" : "does not confirm it"}: between ${from} and ${to}, its yearly total ${measured}.`,
+  "an.ch2.p3": ({ from, to, before, since, after, viruBefore, viruAfter }) =>
+    `The two have drifted apart. In ${from}–${to} ERA5 gave ${before}% less rain than the gauge; since ${since}, ${after}% less. `
+    + `Something similar happens at Viru Viru, which measures on its own: from ${viruBefore}% less to ${viruAfter}% less, counting the same days. `
+    + "That is why it cannot be taken for granted that it rains less in Santa Cruz.",
+  "an.ch2.p4": ({ wetYear, wetTotal, dryYear, dryTotal }) =>
+    `Rainfall varies enormously from one year to the next: in the gauge, ${wetYear} was the wettest (${wetTotal} mm) and ${dryYear} the driest (${dryTotal} mm). `,
+  "an.ch2.onset": ({ date }) => `According to ERA5, the median start of the regular rains is around ${date}.`,
+  "an.ch2.use": "ERA5 does not see storms a few kilometres across well, and here they bring much of the water. "
+    + "It is good for telling which days and seasons were rainy; for amounts and trends, the gauge is the better guide.",
+  "an.ch2.correction": "Correction, December 2026: this chapter said that it rains less and less, according to ERA5. "
+    + "Comparing it with the official gauge showed that this decline is not confirmed.",
+  "an.ch2.col.era5": "ERA5 (mm)",
+  "an.ch2.col.gauge": "Gauge (mm)",
+  "an.ch2.col.p10": "ERA5, dry year (mm)",
+  "an.ch2.col.p90": "ERA5, wet year (mm)",
+  "an.ch2.col.spell": "Longest dry spell, ERA5 (days)",
+  "an.ch2.col.rx1day": "Wettest day, ERA5 (mm)",
 
   // ---------------------------------------------------------------- 3. surazos
   "an.ch3.title": "Surazos: the cold that comes from the south",
@@ -191,11 +195,12 @@ export default {
   "an.ch6.c1.sub": "Annual rain against reference evapotranspiration (the water that well-watered grass would use).",
   "an.ch6.c2.title": "Soil moisture at the end of the dry season",
   "an.ch6.c2.sub": "Average from August to October, in the layer from 28 cm to 1 m deep.",
-  "an.ch6.rain": "Rain",
+  "an.ch6.rain": "Rain (ERA5)",
+  "an.ch6.gauge": "Rain (gauge)",
   "an.ch6.et0": "Reference evapotranspiration",
   "an.ch6.soil": "Soil moisture",
-  "an.ch6.p1": ({ et0, trend, vpd }) =>
-    `Every year the atmosphere over Santa Cruz "asks for" about ${et0} mm of water (reference evapotranspiration), more than falls as rain in a normal year. `
+  "an.ch6.p1": ({ et0, more, trend, vpd }) =>
+    `Every year the atmosphere over Santa Cruz "asks for" about ${et0} mm of water (reference evapotranspiration)${more ? ", more than falls as rain in a normal year" : ""}. `
     + `That demand ${trend}, driven by the heat and by drier air: `
     + `the vapour pressure deficit ${vpd}.`,
   "an.ch6.p2": ({ trend, sig, diff, less, from }) => `The result is a water balance (rain minus demand) that ${trend}`
@@ -203,6 +208,10 @@ export default {
   "an.ch6.soilTrend": ({ trend }) => `At the end of the dry season, soil moisture between 28 cm and 1 m deep ${trend}. `,
   "an.ch6.driest": ({ years, recent }) => `The five years with the driest soil were ${years}`
     + (recent >= 3 ? `: ${recent} of them in the last decade.` : "."),
+  "an.ch6.check": ({ era, st, less }) =>
+    `How much of this has been measured? The drier air has: at Viru Viru airport the vapour deficit rose by ${st} kPa per decade, and in ERA5 by ${era} on the same days. `
+    + `The lack of rain has not: ERA5 gives ${less}% less water than the gauge, and that gap has been growing (chapter 2). `
+    + "The soil in this model is watered with ERA5's rain, so it may be drier than the real one.",
   "an.ch6.col.et0": "Evapotranspiration (mm)",
   "an.ch6.col.balance": "Balance (mm)",
 
@@ -236,10 +245,9 @@ export default {
     + `relative to ERA5, and ${between} °C ${lower ? "less" : "more"} when it is compared with Viru Viru alone, with no ERA5 involved. `
     + `Taken separately, before and after the step its maximum rises by ${before.st} and ${after.st} °C per decade, not far from ERA5 (${before.era} and ${after.era}). `
     + "A step like this usually comes from a change of instrument, site or measuring practice, not from the climate. No public record was found that says which one it was.",
-  "an.ch7.rain": ({ months, r, less }) =>
-    `Rain agrees less well. In the ${months} months when Viru Viru reported it on almost every day, the monthly correlation is ${r} and ERA5 gives ${less}% less water. `
-    + "NOAA itself asks for caution with those rain data. And because the reanalysis smooths out the highs, the portal's heat and cold thresholds are relative to each date "
-    + "(percentiles) rather than fixed values such as \"35 °C\".",
+  "an.ch7.rain": ({ r, less }) =>
+    `Rain is the exception: against the official gauge, the monthly correlation is ${r} and ERA5 gives ${less}% less water (chapter 2). `
+    + "And because the reanalysis smooths out the highs, the portal's heat and cold thresholds are relative to each date (percentiles) rather than fixed values such as \"35 °C\".",
   "an.ch7.correction": "Correction, December 2026: this chapter used only El Trompillo and concluded that ERA5 exaggerates the warming of daily highs. "
     + "Adding Viru Viru showed that the difference comes from that station, not from ERA5.",
   "an.ch7.tip": ({ n }) => `Viru Viru (${n} days)`,
@@ -255,9 +263,11 @@ export default {
     ? `Santa Cruz warmed by ${total} °C between ${from} and ${to}${confirmed ? ", at the same pace the Viru Viru airport thermometer recorded" : ""}. `
     : "Mean temperature shows no clear warming over the period. ")
     + `Warm nights went from ${warm0} to ${warm1} a year.`,
-  "an.sum.rain": ({ total, trend }) => `A normal year brings ${total} mm of rain, almost two thirds of it between November and March. Annual rainfall ${trend}.`,
+  "an.sum.rain": ({ total, dir, from, confirmed }) => `A normal year brings about ${total} mm of rain, most of it between November and March. `
+    + `Measured rainfall ${{ flat: "shows no clear change", up: "has increased", down: "has decreased" }[dir]} since ${from}`
+    + (confirmed ? ", and ERA5 agrees." : ". ERA5 says it is falling, but it drifts further and further from the gauge."),
   "an.sum.water": ({ trend, drying }) => `The atmosphere's demand for water ${trend}, `
-    + `and soils ${drying ? "are ending the dry season drier and drier" : "show no clear trend at the end of the dry season"}.`,
+    + `and the model's soils ${drying ? "are ending the dry season drier and drier" : "show no clear trend at the end of the dry season"}.`,
   "an.sum.surazos": ({ n, season, changed }) =>
     `About ${n} surazos arrive each year, mostly ${season}, and their frequency ${changed ? "has changed" : "has not clearly changed"}.`,
   "an.sum.sun": ({ sw }) => `There is sun to spare: ${sw} kWh/m² a day on average, peaking in high summer.`,

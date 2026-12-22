@@ -42,7 +42,8 @@ export default {
     + "se llaman \"significativas\" cuando p < 0,05.",
   "an.find.temp": ({ a, b }) => `cambio de la temperatura media, ${a}–${b}`,
   "an.find.nights": ({ a, b }) => `noches cálidas por año (${a} frente a ${b})`,
-  "an.find.rain": ({ a, b, sig }) => `cambio de la lluvia anual, ${a}–${b}${sig ? "" : " (no significativo)"}`,
+  "an.find.rain": ({ dir }) => ({ flat: "Sin cambio claro", up: "Llueve más", down: "Llueve menos" })[dir],
+  "an.find.rainLabel": ({ a, b }) => `en el pluviómetro oficial de la ciudad, ${a}–${b}`,
   "an.find.surazos": ({ n }) => `${n} por año`,
   "an.find.surazosLabel": ({ season }) => `surazos en promedio, sobre todo ${season}`,
   "an.toc": "Capítulos",
@@ -88,36 +89,39 @@ export default {
   "an.ch1.col.hot": "Días muy calurosos",
 
   // ---------------------------------------------------------------- 2. rain
-  "an.ch2.title": ({ drying }) => (drying ? "La lluvia: concentrada, y cada vez menos" : "La lluvia: mucha, pero concentrada"),
+  "an.ch2.title": "La lluvia: mucha, pero concentrada",
   "an.ch2.c1.title": "Lluvia de cada mes en un año normal",
-  "an.ch2.c1.sub": ({ base }) => `Promedio ${base}. La línea vertical va del 10 % de los años más secos al 10 % más lluviosos.`,
-  "an.ch2.c2.title": "Lluvia de cada año",
-  "an.ch2.c2.sub": ({ base, total }) => `Total anual. Línea gris: promedio ${base} (${total} mm).`,
-  "an.ch2.annualRain": "Lluvia anual",
-  "an.ch2.annualRainLower": "lluvia anual",
-  "an.ch2.p1": ({ total, share, wettest, wetMm, driest, dryMm }) =>
-    `En un año normal caen unos ${total} mm, pero no se reparten: casi dos tercios (${share} %) llegan entre noviembre y marzo. `
-    + `${wettest} es el mes más lluvioso (${wetMm} mm) y ${driest} el más seco (${dryMm} mm).`,
-  "an.ch2.p2": ({ trend, sig, diff, less, from }) => `La lluvia total del año ${trend}`
-    + (sig ? `: unos ${diff} mm ${less ? "menos" : "más"} que en ${from}. ` : ". "),
-  "an.ch2.seasons": ({ dryNormal, dry, wet }) => `Por épocas, la seca (mayo–septiembre, ${dryNormal} mm en un año normal) ${dry}, `
-    + `y la lluvia de la época lluviosa ${wet}. `,
-  "an.ch2.onset": ({ date, trend }) => `Las lluvias regulares empiezan, en mediana, alrededor del ${date}, y ese inicio ${trend}.`,
-  "an.ch2.p3": ({ wetYear, wetTotal, dryYear, dryTotal, recordDate, record, rx1day, spell }) =>
-    `De un año a otro la variación es enorme: ${wetYear} fue el más lluvioso (${wetTotal} mm) y ${dryYear} el más seco (${dryTotal} mm). `
-    + `El día más lluvioso del registro fue el ${recordDate}, con ${record} mm. `
-    + `En cambio, la lluvia del día más lluvioso de cada año ${rx1day}, `
-    + `y la racha seca más larga de cada año ${spell}.`,
-  "an.ch2.note": "La lluvia es la variable menos precisa del reanálisis: depende de tormentas de pocos kilómetros que el modelo no resuelve, "
-    + "y es donde menos coincide con lo medido en los aeropuertos (capítulo 7). Las tendencias de este capítulo son indicativas.",
-  "an.ch2.normalRain": "Lluvia normal",
-  "an.ch2.range": "Rango",
-  "an.ch2.tipNormal": ({ a, b }) => `normal (${a}–${b} mm)`,
-  "an.ch2.col.normal": "Normal (mm)",
-  "an.ch2.col.p10": "Año seco, p10 (mm)",
-  "an.ch2.col.p90": "Año lluvioso, p90 (mm)",
-  "an.ch2.col.spell": "Racha seca más larga (días)",
-  "an.ch2.col.rx1day": "Día más lluvioso (mm)",
+  "an.ch2.c1.sub": ({ base }) => `Promedio ${base}, en el modelo y en el pluviómetro oficial de El Trompillo.`,
+  "an.ch2.c2.title": "Lluvia de cada año: el modelo y el pluviómetro",
+  "an.ch2.c2.sub": ({ from }) => `Total anual. La serie oficial del pluviómetro empieza en ${from}.`,
+  "an.ch2.era5": "ERA5 (este portal)",
+  "an.ch2.gauge": "Pluviómetro oficial, El Trompillo",
+  "an.ch2.gaugeShort": "pluviómetro",
+  "an.ch2.source": "Pluviómetro. Fuente: Instituto Nacional de Estadística.",
+  "an.ch2.p1": ({ total, share, wettest, wetMm, driest, dryMm, era5 }) =>
+    `En un año normal, el pluviómetro oficial de la ciudad junta unos ${total} mm. No se reparten: el ${share} % llega entre noviembre y marzo. `
+    + `${wettest} es el mes más lluvioso (${wetMm} mm) y ${driest} el más seco (${dryMm} mm). `
+    + `El reanálisis dibuja el mismo calendario con menos agua: ${era5} mm al año.`,
+  "an.ch2.p2": ({ era5, since, from, to, measured, confirmed }) =>
+    `¿Llueve menos que antes? Según ERA5, la lluvia anual ${era5} desde ${since}. `
+    + `El pluviómetro ${confirmed ? "coincide" : "no lo confirma"}: entre ${from} y ${to}, su total anual ${measured}.`,
+  "an.ch2.p3": ({ from, to, before, since, after, viruBefore, viruAfter }) =>
+    `Los dos se fueron separando. En ${from}–${to}, ERA5 daba un ${before} % menos de lluvia que el pluviómetro; desde ${since}, un ${after} % menos. `
+    + `En Viru Viru, que mide aparte, pasa algo parecido: de un ${viruBefore} % menos a un ${viruAfter} % menos, contando los mismos días. `
+    + "Por eso no se puede dar por cierto que en Santa Cruz llueva menos.",
+  "an.ch2.p4": ({ wetYear, wetTotal, dryYear, dryTotal }) =>
+    `De un año a otro la variación es enorme: en el pluviómetro, ${wetYear} fue el más lluvioso (${wetTotal} mm) y ${dryYear} el más seco (${dryTotal} mm). `,
+  "an.ch2.onset": ({ date }) => `Según ERA5, las lluvias regulares empiezan, en mediana, alrededor del ${date}.`,
+  "an.ch2.use": "ERA5 no ve bien las tormentas de pocos kilómetros, que aquí dejan buena parte del agua. "
+    + "Sirve para saber qué días y qué épocas fueron lluviosos; para cantidades y tendencias, conviene el pluviómetro.",
+  "an.ch2.correction": "Corrección, diciembre de 2026: este capítulo decía que llueve cada vez menos, según ERA5. "
+    + "Al compararlo con el pluviómetro oficial se vio que esa baja no está confirmada.",
+  "an.ch2.col.era5": "ERA5 (mm)",
+  "an.ch2.col.gauge": "Pluviómetro (mm)",
+  "an.ch2.col.p10": "ERA5, año seco (mm)",
+  "an.ch2.col.p90": "ERA5, año lluvioso (mm)",
+  "an.ch2.col.spell": "Racha seca más larga, ERA5 (días)",
+  "an.ch2.col.rx1day": "Día más lluvioso, ERA5 (mm)",
 
   // ---------------------------------------------------------------- 3. surazos
   "an.ch3.title": "Surazos: el frío que llega del sur",
@@ -189,11 +193,12 @@ export default {
   "an.ch6.c1.sub": "Lluvia anual frente a la evapotranspiración de referencia (el agua que pediría un pasto bien regado).",
   "an.ch6.c2.title": "Humedad del suelo al final de la época seca",
   "an.ch6.c2.sub": "Promedio de agosto a octubre, capa de 28 cm a 1 m.",
-  "an.ch6.rain": "Lluvia",
+  "an.ch6.rain": "Lluvia (ERA5)",
+  "an.ch6.gauge": "Lluvia (pluviómetro)",
   "an.ch6.et0": "Evapotranspiración de referencia",
   "an.ch6.soil": "Humedad del suelo",
-  "an.ch6.p1": ({ et0, trend, vpd }) =>
-    `La atmósfera de Santa Cruz "pide" cada año unos ${et0} mm de agua (evapotranspiración de referencia), más de lo que llueve en un año normal. `
+  "an.ch6.p1": ({ et0, more, trend, vpd }) =>
+    `La atmósfera de Santa Cruz "pide" cada año unos ${et0} mm de agua (evapotranspiración de referencia)${more ? ", más de lo que llueve en un año normal" : ""}. `
     + `Esa demanda ${trend}, empujada por el calor y por un aire más seco: `
     + `el déficit de presión de vapor ${vpd}.`,
   "an.ch6.p2": ({ trend, sig, diff, less, from }) => `El resultado es un balance hídrico (lluvia menos demanda) que ${trend}`
@@ -201,6 +206,10 @@ export default {
   "an.ch6.soilTrend": ({ trend }) => `Al final de la época seca, la humedad del suelo entre 28 cm y 1 m ${trend}. `,
   "an.ch6.driest": ({ years, recent }) => `Los cinco años con el suelo más seco fueron ${years}`
     + (recent >= 3 ? `: ${recent} de ellos en la última década.` : "."),
+  "an.ch6.check": ({ era, st, less }) =>
+    `¿Cuánto de esto está medido? El aire más seco, sí: en el aeropuerto Viru Viru el déficit de vapor subió ${st} kPa por década, y en ERA5 ${era} en los mismos días. `
+    + `La falta de lluvia, no: ERA5 da un ${less} % menos de agua que el pluviómetro, y esa diferencia fue creciendo (capítulo 2). `
+    + "El suelo de este modelo se riega con la lluvia de ERA5, así que puede estar más seco que el real.",
   "an.ch6.col.et0": "Evapotranspiración (mm)",
   "an.ch6.col.balance": "Balance (mm)",
 
@@ -234,10 +243,9 @@ export default {
     + `en comparación con ERA5, y ${between} °C ${lower ? "menos" : "más"} al compararlo solo con Viru Viru, sin ERA5 de por medio. `
     + `Antes y después del salto, por separado, su máxima sube ${before.st} y ${after.st} °C por década, no muy lejos de ERA5 (${before.era} y ${after.era}). `
     + "Un salto así suele venir de un cambio de instrumento, de lugar o de forma de medir, no del clima. No se encontró un registro público que diga cuál fue.",
-  "an.ch7.rain": ({ months, r, less }) =>
-    `La lluvia coincide menos. En los ${months} meses en que Viru Viru la informó casi todos los días, la correlación mensual es de ${r} y ERA5 da un ${less} % menos de agua. `
-    + "La propia NOAA pide usar con cautela esos datos de lluvia. Y como el reanálisis suaviza las máximas, los umbrales de calor y frío del portal son relativos a cada fecha "
-    + "(percentiles) y no valores fijos como \"35 °C\".",
+  "an.ch7.rain": ({ r, less }) =>
+    `La lluvia es la excepción: frente al pluviómetro oficial, la correlación mensual es de ${r} y ERA5 da un ${less} % menos de agua (capítulo 2). `
+    + "Y como el reanálisis suaviza las máximas, los umbrales de calor y frío del portal son relativos a cada fecha (percentiles) y no valores fijos como \"35 °C\".",
   "an.ch7.correction": "Corrección, diciembre de 2026: este capítulo usaba solo El Trompillo y concluía que ERA5 exagera el calentamiento de las máximas. "
     + "Al sumar Viru Viru se vio que la diferencia viene de esa estación, no de ERA5.",
   "an.ch7.tip": ({ n }) => `Viru Viru (${n} días)`,
@@ -253,9 +261,11 @@ export default {
     ? `Santa Cruz se calentó ${total} °C entre ${from} y ${to}${confirmed ? ", al mismo ritmo que midió el termómetro del aeropuerto Viru Viru" : ""}. `
     : "La temperatura media no muestra un calentamiento claro en el período. ")
     + `Las noches cálidas pasaron de ${warm0} a ${warm1} por año.`,
-  "an.sum.rain": ({ total, trend }) => `Llueve ${total} mm en un año normal, casi dos tercios entre noviembre y marzo. La lluvia anual ${trend}.`,
+  "an.sum.rain": ({ total, dir, from, confirmed }) => `Llueven unos ${total} mm en un año normal, la mayor parte entre noviembre y marzo. `
+    + `La lluvia medida ${{ flat: "no muestra un cambio claro", up: "aumentó", down: "disminuyó" }[dir]} desde ${from}`
+    + (confirmed ? ", y ERA5 coincide." : ". ERA5 dice que baja, pero cada vez se aparta más del pluviómetro."),
   "an.sum.water": ({ trend, drying }) =>
-    `La demanda de agua de la atmósfera ${trend}, y los suelos terminan la época seca ${drying ? "cada vez más secos" : "sin una tendencia clara"}.`,
+    `La demanda de agua de la atmósfera ${trend}, y los suelos del modelo terminan la época seca ${drying ? "cada vez más secos" : "sin una tendencia clara"}.`,
   "an.sum.surazos": ({ n, season, changed }) =>
     `Llegan unos ${n} surazos por año, sobre todo ${season}, y su frecuencia ${changed ? "cambió" : "no cambió de forma clara"}.`,
   "an.sum.sun": ({ sw }) => `Hay sol de sobra: ${sw} kWh/m² por día en promedio, con el máximo en pleno verano.`,

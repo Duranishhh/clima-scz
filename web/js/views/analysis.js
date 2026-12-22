@@ -29,6 +29,9 @@ function trendText(trend, unit, kind, decimals = 2) {
     value: sig ? N(Math.abs(trend.per_decade), decimals) : fmtSigned(trend.per_decade, decimals) });
 }
 
+/** "up", "down" or "flat" (no significant trend). */
+function direction(trend) { return !trend.significant ? "flat" : trend.per_decade > 0 ? "up" : "down"; }
+
 function finding(iconName, value, label) {
   return el("div", { class: "finding" }, weatherIcon(iconName, { size: 50, cls: "finding-icon" }), el("strong", {}, value), el("span", {}, label));
 }
@@ -87,6 +90,7 @@ export async function render(root, meta) {
   const ex = W.extremes;
   const airports = a.validation?.stations; // what the airport thermometers say (analysis/validation.py)
   const vv = airports?.viru_viru.variables;
+  const gauge = a.validation?.rain;          // and the official rain gauge
   const surazoSeason = peakMonths(S.by_month);
   const art = el("article", { class: "article" });
   root.append(art);
@@ -98,7 +102,7 @@ export async function render(root, meta) {
   el("div", { class: "findings" },
     finding("thermometer-warmer", `${fmtSigned(tm.total, 1)} °C`, tr("an.find.temp", { a: tm.from, b: tm.to })),
     finding("starry-night", `${N(ex.first_decade.tn90p, 0)} → ${N(ex.last_decade.tn90p, 0)}`, tr("an.find.nights", { a: ex.first_label, b: ex.last_label })),
-    finding("raindrops", `${fmtSigned(R.trend.total, 0)} mm`, tr("an.find.rain", { a: R.trend.from, b: R.trend.to, sig: R.trend.significant })),
+    finding("raindrops", tr("an.find.rain", { dir: direction(gauge.gauge_trend) }), tr("an.find.rainLabel", { a: gauge.from, b: gauge.to })),
     finding("wind", tr("an.find.surazos", { n: N(S.mean_per_year, 0) }), tr("an.find.surazosLabel", { season: surazoSeason }))),
   el("nav", { class: "toc", "aria-label": tr("an.toc") },
     ...["calor", "lluvia", "surazos", "viento", "sol", "suelo", "validacion", "resumen"]
@@ -154,46 +158,53 @@ export async function render(root, meta) {
 
   // ================================================================ 2. rain
   {
-    const c1 = chartCard(tr("an.ch2.c1.title"), tr("an.ch2.c1.sub", { base }), 280);
-    const c2 = chartCard(tr("an.ch2.c2.title"), tr("an.ch2.c2.sub", { base, total: N(R.normal_total, 0) }), 280,
-      [legendRect(t.series[0], tr("an.ch2.annualRain")), legendLine(t.text2, tr("trend"), true)]);
-    const ranked = R.monthly_normal.map((v, k) => [v, k]).sort((x, y) => y[0] - x[0]);
-    const dry = R.seasons.seca, wet = R.seasons.lluviosa;
-    art.append(chapter("lluvia", tr("an.chapter", { n: 2 }), tr("an.ch2.title", { drying: R.trend.significant && R.trend.per_decade < 0 }),
-      passage({ right: "nube" }, p(tr("an.ch2.p1", { total: N(R.normal_total, 0), share: N(R.wet_share * 100, 0), wettest: cap(MONTHS_LONG[ranked[0][1]]), wetMm: N(ranked[0][0], 0),
-        driest: MONTHS_LONG[ranked[11][1]], dryMm: N(ranked[11][0], 0) })),
+    // the model against what was collected: ERA5 falls short of the gauge, and more so every decade
+    const [ERA5, , GAUGE] = t.series; // El Trompillo keeps its colour of chapter 7
+    const era5Rain = legendRect(ERA5, tr("an.ch2.era5")), gaugeRain = legendLine(GAUGE, tr("an.ch2.gauge"));
+    const c1 = chartCard(tr("an.ch2.c1.title"), tr("an.ch2.c1.sub", { base }), 280, [era5Rain, gaugeRain]);
+    const c2 = chartCard(tr("an.ch2.c2.title"), tr("an.ch2.c2.sub", { from: gauge.from }), 280, [era5Rain.cloneNode(true), gaugeRain.cloneNode(true)]);
+    const normal = gauge.monthly_normal;
+    const ranked = normal.map((v, k) => [v, k]).sort((x, y) => y[0] - x[0]);
+    const wetShare = [10, 11, 0, 1, 2].reduce((sum, m) => sum + normal[m], 0) / gauge.normal_total;
+    const years = gauge.annual.year.map((y, k) => [gauge.annual.gauge[k], y]).sort((x, y) => y[0] - x[0]);
+    const [first, last] = [gauge.periods[0], gauge.periods.at(-1)];
+    const short = (q) => N(100 * (1 - q.ratio), 0);
+    art.append(chapter("lluvia", tr("an.chapter", { n: 2 }), tr("an.ch2.title"),
+      passage({ right: "nube" }, p(tr("an.ch2.p1", { total: fmtInt(gauge.normal_total), share: N(wetShare * 100, 0), wettest: cap(MONTHS_LONG[ranked[0][1]]), wetMm: N(ranked[0][0], 0),
+        driest: MONTHS_LONG[ranked[11][1]], dryMm: N(ranked[11][0], 0), era5: fmtInt(R.normal_total) })),
       c1.card),
-      passage({ left: "botas" }, p(tr("an.ch2.p2", { trend: trendText(R.trend, "mm", "grow", 0), sig: R.trend.significant, diff: N(Math.abs(R.trend.total), 0),
-        less: R.trend.total < 0, from: R.trend.from }),
-        tr("an.ch2.seasons", { dryNormal: N(dry.normal, 0), dry: trendText(dry.trend, "mm", "gain", 0), wet: trendText(wet.trend, "mm", "grow", 0) }),
-        R.onset.median_doy ? tr("an.ch2.onset", { date: fmtDayMonth(Date.UTC(2001, 0, R.onset.median_doy)),
-          trend: trendText(R.onset.trend, tr("an.unit.days"), "onset", 1) }) : ""),
+      passage({ left: "botas" }, p(tr("an.ch2.p2", { era5: trendText(R.trend, "mm", "grow", 0), since: R.trend.from, from: gauge.from, to: gauge.to,
+        measured: trendText(gauge.gauge_trend, "mm", "grow", 0), confirmed: direction(gauge.gauge_trend) === direction(gauge.era5_trend) })),
+      p(tr("an.ch2.p3", { from: first.from, to: first.to, before: short(first), since: last.from, after: short(last), viruBefore: short(gauge.viru_viru[0]), viruAfter: short(gauge.viru_viru.at(-1)) })),
       c2.card),
-      passage({ right: "rana" }, p(tr("an.ch2.p3", { wetYear: R.wettest[0].year, wetTotal: N(R.wettest[0].total, 0), dryYear: R.driest[0].year, dryTotal: N(R.driest[0].total, 0),
-        recordDate: fmtLongDate(isoMs(R.rx1day.record.date)), record: N(R.rx1day.record.value, 0),
-        rx1day: trendText(R.rx1day.trend, "mm", "grow", 1), spell: trendText(R.dry_spell.trend, tr("an.unit.days"), "spell", 1) })),
-      el("p", { class: "note" }, tr("an.ch2.note")))));
+      passage({ right: "rana" }, p(tr("an.ch2.p4", { wetYear: years[0][1], wetTotal: fmtInt(years[0][0]), dryYear: years.at(-1)[1], dryTotal: fmtInt(years.at(-1)[0]) }),
+        R.onset.median_doy ? tr("an.ch2.onset", { date: fmtDayMonth(Date.UTC(2001, 0, R.onset.median_doy)) }) : ""),
+      p(tr("an.ch2.use")),
+      el("p", { class: "note" }, tr("an.ch2.correction")))));
     draws.push(() => {
       const ch = createChart(c1.node);
       const o = baseOption(t);
       o.xAxis = categoryAxis(t, MONTHS);
       o.yAxis = valueAxis(t, { scale: false, min: 0, axisLabel: { color: t.text2, fontSize: 11, formatter: "{value} mm" } });
-      o.series = [{ name: tr("an.ch2.normalRain"), type: "bar", data: R.monthly_normal, barMaxWidth: 24, itemStyle: { color: t.series[0], borderRadius: [4, 4, 0, 0] } },
-        { name: tr("an.ch2.range"), type: "custom", renderItem: (params, api) => {
-          const lo = api.coord([api.value(0), api.value(1)]); const hi = api.coord([api.value(0), api.value(2)]);
-          return { type: "line", shape: { x1: lo[0], y1: lo[1], x2: hi[0], y2: hi[1] }, style: { stroke: t.text2, lineWidth: 1.5 } };
-        }, data: R.monthly_p10.map((lo, k) => [k, lo, R.monthly_p90[k]]), z: 5, silent: true, tooltip: { show: false } }];
-      o.tooltip.formatter = titled(axisTooltip({ rows: (list) => list.filter((q) => q.seriesIndex === 0).map((q) => ({
-        color: t.series[0], value: `${N(q.value, 0)} mm`, label: tr("an.ch2.tipNormal", { a: N(R.monthly_p10[q.dataIndex], 0), b: N(R.monthly_p90[q.dataIndex], 0) }) })) }),
-      (list) => MONTHS_LONG[list[0].dataIndex]);
+      o.series = [{ name: "ERA5", type: "bar", data: R.monthly_normal, barMaxWidth: 24, itemStyle: { color: ERA5, borderRadius: [4, 4, 0, 0] } },
+        lineSeries(tr("an.ch2.gaugeShort"), normal, GAUGE, { showSymbol: true, symbolSize: 8 })];
+      o.tooltip.formatter = titled(axisTooltip({ rows: (list) => list.map((q) => ({ color: q.seriesIndex ? GAUGE : ERA5, value: `${N(q.value, 0)} mm`, label: q.seriesName })) }),
+        (list) => MONTHS_LONG[list[0].dataIndex]);
       ch.setOption(o);
-      c1.card.append(chartFooter({ onTable: () => tableView([tr("an.col.month"), tr("an.ch2.col.normal"), tr("an.ch2.col.p10"), tr("an.ch2.col.p90")],
-        MONTHS_LONG.map((m, k) => [m, N(R.monthly_normal[k], 0), N(R.monthly_p10[k], 0), N(R.monthly_p90[k], 0)])) }));
+      c1.card.append(chartFooter({ note: tr("an.ch2.source"), onTable: () => tableView([tr("an.col.month"), tr("an.ch2.col.era5"), tr("an.ch2.col.p10"), tr("an.ch2.col.p90"), tr("an.ch2.col.gauge")],
+        MONTHS_LONG.map((m, k) => [m, N(R.monthly_normal[k], 0), N(R.monthly_p10[k], 0), N(R.monthly_p90[k], 0), N(normal[k], 0)])) }));
 
-      barsWithTrend(c2.node, t, R.annual.year, R.annual.total, R.trend, t.series[0], "mm", 0, tr("an.ch2.annualRainLower"));
-      window.echarts.getInstanceByDom(c2.node).setOption({ series: [{ markLine: refLine(R.normal_total, base, t) }] });
-      c2.card.append(chartFooter({ onTable: () => tableView([tr("col.year"), tr("an.col.rainMm"), tr("an.ch2.col.spell"), tr("an.ch2.col.rx1day")],
-        R.annual.year.map((y, k) => [String(y), N(R.annual.total[k], 0), String(R.dry_spell.longest[k]), N(R.rx1day.value[k], 0)])) }));
+      const yrs = R.annual.year, measured = yrs.map((y) => gauge.annual.gauge[gauge.annual.year.indexOf(y)] ?? null);
+      const o2 = baseOption(t);
+      o2.xAxis = categoryAxis(t, yrs.map(String));
+      o2.yAxis = valueAxis(t, { scale: false, min: 0, axisLabel: { color: t.text2, fontSize: 11, formatter: "{value} mm" } });
+      o2.series = [{ name: "ERA5", type: "bar", data: R.annual.total, barMaxWidth: 24, itemStyle: { color: ERA5, borderRadius: [4, 4, 0, 0] } },
+        lineSeries(tr("an.ch2.gaugeShort"), measured, GAUGE, { showSymbol: true, symbolSize: 6 })];
+      o2.tooltip.formatter = axisTooltip({ res: "year", rows: (list) => list.filter((q) => q.value != null).map((q) => ({ color: q.seriesIndex ? GAUGE : ERA5,
+        value: `${N(q.value, 0)} mm`, label: q.seriesName })) });
+      createChart(c2.node).setOption(o2);
+      c2.card.append(chartFooter({ note: tr("an.ch2.source"), onTable: () => tableView([tr("col.year"), tr("an.ch2.col.era5"), tr("an.ch2.col.gauge"), tr("an.ch2.col.spell"), tr("an.ch2.col.rx1day")],
+        yrs.map((y, k) => [String(y), N(R.annual.total[k], 0), measured[k] == null ? "" : N(measured[k], 0), String(R.dry_spell.longest[k]), N(R.rx1day.value[k], 0)])) }));
     });
   }
 
@@ -315,26 +326,28 @@ export async function render(root, meta) {
     const lt = L.trend;
     const recentDry = L.driest_years.filter((d) => d.year >= y1 - 9).length;
     const c1 = chartCard(tr("an.ch6.c1.title"), tr("an.ch6.c1.sub"), 280,
-      [legendLine(t.series[0], tr("an.ch6.rain")), legendLine(t.series[1], tr("an.ch6.et0"))]);
+      [legendLine(t.series[0], tr("an.ch6.rain")), legendLine(t.series[2], tr("an.ch6.gauge")), legendLine(t.series[1], tr("an.ch6.et0"))]);
     const c2 = chartCard(tr("an.ch6.c2.title"), tr("an.ch6.c2.sub"), 260,
       [legendLine(t.series[0], tr("an.ch6.soil")), legendLine(t.text2, tr("trend"), true)]);
     art.append(chapter("suelo", tr("an.chapter", { n: 6 }), tr("an.ch6.title"),
-      passage({ right: "regadera" }, p(tr("an.ch6.p1", { et0: N(L.normal_et0, 0), trend: trendText(lt.et0, "mm", "grow", 0), vpd: trendText(lt.vpd_mean, "kPa", "grow", 3) })),
+      passage({ right: "regadera" }, p(tr("an.ch6.p1", { et0: N(L.normal_et0, 0), more: L.normal_et0 > gauge.normal_total, trend: trendText(lt.et0, "mm", "grow", 0), vpd: trendText(lt.vpd_mean, "kPa", "grow", 3) })),
       c1.card),
       passage({ left: "cactus", right: "tractor" }, p(tr("an.ch6.p2", { trend: trendText(lt.wbal, "mm", "balance", 0), sig: lt.wbal.significant, diff: N(Math.abs(lt.wbal.total), 0),
         less: lt.wbal.total < 0, from: lt.wbal.from }),
         tr("an.ch6.soilTrend", { trend: trendText(lt.sm_dry_season, "m³/m³", "grow", 3) }),
         tr("an.ch6.driest", { years: listJoin(L.driest_years.map((d) => d.year).sort()), recent: recentDry })),
-      c2.card)));
+      c2.card,
+      p(tr("an.ch6.check", { era: N(vv.vpd_mean.trend.era5_trend.per_decade, 2), st: N(vv.vpd_mean.trend.station_trend.per_decade, 2), less: N(100 * (1 - gauge.ratio), 0) })))));
     draws.push(() => {
       const ch = createChart(c1.node);
       const o = baseOption(t);
       const yrs = L.annual.year;
       o.xAxis = categoryAxis(t, yrs.map(String));
       o.yAxis = valueAxis(t, { axisLabel: { color: t.text2, fontSize: 11, formatter: "{value} mm" } });
-      o.series = [lineSeries(tr("an.ch6.rain"), R.annual.total, t.series[0], { showSymbol: true, symbolSize: 6 }),
-        lineSeries(tr("an.ch6.et0"), L.annual.et0, t.series[1], { showSymbol: true, symbolSize: 6 })];
-      o.tooltip.formatter = axisTooltip({ res: "year", rows: (list) => list.map((q) => ({ color: t.series[q.seriesIndex], value: `${N(q.value, 0)} mm`, label: q.seriesName.toLowerCase() })) });
+      const measured = yrs.map((y) => gauge.annual.gauge[gauge.annual.year.indexOf(y)] ?? null);
+      const lines = [[tr("an.ch6.rain"), R.annual.total, t.series[0]], [tr("an.ch6.gauge"), measured, t.series[2]], [tr("an.ch6.et0"), L.annual.et0, t.series[1]]];
+      o.series = lines.map(([name, values, color]) => lineSeries(name, values, color, { showSymbol: true, symbolSize: 6 }));
+      o.tooltip.formatter = axisTooltip({ res: "year", rows: (list) => list.filter((q) => q.value != null).map((q) => ({ color: lines[q.seriesIndex][2], value: `${N(q.value, 0)} mm`, label: q.seriesName })) });
       ch.setOption(o);
       c1.card.append(chartFooter({ onTable: () => tableView([tr("col.year"), tr("an.col.rainMm"), tr("an.ch6.col.et0"), tr("an.ch6.col.balance")],
         yrs.map((y, k) => [String(y), N(R.annual.total[k], 0), N(L.annual.et0[k], 0), fmtSigned(L.annual.wbal[k], 0)])) }));
@@ -376,8 +389,7 @@ export async function render(root, meta) {
           between: N(Math.abs(a.validation.between_airports.t_max.break.jump), 1),
           before: perDecade(et.segments[0]), after: perDecade(et.segments[1]) })) : null,
         c2.card,
-        p(tr("an.ch7.rain", { months: airports.viru_viru.rain.n_months, r: N(airports.viru_viru.rain.r_monthly, 2),
-          less: N(100 * (1 - airports.viru_viru.rain.ratio), 0) })),
+        p(tr("an.ch7.rain", { r: N(gauge.r_monthly, 2), less: N(100 * (1 - gauge.ratio), 0) })),
         el("p", { class: "note" }, tr("an.ch7.correction")))));
 
     // ---- Viru Viru and the reanalysis, one variable at a time
@@ -437,7 +449,8 @@ export async function render(root, meta) {
     passage({ right: "lector", left: "jaguar" }, el("ul", { class: "prose" },
       el("li", {}, tr("an.sum.warming", { warming: tm.significant && tm.per_decade > 0, total: N(tm.total, 1), from: tm.from, to: tm.to,
         confirmed: Boolean(vv && agree(vv.t_mean)), warm0: N(ex.first_decade.tn90p, 0), warm1: N(ex.last_decade.tn90p, 0) })),
-      el("li", {}, tr("an.sum.rain", { total: N(R.normal_total, 0), trend: trendText(R.trend, "mm", "grow", 0) })),
+      el("li", {}, tr("an.sum.rain", { total: fmtInt(gauge.normal_total), dir: direction(gauge.gauge_trend), from: gauge.from,
+        confirmed: direction(gauge.gauge_trend) === direction(gauge.era5_trend) })),
       el("li", {}, tr("an.sum.water", { trend: trendText(L.trend.et0, "mm", "grow", 0),
         drying: Boolean(L.trend.sm_dry_season?.significant && L.trend.sm_dry_season.per_decade < 0) })),
       el("li", {}, tr("an.sum.surazos", { n: N(S.mean_per_year, 0), season: surazoSeason, changed: Boolean(S.trend?.significant) })),
