@@ -33,7 +33,8 @@ export function getMeta() {
       return r.json();
     }).then((meta) => {
       localizeMeta(meta);
-      meta.byId = Object.fromEntries([...meta.variables, ...meta.measured].map((v) => [v.id, v]));
+      meta.all = [...meta.variables, ...meta.measured]; // ERA5's, and what the airports measured
+      meta.byId = Object.fromEntries(meta.all.map((v) => [v.id, v]));
       meta.catById = Object.fromEntries(meta.categories.map((c) => [c.id, c]));
       timeIndex = buildTimeIndex(meta.start, meta.n_days);
       return meta;

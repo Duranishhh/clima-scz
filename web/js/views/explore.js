@@ -242,7 +242,7 @@ function buildPicker(meta, state, onChange) {
   const boxes = new Map();
   for (const cat of meta.categories) {
     const group = el("fieldset", { class: "picker-group" }, el("legend", {}, cat.name));
-    for (const v of meta.variables.filter((x) => x.category === cat.id)) {
+    for (const v of meta.all.filter((x) => x.category === cat.id)) {
       const input = el("input", { type: "checkbox", value: v.id });
       input.addEventListener("change", () => {
         if (input.checked) {
@@ -338,13 +338,16 @@ function draw(chart, legend, help, footSlot, state, meta, byId) {
 
   const series = [];
   const table = new Map();
-  const notes = new Set();
+  const notes = new Set(), notNormal = [];
   const single = state.vars.length === 1;
   for (const sv of state.vars) {
     const v = meta.byId[sv.id];
     const raw = byId[sv.id];
     const isDir = v.kind === "direction";
-    const base = anom && !isDir ? anomalies(raw, meta.baseline) : raw;
+    // too few measured years in the baseline to say what is normal: nothing to compare with
+    const noNormal = v.has_normal === false;
+    if (noNormal && anom) notNormal.push(v.name);
+    const base = !anom || isDir ? raw : noNormal ? raw.map(() => NaN) : anomalies(raw, meta.baseline);
     const s = resample(base, i0, i1, state.res, v.resample);
     notes.add(resText(state.res, v.resample));
     s.x.forEach((x, k) => {
@@ -356,7 +359,7 @@ function draw(chart, legend, help, footSlot, state, meta, byId) {
     const data = s.x.map((x, k) => [x, Number.isNaN(s.y[k]) ? null : s.y[k]]);
     const many = data.length > 1500;
 
-    if (single && !anom && !isDir && state.band && (state.res === "day" || state.res === "month")) {
+    if (single && !anom && !isDir && !noNormal && state.band && (state.res === "day" || state.res === "month")) {
       let lo, hi;
       if (state.res === "day") {
         const clim = dailyClimatology(raw, meta.baseline);
@@ -452,7 +455,8 @@ function draw(chart, legend, help, footSlot, state, meta, byId) {
     return y === undefined || Number.isNaN(y) ? "" : +y.toFixed(meta.byId[sv.id].decimals + (state.res === "day" ? 0 : 1));
   })]);
   footSlot.replaceChildren(chartFooter({
-    note: anom ? tr("ex.note.anom", baseYears) : "",
+    note: [anom && tr("ex.note.anom", baseYears), notNormal.length && tr("ex.note.noNormal", { names: listJoin(notNormal), ...baseYears }),
+      state.vars.some((sv) => meta.byId[sv.id].station) && tr("ex.note.measured")].filter(Boolean).map((x) => x.replace(/\.$/, "")).join(". "),
     onTable: () => tableView(cols, rows().map((r) => [fmtDate(Date.parse(r[0] + "T00:00:00Z"), state.res), ...r.slice(1).map(String)])),
     onCSV: () => downloadCSV(`clima-scz_${state.vars.map((sv) => sv.id).join("-")}_${state.res}.csv`, cols, rows()),
   }));

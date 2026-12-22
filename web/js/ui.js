@@ -77,11 +77,11 @@ export function control(label, input) {
   return el("div", { class: "control" }, lab, input);
 }
 
-/** <select> of variables grouped by category. */
-export function varSelect(meta, value, onChange, { filter = () => true } = {}) {
+/** <select> of variables grouped by category; `measured` adds the airports' own. */
+export function varSelect(meta, value, onChange, { filter = () => true, measured = false } = {}) {
   const s = el("select");
   for (const cat of meta.categories) {
-    const vars = meta.variables.filter((v) => v.category === cat.id && filter(v));
+    const vars = (measured ? meta.all : meta.variables).filter((v) => v.category === cat.id && filter(v));
     if (!vars.length) continue;
     const g = el("optgroup", { label: cat.name });
     for (const v of vars) g.append(el("option", { value: v.id, selected: v.id === value }, v.unit ? `${v.name} (${v.unit})` : v.name));

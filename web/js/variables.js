@@ -28,6 +28,9 @@ const STYLE = {
   sm_0_7: "a4", sm_7_28: "a0", sm_28_100: "a7", sm_100_255: "a6",
   et0_sum: "b1", wbal: "b7", lw_mean: "a4",
   blh_mean: "a6", blh_max: "a6",
+  // measured at the airports: Viru Viru amber and El Trompillo pink, as in the analysis
+  vv_t_max: "l1", vv_t_min: "l1", vv_t_mean: "l1", vv_rh_mean: "l1", vv_p_sum: "b1", vv_smoke: "b1", vv_fog: "b4", vv_storm: "b6",
+  et_t_max: "l2", et_p_sum: "b2",
 };
 
 /** Default chart type of a variable. A variable not listed gets one from how it is aggregated. */

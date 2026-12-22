@@ -196,6 +196,7 @@ function seasonOf(month) {
 }
 
 const NUMERIC = (v) => v.kind === "numeric";
+const WITH_NORMAL = (v) => NUMERIC(v) && v.has_normal !== false; // the gauges lack too many years of 1991–2020
 
 // ================================================================== 1. compare years
 async function compareYears(root, meta, state, save) {
@@ -224,7 +225,7 @@ async function compareYears(root, meta, state, save) {
     checkbox(tr("lab.cmp.cumulative"), cumulative, (c) => { cumulative = c; draw(); }));
   controls.append(
     control(tr("ctl.variable"), varSelect(meta, state.v, (v) => { state.v = v; cumulative = meta.byId[v].resample === "sum"; draw(); },
-      { filter: NUMERIC })),
+      { filter: WITH_NORMAL, measured: true })),
     control(tr("lab.cmp.years"), addYear), smoothSel, cumBox);
 
   async function draw() {
@@ -326,6 +327,7 @@ const PRESETS = {
   lluvia: { cats: ["lluvia", "nubes", "sol"] },
   viento: { cats: ["viento", "presion"] },
   suelo: { cats: ["suelo", "agro", "atmosfera"] },
+  medido: { ids: ["t_max", "vv_t_max", "et_t_max", "t_min", "vv_t_min", "t_mean", "vv_t_mean", "rh_mean", "vv_rh_mean", "p_sum", "vv_p_sum", "et_p_sum"] },
   todas: { all: true },
 };
 const RESOLUTIONS = () => ["day", "month", "year"].map((value) => ({ value, label: tr(`lab.res.${value}`) }));
@@ -380,7 +382,7 @@ async function correlation(root, meta, state, save, open) {
     }
     const t = tokens();
     const names = ids.map((id) => meta.byId[id].name);
-    const nObs = series[0].filter((x) => !Number.isNaN(x)).length;
+    const nObs = Math.min(...series.map((s) => s.filter((x) => !Number.isNaN(x)).length)); // the measured ones have gaps
     info.textContent = tr("lab.corr.info", { n, obs: fmtInt(nObs), count: nObs, res: state.res, a: state.y0, b: state.y1, method: state.met,
       deseason: deseason() && state.res !== "year" });
 
@@ -449,8 +451,8 @@ async function scatter(root, meta, state, save) {
   const box = el("section", { class: "card" }, el("h3", {}, toolName("dispersion")), sub, legend, chartEl, stats);
   root.append(controls, box);
   controls.append(
-    control(tr("lab.sc.x"), varSelect(meta, state.x, (v) => { state.x = v; draw(); }, { filter: NUMERIC })),
-    control(tr("lab.sc.y"), varSelect(meta, state.y, (v) => { state.y = v; draw(); }, { filter: NUMERIC })),
+    control(tr("lab.sc.x"), varSelect(meta, state.x, (v) => { state.x = v; draw(); }, { filter: NUMERIC, measured: true })),
+    control(tr("lab.sc.y"), varSelect(meta, state.y, (v) => { state.y = v; draw(); }, { filter: NUMERIC, measured: true })),
     segmented(tr("lab.res.label"), RESOLUTIONS(), state.res, (v) => { state.res = v; draw(); }),
     el("div", { class: "control" }, el("span", { class: "label" }, tr("lab.season")),
       checkbox(tr("lab.deseason"), deseason(), (c) => { state.est = c ? "1" : undefined; draw(); })),
@@ -539,7 +541,7 @@ async function distribution(root, meta, state, save) {
   const histCard = card(tr("lab.dist.hist"), tr("lab.dist.histSub"), histEl);
   const boxCard = card(tr("lab.dist.byMonth"), tr("lab.dist.byMonthSub"), boxEl);
   root.append(controls, summary, el("div", { class: "grid grid-2", style: "margin-top:16px" }, histCard, boxCard));
-  controls.append(control(tr("ctl.variable"), varSelect(meta, state.v, (v) => { state.v = v; draw(); }, { filter: NUMERIC })),
+  controls.append(control(tr("ctl.variable"), varSelect(meta, state.v, (v) => { state.v = v; draw(); }, { filter: NUMERIC, measured: true })),
     periodControls(meta, state, () => draw()));
 
   async function draw() {
@@ -616,6 +618,8 @@ const THRESHOLD_PRESETS = [
   { id: "seca", v: "p_sum", op: "<", val: 1, metric: "longest" },
   { id: "rafagas", v: "wg_max", op: ">", val: 60 },
   { id: "bochorno", v: "dp_mean", op: ">", val: 22 },
+  { id: "medido37", v: "vv_t_max", op: ">", val: 36.9 }, // the reports round to whole degrees
+  { id: "humo", v: "vv_smoke", op: ">", val: 2 },
   { id: "custom" },
 ];
 
@@ -640,7 +644,7 @@ async function thresholds(root, meta, state, save) {
   // The default threshold depends on the variable's data: wait for it before drawing.
   const varSel = varSelect(meta, state.v, async (v) => {
     state.v = v; state.preset = "custom"; presetSel.value = "custom"; await setDefaultThreshold(); draw();
-  }, { filter: NUMERIC });
+  }, { filter: NUMERIC, measured: true });
   const opSel = select([{ value: ">", label: tr("lab.thr.gt") }, { value: "<", label: tr("lab.thr.lt") }], state.op,
     (v) => { state.op = v; state.preset = "custom"; presetSel.value = "custom"; draw(); });
   const thr = el("input", { type: "number", step: "any", "aria-label": tr("lab.thr.threshold") });
@@ -697,7 +701,10 @@ async function thresholds(root, meta, state, save) {
       flags[i] = Number.isNaN(x) ? NaN : (state.op === ">" ? x > lim : x < lim) ? 1 : 0;
     }
     const fullTo = Math.min(state.y1, lastFullYear());
-    const rows = thresholdByYear(flags, (x) => x === 1, state.y0, fullTo);
+    // a year with many gaps would seem to have few of these days: it is left blank
+    const all = thresholdByYear(flags, (x) => x === 1, state.y0, fullTo), whole = (r) => r.valid >= 0.9 * r.total;
+    const rows = all.slice(Math.max(0, all.findIndex(whole)), all.findLastIndex(whole) + 1).map((r) => (whole(r) ? r : { ...r, days: NaN, longest: NaN }));
+    box.hidden = summary.hidden = !rows.length;
     const ys = rows.map((r) => (state.metric === "days" ? r.days : r.longest));
     const years = rows.map((r) => r.year);
     const fit = linreg(years, ys);
@@ -736,7 +743,7 @@ async function thresholds(root, meta, state, save) {
     box.querySelector(".card-foot")?.remove();
     box.querySelector(".table-view")?.remove();
     const cols = [tr("col.year"), tr("lab.thr.colDays"), tr("lab.thr.longest")];
-    const trows = () => rows.map((r) => [String(r.year), String(r.days), String(r.longest)]);
+    const trows = () => rows.map((r) => [String(r.year), ...[r.days, r.longest].map((x) => (Number.isNaN(x) ? "" : String(x)))]);
     box.append(chartFooter({ onTable: () => tableView(cols, trows()), onCSV: () => downloadCSV(csvName("umbrales", v.id), cols, trows()) }));
 
     // the most extreme days in the period
@@ -764,7 +771,7 @@ async function calendar(root, meta, state, save) {
   const box = el("section", { class: "card" }, el("h3", {}, toolName("calendario")), sub, el("div", { style: "overflow-x:auto" }, chartEl));
   root.append(controls, box);
   controls.append(
-    control(tr("ctl.variable"), varSelect(meta, state.v, (v) => { state.v = v; draw(); }, { filter: NUMERIC })),
+    control(tr("ctl.variable"), varSelect(meta, state.v, (v) => { state.v = v; draw(); }, { filter: WITH_NORMAL, measured: true })),
     control(tr("col.year"), select(yearRange(meta).slice().reverse().map((y) => ({ value: String(y), label: String(y) })), String(state.anio),
       (v) => { state.anio = +v; draw(); })),
     segmented(tr("lab.cal.show"), [{ value: "valor", label: tr("lab.cal.values") }, { value: "anomalia", label: tr("lab.cal.anomaly") }],

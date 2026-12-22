@@ -49,10 +49,14 @@ const REDUCERS = {
   circular: circularMean,
 };
 
+/** Share of the days that need a value for a period to count. A total suffers more from a missing day than an average. */
+const enoughDays = (how) => (how === "sum" ? 0.9 : 0.8);
+
 /**
  * Resample daily values over [i0, i1] to day/week/month/year.
  * Incomplete periods at either end are dropped, so a half month never
- * looks like a dry month. Returns {x: period-start ms[], y: number[]}.
+ * looks like a dry month, and a period with many gaps is a gap itself.
+ * Returns {x: period-start ms[], y: number[]}.
  */
 export function resample(values, i0, i1, res, how = "mean") {
   const ti = getTimeIndex();
@@ -65,7 +69,12 @@ export function resample(values, i0, i1, res, how = "mean") {
   const x = [], y = [];
   let buf = [], key = null, startMs = 0, expected = 0;
   const flush = () => {
-    if (buf.length && buf.length === expected) { x.push(startMs); y.push(reduce(buf)); }
+    if (buf.length && buf.length === expected) {
+      let valid = 0;
+      for (const v of buf) if (!Number.isNaN(v)) valid++;
+      x.push(startMs);
+      y.push(valid >= enoughDays(how) * expected ? reduce(buf) : NaN);
+    }
     buf = [];
   };
   for (let i = i0; i <= i1; i++) {

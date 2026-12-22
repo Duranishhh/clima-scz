@@ -1,3 +1,6 @@
+/** A variable's name inside a sentence; proper names in it keep their capitals. */
+const low = (s) => s[0].toLowerCase() + s.slice(1);
+
 export default {
   // Page and tabs
   "lab.title": "Lab",
@@ -62,6 +65,7 @@ export default {
   "lab.corr.set.lluvia": "Rain, clouds and sun",
   "lab.corr.set.viento": "Wind and pressure",
   "lab.corr.set.suelo": "Soil, water and atmosphere",
+  "lab.corr.set.medido": "Model and measurements (airports)",
   "lab.corr.set.todas": "All variables",
   "lab.corr.method": "Method",
   "lab.corr.info": ({ n, obs, count, res, a, b, method, deseason }) => {
@@ -74,7 +78,7 @@ export default {
   // 3. Scatter
   "lab.sc.x": "X axis",
   "lab.sc.y": "Y axis",
-  "lab.sc.sub": ({ x, y, ds, a, b }) => `${x} against ${y.toLowerCase()}${ds ? ", as departures from normal" : ""} · ${a}–${b}.`,
+  "lab.sc.sub": ({ x, y, ds, a, b }) => `${x} against ${low(y)}${ds ? ", as departures from normal" : ""} · ${a}–${b}.`,
   "lab.sc.data": "Data",
   "lab.sc.regression": "Regression line",
   "lab.sc.pearson": "Pearson correlation (r)",
@@ -100,6 +104,8 @@ export default {
   "lab.thr.preset.seca": "Dry spell (days with < 1 mm)",
   "lab.thr.preset.rafagas": "Gusts over 60 km/h",
   "lab.thr.preset.bochorno": "Muggy days (dew point > 22 °C)",
+  "lab.thr.preset.medido37": "Days of 37 °C or more, measured at Viru Viru",
+  "lab.thr.preset.humo": "Days with 3 hours or more of dense smoke",
   "lab.thr.preset.custom": "Custom…",
   "lab.thr.byYear": "By year",
   "lab.thr.eachYear": "Each year",
@@ -114,8 +120,8 @@ export default {
   "lab.thr.condition": "Condition",
   "lab.thr.sub": ({ metric, pct, op, name, a, b, val, unit }) => {
     const cond = pct
-      ? `${name.toLowerCase()} ${op === ">" ? "above the 90th percentile" : "below the 10th percentile"} of ${a}–${b} for that date`
-      : `${name.toLowerCase()} ${op === ">" ? "greater than" : "less than"} ${val} ${unit}`;
+      ? `${low(name)} ${op === ">" ? "above the 90th percentile" : "below the 10th percentile"} of ${a}–${b} for that date`
+      : `${low(name)} ${op === ">" ? "greater than" : "less than"} ${val} ${unit}`;
     return `${metric === "days" ? "Days per year" : "Longest run of consecutive days per year"} with ${cond}. Complete years only.`;
   },
   "lab.thr.p90": "daily p90",

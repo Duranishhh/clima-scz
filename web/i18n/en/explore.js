@@ -57,5 +57,7 @@ export default {
   "ex.help.mouse": "Drag across the chart to zoom in on a period; hold Shift and drag to move along. Double-click to see it all.",
   "ex.col.date": "Date",
   "ex.col.anomaly": "anomaly",
+  "ex.note.noNormal": ({ names, a, b }) => `${names}: not enough years in ${a}–${b} to say what is normal.`,
+  "ex.note.measured": "What the airports measured has gaps: they are days without data.",
   "ex.note.anom": "anomaly relative to {a}–{b}",
 };

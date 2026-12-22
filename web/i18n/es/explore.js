@@ -57,5 +57,7 @@ export default {
   "ex.help.mouse": "Arrastra sobre el gráfico para acercar un período; con Shift, arrástralo para moverte. Doble clic para ver todo.",
   "ex.col.date": "Fecha",
   "ex.col.anomaly": "anomalía",
+  "ex.note.noNormal": ({ names, a, b }) => `${names}: no hay años suficientes en ${a}–${b} para saber qué es lo normal.`,
+  "ex.note.measured": "Lo medido en los aeropuertos tiene huecos: son días sin dato.",
   "ex.note.anom": "anomalía respecto de {a}–{b}",
 };

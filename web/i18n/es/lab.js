@@ -1,3 +1,6 @@
+/** A variable's name inside a sentence; proper names in it keep their capitals. */
+const low = (s) => s[0].toLowerCase() + s.slice(1);
+
 export default {
   // Page and tabs
   "lab.title": "Laboratorio",
@@ -62,6 +65,7 @@ export default {
   "lab.corr.set.lluvia": "Lluvia, nubes y sol",
   "lab.corr.set.viento": "Viento y presión",
   "lab.corr.set.suelo": "Suelo, agua y atmósfera",
+  "lab.corr.set.medido": "Modelo y medición (aeropuertos)",
   "lab.corr.set.todas": "Todas las variables",
   "lab.corr.method": "Método",
   "lab.corr.info": ({ n, obs, res, a, b, method, deseason }) =>
@@ -98,6 +102,8 @@ export default {
   "lab.thr.preset.seca": "Racha seca (días con < 1 mm)",
   "lab.thr.preset.rafagas": "Ráfagas de más de 60 km/h",
   "lab.thr.preset.bochorno": "Bochorno (punto de rocío > 22 °C)",
+  "lab.thr.preset.medido37": "Días de 37 °C o más, medidos en Viru Viru",
+  "lab.thr.preset.humo": "Días con 3 horas o más de humo denso",
   "lab.thr.preset.custom": "Personalizado…",
   "lab.thr.byYear": "Por año",
   "lab.thr.eachYear": "Cada año",
@@ -112,8 +118,8 @@ export default {
   "lab.thr.condition": "Condición",
   "lab.thr.sub": ({ metric, pct, op, name, a, b, val, unit }) => {
     const cond = pct
-      ? `${name.toLowerCase()} ${op === ">" ? "por encima del percentil 90" : "por debajo del percentil 10"} de ${a}–${b} para esa fecha`
-      : `${name.toLowerCase()} ${op === ">" ? "mayor que" : "menor que"} ${val} ${unit}`;
+      ? `${low(name)} ${op === ">" ? "por encima del percentil 90" : "por debajo del percentil 10"} de ${a}–${b} para esa fecha`
+      : `${low(name)} ${op === ">" ? "mayor que" : "menor que"} ${val} ${unit}`;
     return `${metric === "days" ? "Días por año" : "Racha más larga de días seguidos, por año"} con ${cond}. Solo años completos.`;
   },
   "lab.thr.p90": "p90 diario",
