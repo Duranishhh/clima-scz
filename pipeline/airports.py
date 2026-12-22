@@ -201,7 +201,7 @@ def update(years):
 # -------------------------------------------------------------- daily values
 AFTERNOON, DAWN = range(12, 18), range(3, 9)  # local hours when the maximum and the minimum happen
 OPEN = 12          # hours with a report for a day to count smoke, fog and storms
-DENSE_SMOKE = 5    # km. Until 1992 smoke was noted even with 10 km of visibility; since then, only below 5
+DENSE_SMOKE = 5    # km. Until 1992 the hourly METARs noted smoke even with 10 km of visibility; since then, only up to 5
 RAIN_REPORTED = 0.7
 
 

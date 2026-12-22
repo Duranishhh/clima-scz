@@ -335,7 +335,8 @@ def smoke(hourly, viru):
     Dense smoke at Viru Viru, as its observers noted it hour by hour.
 
     ERA5 has no smoke. Only smoke with visibility of 5 km or less is counted:
-    the criterion for noting it changed in 1993 (see pipeline/airports.py).
+    the hourly reports changed their criterion for noting it in 1993 (see
+    pipeline/airports.py).
     """
     d = viru.loc["1985":]  # 1984 is not a whole year
     hours = d["smoke"].groupby(d.index.year).sum()
