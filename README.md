@@ -25,7 +25,7 @@ Un portal abierto con **57 variables climáticas diarias** de Santa Cruz de la S
 - **Lluvia y agua**: cuánto y cuándo llueve, el inicio de la época de lluvias, las rachas secas, la demanda de agua de la atmósfera y la humedad del suelo.
 - **Surazos**: cada frente frío del registro, cuándo llegan y cómo cambian la temperatura y la presión.
 - **Viento y sol**: de dónde viene el viento en cada época y cuánta energía solar llega mes a mes.
-- **¿Qué tan confiable es?**: una comparación del reanálisis con los termómetros de los dos aeropuertos, Viru Viru y El Trompillo.
+- **¿Qué tan confiable es?**: una comparación del reanálisis con los termómetros de los dos aeropuertos y con el pluviómetro oficial.
 
 Las cifras de cada tema se recalculan solas con cada actualización y están en la sección [Análisis](https://duranishhh.github.io/clima-scz/#/analisis) del portal. Cada capítulo va acompañado de figuras animadas que entran por los costados al llegar a él y se van al terminarlo; algunas las mueve la propia lectura: el helado se derrite a medida que se baja por el capítulo del calentamiento.
 
@@ -75,7 +75,7 @@ No hay servidor ni base de datos. Una GitHub Action descarga los días nuevos, l
 - **Agregación propia de datos horarios a diarios**, con reglas documentadas y la convención de horas de Open-Meteo corregida.
 - **Umbrales relativos** (percentiles de cada fecha) para calor y frío, porque el reanálisis es más fresco que un termómetro en la ciudad.
 - **Ningún valor extremo eliminado.** Solo se rechazan valores físicamente imposibles, y si aparece uno, no se publica nada.
-- **Comparado con termómetros reales**, los de los aeropuertos Viru Viru y El Trompillo (lecturas horarias de NOAA). Son dos a propósito: así se nota cuándo lo que cambió fue una estación y no el clima.
+- **Comparado con lo medido**: los termómetros de los aeropuertos Viru Viru y El Trompillo (lecturas horarias de NOAA) y el pluviómetro oficial (INE). El calentamiento coincide; la baja de la lluvia que muestra ERA5, no, y el portal lo dice.
 
 Todo el detalle está en la [metodología](docs/es/methodology.md).
 
@@ -89,6 +89,8 @@ pipeline/            descarga, agregación, validación y archivos del portal (P
   update.py          actualización diaria incremental
   build_daily.py     horario -> data/daily.csv
   build_web.py       data/daily.csv -> web/data/*.json, y la página en inglés web/en/
+  airports.py        lecturas horarias de los dos aeropuertos (NOAA) -> data/airports/
+  ine.py             lluvia y temperatura oficiales de cada mes (INE) -> data/ine_santa_cruz.csv
   build_map.py       mapa de la ciudad desde OpenStreetMap -> web/assets/scz-map.svg
 tools/build_art.py   ilustraciones de fondo (toborochi, sol, luna, nubes, tormenta) -> web/assets/art.svg
 tools/check_i18n.mjs revisa que cada texto del portal tenga su traducción al inglés
@@ -96,9 +98,9 @@ tools/preload.mjs    lista en web/index.html los módulos de la primera página,
 tools/echarts_bundle.mjs  arma la biblioteca de gráficos solo con lo que usa el portal -> web/vendor/
 analysis/            el análisis del portal
   compute.py         cifras del análisis (corre cada día)
-  validation.py      comparación con los dos aeropuertos (estudio único)
+  validation.py      comparación con lo medido (estudio aparte)
   figures.py         figuras estáticas, imagen para redes y carrusel (no se versionan)
-data/                daily.csv y climatologías horarias (versionados)
+data/                daily.csv, climatologías horarias, lecturas de los aeropuertos y serie del INE (versionados)
 web/                 el portal: HTML, CSS y JavaScript sin dependencias de build
   i18n/es, i18n/en   todos los textos del portal, por sección, en español y en inglés
 docs/es, docs/en     metodología en español e inglés
@@ -122,7 +124,7 @@ Para el día a día basta con `python -m pipeline.update`.
 
 ## Fuentes y licencia
 
-Datos meteorológicos de [Open-Meteo.com](https://open-meteo.com/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), a partir del reanálisis ERA5 y ERA5-Land del [Copernicus Climate Change Service](https://climate.copernicus.eu/). Los valores horarios se agregaron a escala diaria. La comparación con termómetros usa las lecturas horarias de los aeropuertos Viru Viru y El Trompillo del archivo [GHCNh](https://www.ncei.noaa.gov/products/global-historical-climatology-network-hourly) de NOAA (dominio público) y, para la lluvia, GHCN-Daily; solo se publican estadísticas derivadas. El tiempo actual de la página de inicio son los reportes METAR de los aeropuertos El Trompillo y Viru Viru, vía la [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/) (Universidad Estatal de Iowa), y el pronóstico viene de la API de pronóstico de Open-Meteo. El mapa de la ciudad usa datos de © [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL). Tipografías Unbounded, Bricolage Grotesque, Instrument Serif y UnifrakturCook, esta última solo para las letras de las rosas de los vientos (SIL Open Font License, incluidas en `web/fonts`), íconos de [Lucide](https://lucide.dev) (ISC) e íconos animados del tiempo de [Meteocons](https://github.com/basmilius/weather-icons), de Bas Milius (MIT, licencia en `web/assets/weather`). Los animales del fondo son animaciones de [LottieFiles](https://lottiefiles.com) (Lottie Simple License, en `web/assets/wildlife`): la paraba y el tucán de Summer kc y el picaflor de Ridwan Ridun. También son de LottieFiles las figuras de la sección Análisis; sus autores están en [`web/assets/figures/LICENSE.txt`](web/assets/figures/LICENSE.txt), y las mueve [lottie-web](https://github.com/airbnb/lottie-web) (MIT). Los gráficos usan [Apache ECharts](https://echarts.apache.org) (Apache 2.0).
+Datos meteorológicos de [Open-Meteo.com](https://open-meteo.com/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), a partir del reanálisis ERA5 y ERA5-Land del [Copernicus Climate Change Service](https://climate.copernicus.eu/). Los valores horarios se agregaron a escala diaria. Las lecturas de los aeropuertos Viru Viru y El Trompillo son del archivo [GHCNh](https://www.ncei.noaa.gov/products/global-historical-climatology-network-hourly) de NOAA (dominio público). La lluvia y la temperatura oficiales de cada mes: Fuente: Instituto Nacional de Estadística, con datos del SENAMHI; no se pueden usar con fines comerciales sin permiso del INE. El tiempo actual de la página de inicio son los reportes METAR de los aeropuertos El Trompillo y Viru Viru, vía la [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/) (Universidad Estatal de Iowa), y el pronóstico viene de la API de pronóstico de Open-Meteo. El mapa de la ciudad usa datos de © [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL). Tipografías Unbounded, Bricolage Grotesque, Instrument Serif y UnifrakturCook, esta última solo para las letras de las rosas de los vientos (SIL Open Font License, incluidas en `web/fonts`), íconos de [Lucide](https://lucide.dev) (ISC) e íconos animados del tiempo de [Meteocons](https://github.com/basmilius/weather-icons), de Bas Milius (MIT, licencia en `web/assets/weather`). Los animales del fondo son animaciones de [LottieFiles](https://lottiefiles.com) (Lottie Simple License, en `web/assets/wildlife`): la paraba y el tucán de Summer kc y el picaflor de Ridwan Ridun. También son de LottieFiles las figuras de la sección Análisis; sus autores están en [`web/assets/figures/LICENSE.txt`](web/assets/figures/LICENSE.txt), y las mueve [lottie-web](https://github.com/airbnb/lottie-web) (MIT). Los gráficos usan [Apache ECharts](https://echarts.apache.org) (Apache 2.0).
 
 Los datos se pueden usar y compartir citando la fuente e indicando que fueron transformados (agregados de horario a diario). Las referencias completas están en la [metodología](docs/es/methodology.md#11-citas).
 

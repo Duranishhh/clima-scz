@@ -89,42 +89,72 @@ El portal es un sitio estático, sin servidor. Cada variable es un archivo JSON 
 - **Inicio de la época de lluvias.** Primer día desde el 1 de septiembre en que la lluvia de 5 días llega a 25 mm, sin una racha de 10 días con menos de 5 mm en los 30 días siguientes.
 - **Racha seca.** El mayor número de días seguidos con menos de 1 mm dentro de cada año.
 
-## 8. Comparación con los termómetros de los aeropuertos
+## 8. Lo medido en la ciudad
 
-[`analysis/validation.py`](../../analysis/validation.py) compara el reanálisis con los reportes horarios de los dos aeropuertos de la ciudad, del archivo [GHCNh](https://www.ncei.noaa.gov/products/global-historical-climatology-network-hourly) de NOAA (dominio público, CC0). Es un estudio único y no forma parte de la actualización diaria. Solo se guardan las estadísticas resultantes (`analysis/validation.json`), no las lecturas.
+ERA5 es un modelo. Para saber cuánto se parece a lo que pasó, y para ver lo que un modelo no ve, el portal usa también dos fuentes de mediciones.
+
+### 8.1. Las lecturas de los aeropuertos
+
+[`pipeline/airports.py`](../../pipeline/airports.py) descarga los reportes horarios de los dos aeropuertos del archivo [GHCNh](https://www.ncei.noaa.gov/products/global-historical-climatology-network-hourly) de NOAA (dominio público, CC0) y los guarda en `data/airports/`, un archivo por año, en hora local. NOAA agrega las horas nuevas con unos tres días de retraso.
 
 | | Viru Viru (SLVR) | El Trompillo (SLET) |
 |---|---|---|
 | Distancia al punto del portal | 16,2 km | 3,4 km |
-| Horario | las 24 horas | cierra de noche |
-| Qué se compara | media, máxima y mínima | máxima |
-| Años comparables | 1985–2025 (41) | 1979–2025 (42) |
+| Desde | julio de 1984 | 1979 en este portal |
+| Horario | las 24 horas | cierra de noche desde 1984 |
 
-Cómo se compara:
+- **Limpieza.** Se descartan las lecturas que NOAA marca como sospechosas o erróneas, y los errores de tipeo que se le escapan: las que saltan más de 8 °C respecto de la anterior y de la siguiente, como un −5 °C entre 4,6 y 5,0 (unas 100 de 590.000).
+- **Valores diarios.** Salen de las lecturas horarias del día local, igual que los de ERA5. Un día cuenta solo si se reportaron las horas que deciden el valor: 4 de las 6 de la tarde (12 a 17 h) para la máxima, 4 de las 6 del amanecer (3 a 8 h) para la mínima y 20 de las 24 para las medias. Lo que falta queda en blanco, nunca se estima.
+- **Humo.** Lo anota el observador. Hasta 1992 se anotaba aunque se viera a 10 km, y desde entonces solo si la visibilidad baja de 5 km. Para que todos los años se puedan comparar, se cuenta solo el **humo denso**: humo con visibilidad de 5 km o menos.
+- **Lluvia.** El reporte de las 8 de la mañana trae la lluvia de las 24 horas anteriores, pero casi solo cuando llovió. Si no hay cifra y nadie anotó lluvia, el día vale 0; si se anotó lluvia y no hay cifra, queda en blanco. Entre 2009 y 2018 casi ninguna cifra llegó al archivo, así que todo ese tramo queda en blanco. En los meses completos de El Trompillo, la suma coincide con la oficial del INE (157 meses, correlación 0,97, misma cantidad total).
 
-- **Misma definición.** Los valores diarios del termómetro salen de las lecturas horarias del día local, igual que los de ERA5. Un día cuenta solo si se reportaron las horas que deciden el valor: 4 de las 6 de la tarde (12 a 17 h) para la máxima, 4 de las 6 del amanecer (3 a 8 h) para la mínima y 20 de las 24 para la media. Se descartan las lecturas que NOAA marca como sospechosas o erróneas, y los errores de tipeo que se le escapan: las que saltan más de 8 °C respecto de la anterior y de la siguiente, como un −5 °C entre 4,6 y 5,0 (99 de unas 604.000).
+### 8.2. El pluviómetro oficial
+
+`data/ine_santa_cruz.csv` tiene la lluvia y la temperatura media de cada mes desde enero de 1990, sin meses faltantes. Las publica el [Instituto Nacional de Estadística](https://www.ine.gob.bo/index.php/medio-ambiente/clima-y-atmosfera/) con datos del SENAMHI, medidos en El Trompillo. Se descargan a mano y [`pipeline/ine.py`](../../pipeline/ine.py) extrae la columna de la ciudad. Fuente: Instituto Nacional de Estadística. Se pueden republicar nombrando la fuente, no con fines comerciales.
+
+### 8.3. Comparación con ERA5
+
+[`analysis/validation.py`](../../analysis/validation.py) hace la comparación. Es un estudio aparte de la actualización diaria, y sus resultados están en `analysis/validation.json`.
+
 - **Mismos días.** Solo se usan los días con dato en ambas fuentes, en los años con al menos 200.
 - **Misma época del año.** El promedio anual se calcula con anomalías respecto del calendario propio de cada fuente, para que un hueco en invierno no parezca un año cálido.
 - **Saltos.** A la diferencia anual entre dos series se le aplica la prueba de Pettitt. Un cambio real del clima mueve las dos series; un cambio de instrumento, de lugar o de forma de medir mueve solo una.
 
-Tendencias en °C por década, con su intervalo del 95 %:
+Tendencias por década, con su intervalo del 95 %:
 
-| | ERA5, mismos días | Termómetro | Salto en la diferencia |
+| | ERA5, mismos días | Medido | Salto en la diferencia |
 |---|---|---|---|
-| Viru Viru, media | +0,29 [0,20 a 0,44] | +0,32 [0,21 a 0,44] | no (p = 0,78) |
-| Viru Viru, máxima | +0,35 [0,20 a 0,54] | +0,32 [0,21 a 0,45] | no (p = 0,56) |
-| Viru Viru, mínima | +0,21 [0,13 a 0,32] | +0,27 [0,17 a 0,36] | no (p = 0,06) |
-| El Trompillo, máxima | +0,49 [0,36 a 0,61] | +0,28 [0,18 a 0,40] | 2002, −0,6 °C (p < 0,001) |
+| Viru Viru, media (1987–2025) | +0,29 °C [0,20 a 0,44] | +0,32 °C [0,21 a 0,45] | no (p = 0,81) |
+| Viru Viru, máxima (1985–2025) | +0,35 °C [0,20 a 0,54] | +0,32 °C [0,21 a 0,45] | no (p = 0,59) |
+| Viru Viru, mínima (1985–2025) | +0,21 °C [0,13 a 0,32] | +0,27 °C [0,18 a 0,36] | no (p = 0,05) |
+| Viru Viru, déficit de vapor (1987–2025) | +0,07 kPa [0,04 a 0,11] | +0,05 kPa [0,02 a 0,08] | no (p = 0,07) |
+| El Trompillo, máxima (1979–2025) | +0,49 °C [0,36 a 0,61] | +0,28 °C [0,18 a 0,40] | 2002, −0,6 °C (p < 0,001) |
 
 Al comparar los dos aeropuertos entre sí, sin usar ERA5, El Trompillo también baja respecto de Viru Viru (2002, −0,3 °C, p = 0,01). Por eso la diferencia se atribuye a esa estación o a su entorno. Si se quitan 1997 y 1998, sus dos años más apartados, el salto respecto de ERA5 se mantiene (2002, −0,5 °C, p = 0,002); entre aeropuertos queda una diferencia menor y sin fecha clara (−0,2 °C, p = 0,03). No se encontró un registro público que diga qué cambió.
 
-**Corrección (diciembre de 2026).** Una versión anterior usaba solo El Trompillo, con los valores diarios de GHCN-Daily, y concluía que ERA5 exagera el calentamiento de las máximas. Con Viru Viru se vio que la diferencia viene de esa estación.
+### 8.4. La lluvia
 
-Lo que esta comparación no alcanza a decir:
+ERA5 da menos lluvia que los pluviómetros, y la diferencia fue creciendo:
 
-- Viru Viru empieza en 1984. Para 1979–1984 la única comprobación es El Trompillo.
+| Lluvia media anual | Medido | ERA5 | Diferencia |
+|---|---|---|---|
+| Pluviómetro oficial, 1990–1998 | 1.332 mm | 1.274 mm | −4 % |
+| Pluviómetro oficial, 1999–2008 | 1.267 mm | 1.068 mm | −16 % |
+| Pluviómetro oficial, 2009–2018 | 1.583 mm | 1.106 mm | −30 % |
+| Pluviómetro oficial, 2019–2025 | 1.302 mm | 1.013 mm | −22 % |
+| Viru Viru, mismos días, 1988–1998 | 1.222 mm | 1.145 mm | −6 % |
+| Viru Viru, mismos días, 2000–2008 | 1.319 mm | 1.005 mm | −24 % |
+| Viru Viru, mismos días, 2019–2025 | 1.263 mm | 970 mm | −23 % |
+
+Entre 1990 y 2025 el pluviómetro oficial no muestra una tendencia clara (+40 mm por década, p = 0,37), mientras ERA5 baja 69 mm por década (p = 0,03). La correlación de los totales mensuales es de 0,57. Desde 1979 ERA5 baja 46 mm por década (p = 0,02); parte de esa baja se debe a que los primeros años ochenta fueron muy lluviosos, y para esos años no hay una serie oficial abierta con la que comprobarla.
+
+### 8.5. Lo que esta comparación no alcanza a decir
+
+- Viru Viru empieza en 1984 y el pluviómetro oficial en 1990. Para los años anteriores la única comprobación es El Trompillo, con huecos.
 - ERA5 incorpora reportes de superficie (Simmons et al., 2021), que pueden incluir los de estos aeropuertos. No son fuentes del todo independientes.
-- **La lluvia coincide menos.** El archivo horario casi no la trae, así que se usan los totales mensuales de GHCN-Daily, en los meses con reporte de al menos 25 días. En Viru Viru (135 meses) la correlación es de 0,67 y ERA5 da un 18 % menos de agua; en El Trompillo (68 meses), 0,67 y un 13 % menos. NOAA advierte que esos datos de lluvia se usen con cautela.
+- Un pluviómetro mide en un punto y las tormentas de aquí son de pocos kilómetros: parte de la diferencia es normal. Lo que no se explica así es que crezca con los años en los dos aeropuertos.
+
+**Correcciones de diciembre de 2026.** Una versión anterior comparaba solo la máxima de El Trompillo y concluía que ERA5 exagera el calentamiento de las máximas; con Viru Viru se vio que la diferencia viene de esa estación. También decía que llueve cada vez menos, según ERA5; el pluviómetro oficial no lo confirma.
 
 ## 9. Limitaciones
 
@@ -147,7 +177,7 @@ La tarjeta "Ahora en Santa Cruz" de la página de inicio no usa el reanálisis. 
 - Zippenfenig, P. (2023). *Open-Meteo.com Weather API* [Computer software]. Zenodo. https://doi.org/10.5281/ZENODO.7970649
 - Hersbach, H. et al. (2023). *ERA5 hourly data on single levels from 1940 to present*. ECMWF. https://doi.org/10.24381/cds.adbb2d47
 - Muñoz Sabater, J. (2019). *ERA5-Land hourly data from 1950 to present*. ECMWF. https://doi.org/10.24381/cds.e2161bac
-- Menne, M. J. et al. (2012). *Global Historical Climatology Network – Daily (GHCN-Daily)*. NOAA National Climatic Data Center. https://doi.org/10.7289/V5D21VHZ
+- Instituto Nacional de Estadística (Bolivia). *Precipitación acumulada y temperatura media ambiente mensual, por ciudades capitales, 1990–2026*. Con datos del SENAMHI. https://www.ine.gob.bo
 - Menne, M. J. et al. (2023). *Global Historical Climatology Network – Hourly (GHCNh)*. NOAA National Centers for Environmental Information. https://doi.org/10.25921/jp3d-3v19
 - Simmons, A. et al. (2021). *Low frequency variability and trends in surface air temperature and humidity from ERA5 and other datasets*. ECMWF Technical Memorandum 881. https://doi.org/10.21957/ly5vbtbfd
 

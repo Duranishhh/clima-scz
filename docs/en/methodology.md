@@ -89,42 +89,72 @@ The portal is a static site with no server. Each variable is one JSON file with 
 - **Rainy season onset.** The first day from 1 September on when 5-day rainfall reaches 25 mm, with no 10-day spell under 5 mm in the following 30 days.
 - **Dry spell.** The largest number of consecutive days with less than 1 mm within each year.
 
-## 8. Comparison with the airport thermometers
+## 8. What was measured in the city
 
-[`analysis/validation.py`](../../analysis/validation.py) compares the reanalysis with the hourly reports of the city's two airports, from NOAA's [GHCNh](https://www.ncei.noaa.gov/products/global-historical-climatology-network-hourly) archive (public domain, CC0). It is a one-off study, not part of the daily update. Only the resulting statistics are stored (`analysis/validation.json`), never the readings.
+ERA5 is a model. To know how close it is to what happened, and to see what a model cannot see, the portal also uses two sources of measurements.
+
+### 8.1. The airport readings
+
+[`pipeline/airports.py`](../../pipeline/airports.py) downloads the hourly reports of the two airports from NOAA's [GHCNh](https://www.ncei.noaa.gov/products/global-historical-climatology-network-hourly) archive (public domain, CC0) and saves them in `data/airports/`, one file per year, in local time. NOAA adds new hours about three days late.
 
 | | Viru Viru (SLVR) | El Trompillo (SLET) |
 |---|---|---|
 | Distance to the portal's point | 16.2 km | 3.4 km |
-| Hours | around the clock | closed at night |
-| What is compared | mean, maximum and minimum | maximum |
-| Comparable years | 1985–2025 (41) | 1979–2025 (42) |
+| Since | July 1984 | 1979 in this portal |
+| Hours | around the clock | closed at night since 1984 |
 
-How they are compared:
+- **Cleaning.** Readings that NOAA marks as suspect or erroneous are discarded, and so are the typing errors it lets through: those that leap more than 8 °C away from both the previous and the next one, such as a −5 °C between 4.6 and 5.0 (about 100 out of 590,000).
+- **Daily values.** They come from the hourly readings of the local day, as ERA5's do. A day counts only if the hours that decide the value were reported: 4 of the 6 afternoon hours (12:00 to 17:00) for the maximum, 4 of the 6 around dawn (03:00 to 08:00) for the minimum, and 20 of the 24 for the means. What is missing is left blank, never estimated.
+- **Smoke.** The observer notes it. Until 1992 it was noted even with 10 km of visibility, and since then only when visibility drops below 5 km. So that every year can be compared, only **dense smoke** is counted: smoke with visibility of 5 km or less.
+- **Rain.** The 8 a.m. report carries the rain of the previous 24 hours, but almost only when it rained. If there is no figure and nobody noted rain, the day is 0; if rain was noted and there is no figure, it is left blank. Between 2009 and 2018 almost no figure reached the archive, so that whole stretch is blank. In El Trompillo's complete months the total matches INE's official one (157 months, correlation 0.97, same overall amount).
 
-- **Same definition.** The thermometer's daily values come from the hourly readings of the local day, as ERA5's do. A day counts only if the hours that decide the value were reported: 4 of the 6 afternoon hours (12:00 to 17:00) for the maximum, 4 of the 6 around dawn (03:00 to 08:00) for the minimum, and 20 of the 24 for the mean. Readings that NOAA marks as suspect or erroneous are discarded, and so are the typing errors it lets through: those that leap more than 8 °C away from both the previous and the next one, such as a −5 °C between 4.6 and 5.0 (99 of some 604,000).
+### 8.2. The official rain gauge
+
+`data/ine_santa_cruz.csv` has the rain and the mean temperature of each month since January 1990, with no month missing. They are published by Bolivia's [Instituto Nacional de Estadística](https://www.ine.gob.bo/index.php/medio-ambiente/clima-y-atmosfera/) with data from SENAMHI, measured at El Trompillo. They are downloaded by hand, and [`pipeline/ine.py`](../../pipeline/ine.py) extracts the city's column. Fuente: Instituto Nacional de Estadística. They may be republished naming the source, not for commercial purposes.
+
+### 8.3. Comparison with ERA5
+
+[`analysis/validation.py`](../../analysis/validation.py) makes the comparison. It is separate from the daily update, and its results are in `analysis/validation.json`.
+
 - **Same days.** Only days with data in both sources are used, in years with at least 200 of them.
 - **Same time of year.** Yearly averages are taken from anomalies against each source's own calendar, so a gap in winter does not look like a warm year.
 - **Steps.** The Pettitt test is applied to the yearly difference between two series. A real change in climate moves both series; a change of instrument, site or measuring practice moves only one.
 
-Trends in °C per decade, with their 95% interval:
+Trends per decade, with their 95% interval:
 
-| | ERA5, same days | Thermometer | Step in the difference |
+| | ERA5, same days | Measured | Step in the difference |
 |---|---|---|---|
-| Viru Viru, mean | +0.29 [0.20 to 0.44] | +0.32 [0.21 to 0.44] | no (p = 0.78) |
-| Viru Viru, maximum | +0.35 [0.20 to 0.54] | +0.32 [0.21 to 0.45] | no (p = 0.56) |
-| Viru Viru, minimum | +0.21 [0.13 to 0.32] | +0.27 [0.17 to 0.36] | no (p = 0.06) |
-| El Trompillo, maximum | +0.49 [0.36 to 0.61] | +0.28 [0.18 to 0.40] | 2002, −0.6 °C (p < 0.001) |
+| Viru Viru, mean (1987–2025) | +0.29 °C [0.20 to 0.44] | +0.32 °C [0.21 to 0.45] | no (p = 0.81) |
+| Viru Viru, maximum (1985–2025) | +0.35 °C [0.20 to 0.54] | +0.32 °C [0.21 to 0.45] | no (p = 0.59) |
+| Viru Viru, minimum (1985–2025) | +0.21 °C [0.13 to 0.32] | +0.27 °C [0.18 to 0.36] | no (p = 0.05) |
+| Viru Viru, vapour deficit (1987–2025) | +0.07 kPa [0.04 to 0.11] | +0.05 kPa [0.02 to 0.08] | no (p = 0.07) |
+| El Trompillo, maximum (1979–2025) | +0.49 °C [0.36 to 0.61] | +0.28 °C [0.18 to 0.40] | 2002, −0.6 °C (p < 0.001) |
 
 When the two airports are compared with each other, without ERA5, El Trompillo also drops relative to Viru Viru (2002, −0.3 °C, p = 0.01). That is why the difference is attributed to that station or its surroundings. If 1997 and 1998, its two most distant years, are left out, the step relative to ERA5 holds (2002, −0.5 °C, p = 0.002); between airports a smaller difference with no clear date remains (−0.2 °C, p = 0.03). No public record was found that says what changed.
 
-**Correction (December 2026).** An earlier version used only El Trompillo, with the daily values of GHCN-Daily, and concluded that ERA5 exaggerates the warming of daily highs. Adding Viru Viru showed that the difference comes from that station.
+### 8.4. Rain
 
-What this comparison cannot tell:
+ERA5 gives less rain than the gauges, and the gap has been growing:
 
-- Viru Viru starts in 1984. For 1979–1984 the only check is El Trompillo.
+| Mean annual rain | Measured | ERA5 | Difference |
+|---|---|---|---|
+| Official gauge, 1990–1998 | 1,332 mm | 1,274 mm | −4% |
+| Official gauge, 1999–2008 | 1,267 mm | 1,068 mm | −16% |
+| Official gauge, 2009–2018 | 1,583 mm | 1,106 mm | −30% |
+| Official gauge, 2019–2025 | 1,302 mm | 1,013 mm | −22% |
+| Viru Viru, same days, 1988–1998 | 1,222 mm | 1,145 mm | −6% |
+| Viru Viru, same days, 2000–2008 | 1,319 mm | 1,005 mm | −24% |
+| Viru Viru, same days, 2019–2025 | 1,263 mm | 970 mm | −23% |
+
+Between 1990 and 2025 the official gauge shows no clear trend (+40 mm per decade, p = 0.37), while ERA5 falls by 69 mm per decade (p = 0.03). The correlation of the monthly totals is 0.57. Since 1979 ERA5 falls by 46 mm per decade (p = 0.02); part of that comes from the very rainy early 1980s, and there is no open official series to check those years against.
+
+### 8.5. What this comparison cannot tell
+
+- Viru Viru starts in 1984 and the official gauge in 1990. For earlier years the only check is El Trompillo, with gaps.
 - ERA5 takes in surface reports (Simmons et al., 2021), which may include those of these airports. The sources are not fully independent.
-- **Rain agrees less well.** The hourly archive has almost none, so monthly totals from GHCN-Daily are used, in months with reports on at least 25 days. At Viru Viru (135 months) the correlation is 0.67 and ERA5 gives 18% less water; at El Trompillo (68 months), 0.67 and 13% less. NOAA warns that these rain data should be used with caution.
+- A gauge measures at one point, and storms here are a few kilometres across, so part of the difference is normal. What that does not explain is that it grows over the years at both airports.
+
+**Corrections of December 2026.** An earlier version compared only El Trompillo's maximum and concluded that ERA5 exaggerates the warming of daily highs; Viru Viru showed that the difference comes from that station. It also said that it rains less and less, according to ERA5; the official gauge does not confirm it.
 
 ## 9. Limitations
 
@@ -147,7 +177,7 @@ The home page's "Ahora en Santa Cruz" card does not use the reanalysis. It shows
 - Zippenfenig, P. (2023). *Open-Meteo.com Weather API* [Computer software]. Zenodo. https://doi.org/10.5281/ZENODO.7970649
 - Hersbach, H. et al. (2023). *ERA5 hourly data on single levels from 1940 to present*. ECMWF. https://doi.org/10.24381/cds.adbb2d47
 - Muñoz Sabater, J. (2019). *ERA5-Land hourly data from 1950 to present*. ECMWF. https://doi.org/10.24381/cds.e2161bac
-- Menne, M. J. et al. (2012). *Global Historical Climatology Network – Daily (GHCN-Daily)*. NOAA National Climatic Data Center. https://doi.org/10.7289/V5D21VHZ
+- Instituto Nacional de Estadística (Bolivia). *Monthly rainfall and mean air temperature by capital city, 1990–2026* (in Spanish). With data from SENAMHI. https://www.ine.gob.bo
 - Menne, M. J. et al. (2023). *Global Historical Climatology Network – Hourly (GHCNh)*. NOAA National Centers for Environmental Information. https://doi.org/10.25921/jp3d-3v19
 - Simmons, A. et al. (2021). *Low frequency variability and trends in surface air temperature and humidity from ERA5 and other datasets*. ECMWF Technical Memorandum 881. https://doi.org/10.21957/ly5vbtbfd
 
