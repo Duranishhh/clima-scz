@@ -49,6 +49,16 @@ Las cifras de cada tema se recalculan solas con cada actualización y están en 
 | **Análisis** | Ocho capítulos: calentamiento, lluvia, surazos, viento, sol, suelo, una comparación con lo medido y el humo que anotan los aeropuertos |
 | **Datos** | Fuentes, decisiones, limitaciones, un calendario de los días con y sin mediciones, cómo se calcula cada variable y descarga completa en CSV |
 
+<p align="center">
+  <a href="https://duranishhh.github.io/clima-scz/#/tu-dia?d=2004-11-05">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/img/tu-dia-dark.webp">
+      <img src="docs/img/tu-dia-light.webp" alt="La tarjeta de Tu día con las lecturas de los dos aeropuertos, el viento, la lluvia y la tormenta de cada hora">
+    </picture>
+  </a>
+  <br><sub>El 5 de noviembre de 2004 en Tu día: un frente del sur bajó la temperatura de 30 a 15 °C en dos horas.</sub>
+</p>
+
 Cada gráfico se puede descargar como imagen, con su título, su leyenda y la fuente; en Explorar y en el Laboratorio, también sus datos en CSV. Cada vista se puede compartir con su link. El portal está en español e inglés, en tema claro y oscuro, y cambia de uno a otro sin recargar.
 
 **El fondo muestra el tiempo que hace ahora en Santa Cruz**, según el último reporte de sus aeropuertos: sol o luna, nubes, lluvia con la fuerza y la inclinación del viento reales, tormenta, niebla o humo. De día pasan parabas, un tucán y un picaflor, salvo con lluvia fuerte, cuando se refugian; de noche salen cocuyos. Para ver otro clima se agrega `?clima=` a la dirección: [`lluvia`](https://duranishhh.github.io/clima-scz/?clima=lluvia), [`tormenta`](https://duranishhh.github.io/clima-scz/?clima=tormenta), [`despejado,dia`](https://duranishhh.github.io/clima-scz/?clima=despejado,dia), [`despejado,noche`](https://duranishhh.github.io/clima-scz/?clima=despejado,noche), `nublado`, `niebla`, `humo`, `viento` o `surazo`.

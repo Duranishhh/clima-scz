@@ -49,6 +49,16 @@ The figures for each topic are recomputed with every update and live in the port
 | **Análisis** (analysis) | Eight chapters: warming, rain, cold surges, wind, sun, soil, a comparison with what was measured, and the smoke noted at the airports |
 | **Datos** (data) | Sources, decisions, limitations, a calendar of the days with and without measurements, how each variable is computed, and the full CSV download |
 
+<p align="center">
+  <a href="https://duranishhh.github.io/clima-scz/#/tu-dia?d=2004-11-05">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/img/tu-dia-dark.webp">
+      <img src="docs/img/tu-dia-light.webp" alt="The card of Tu día with the readings of the two airports, the wind, the rain and the storm of each hour">
+    </picture>
+  </a>
+  <br><sub>5 November 2004 in Tu día: a front from the south took the temperature from 30 to 15 °C in two hours.</sub>
+</p>
+
 Every chart can be downloaded as an image with its title, legend and source; in Explorar and Laboratorio, its data too, as CSV. Every view can be shared by its link. The portal is in Spanish and English, in light and dark, and switches between them without reloading.
 
 **The background shows the weather in Santa Cruz right now**, from the latest report of its airports: sun or moon, clouds, rain as heavy and as slanted as the real one, storms, fog or smoke. By day macaws, a toucan and a hummingbird fly by, except in heavy rain, when they take shelter; at night there are fireflies. To see another weather, add `?clima=` to the address: [`lluvia`](https://duranishhh.github.io/clima-scz/?clima=lluvia) (rain), [`tormenta`](https://duranishhh.github.io/clima-scz/?clima=tormenta) (storm), [`despejado,dia`](https://duranishhh.github.io/clima-scz/?clima=despejado,dia) (clear day), [`despejado,noche`](https://duranishhh.github.io/clima-scz/?clima=despejado,noche) (clear night), `nublado` (cloudy), `niebla` (fog), `humo` (smoke), `viento` (wind) or `surazo` (cold surge).
