@@ -111,8 +111,8 @@ def clean(raw, station):
     df["t"] = drop_spikes(t.where(ok), df["time"])
     df["rh"] = num("relative_humidity").where(lambda x: x.between(1, 100)).where(df["t"].notna())
     df["wd"] = num("wind_direction").where(lambda x: x.between(0, 360))
-    df["ws"] = (num("wind_speed") * 3.6).where(lambda x: x.between(0, 200))
-    df["gust"] = (num("wind_gust") * 3.6).where(lambda x: x.between(1, 200))
+    df["ws"] = (num("wind_speed") * 3.6).where(lambda x: x.between(0, 120))
+    df["gust"] = (num("wind_gust") * 3.6).where(lambda x: x.between(1, 140))
     # recent reports come without the visibility decoded: it is read from the METAR ("... 33017G28KT 9999 FEW015 ...")
     metar = raw["REM"].fillna("").astype(str)
     read = pd.to_numeric(metar.str.extract(r"KT (?:\d{3}V\d{3} )?(\d{4})(?:NDV)? ")[0]) / 1000
@@ -133,6 +133,7 @@ def clean(raw, station):
     out["gust"], out["vis"] = g["gust"].max(), g["vis"].min()
     out["wx"] = g["wx"].agg(lambda x: "".join(c for c in "SDFMTR" if c in "".join(x)))
     out[["rain6", "rain24"]] = g[["rain6", "rain24"]].max()
+    out["gust"] = out["gust"].where(out["gust"] <= 3 * out["ws"] + 40)  # "35007G99KT", 99 knots in a light wind, is a typing error
     out = out.dropna(how="all", subset=["t", "wd", "ws", "vis"])
     out = out.round({"t": 1, "rh": 0, "wd": 0, "ws": 0, "gust": 0, "vis": 1, "rain6": 1, "rain24": 1})
     return out.reset_index(names="time").assign(station=station)[COLUMNS]
