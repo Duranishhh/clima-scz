@@ -290,7 +290,7 @@ export default {
   "an.ch8.p5": ({ r }) =>
     "¿Se puede confiar en algo anotado a ojo? En los dos aeropuertos trabajan observadores distintos y cuentan casi lo mismo: "
     + `de un año a otro, la correlación entre sus anotaciones es de ${r}.`,
-  "an.ch8.note": "Hasta 1992 se anotaba humo aunque se viera a 10 km; desde entonces, solo si se ve a 5 km o menos. "
+  "an.ch8.note": "Hasta 1992 los reportes de cada hora anotaban humo aunque se viera a 10 km; desde entonces, solo si se ve a 5 km o menos. "
     + "Contar todas las anotaciones haría creer que antes había mucho más humo. Por eso se cuenta solo el denso.",
   "an.ch8.hours": "horas de humo denso",
   "an.ch8.tip": ({ h, total }) => `${h} h de ${total}`,

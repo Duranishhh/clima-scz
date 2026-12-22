@@ -292,7 +292,7 @@ export default {
   "an.ch8.p5": ({ r }) =>
     "Can something judged by eye be trusted? Different observers work at the two airports, and they tell almost the same story: "
     + `from one year to the next, the correlation between their notes is ${r}.`,
-  "an.ch8.note": "Until 1992 smoke was noted even with 10 km of visibility; since then, only with 5 km or less. "
+  "an.ch8.note": "Until 1992 the hourly reports noted smoke even with 10 km of visibility; since then, only with 5 km or less. "
     + "Counting every note would suggest that there used to be far more smoke. That is why only dense smoke is counted.",
   "an.ch8.hours": "hours of dense smoke",
   "an.ch8.tip": ({ h, total }) => `${h} h out of ${total}`,
