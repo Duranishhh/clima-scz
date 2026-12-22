@@ -63,10 +63,10 @@ export default {
   "dt.limits.title": "Limitaciones",
   "dt.limits.cell": "El reanálisis representa una celda de entre 9 y 28 km, no un punto exacto. Suaviza los extremos locales: en días muy calurosos la máxima real "
     + "en la ciudad suele ser más alta que la del modelo. Por eso los umbrales de calor de este portal son relativos (percentiles de cada fecha) y no fijos.",
-  "dt.limits.stationBefore": "Los valores absolutos pueden diferir de los de una estación concreta, como la del aeropuerto. Las variaciones de un día a otro, la estacionalidad "
+  "dt.limits.stationBefore": "Los valores absolutos pueden diferir de los de un termómetro concreto, como el de un aeropuerto. Las variaciones de un día a otro, la estacionalidad "
     + "y las tendencias son mucho más confiables que el valor exacto de un día. El capítulo de validación del ",
   "dt.limits.stationLink": "Análisis",
-  "dt.limits.stationAfter": " lo cuantifica contra la estación.",
+  "dt.limits.stationAfter": " mide esa diferencia con los termómetros de los dos aeropuertos.",
   "dt.limits.urban": "El efecto urbano (la ciudad más caliente que el campo) y el humo de los chaqueos no están bien representados en ERA5.",
   "dt.limits.revised": "Los últimos días pueden ser revisados por el ECMWF; por eso la actualización relee siempre las dos últimas semanas.",
 

@@ -72,14 +72,14 @@ export default {
   "an.ch1.p2": ({ tx, tn }) => `Las máximas ${tx} y las mínimas ${tn}. `,
   "an.ch1.seasons": ({ dryFaster, dry, wet }) => `El calentamiento de las máximas es mayor en la época ${dryFaster ? "seca (mayo–septiembre)" : "lluviosa (noviembre–marzo)"}: `
     + `${dry} °C por década en la seca y ${wet} °C en la lluviosa. `,
-  "an.ch1.txCaution": "Ojo con las máximas: el termómetro del aeropuerto muestra que suben bastante más despacio que en el reanálisis (capítulo 7). "
-    + "La media y las mínimas, en cambio, coinciden con lo que midió la estación.",
-  "an.ch1.p3": ({ base, first, last, warm0, warm1, cold0, cold1, hot0, hot1, overstated }) =>
+  "an.ch1.txCheck": ({ from, agree }) => (agree
+    ? `El termómetro del aeropuerto Viru Viru midió desde ${from} la misma subida de las máximas (capítulo 7).`
+    : "Ojo con las máximas: el termómetro del aeropuerto Viru Viru muestra otro ritmo de cambio (capítulo 7)."),
+  "an.ch1.p3": ({ base, first, last, warm0, warm1, cold0, cold1, hot0, hot1 }) =>
     `Donde más se nota es en los extremos. Una "noche cálida" es una cuya mínima está entre el 10 % más alto de lo que era normal para esa fecha en ${base}. `
     + `En ${first} había ${warm0} por año; en ${last}, ${warm1}. `
     + `Las noches frías bajaron de ${cold0} a ${cold1} por año. `
-    + `Con la misma regla, los días muy calurosos pasaron de ${hot0} a ${hot1} por año`
-    + (overstated ? ", aunque esa cifra probablemente exagera el cambio real por lo que se ve en el capítulo 7." : "."),
+    + `Con la misma regla, los días muy calurosos pasaron de ${hot0} a ${hot1} por año.`,
   "an.ch1.meanTemp": "Temperatura media",
   "an.ch1.col.mean": "Media (°C)",
   "an.ch1.col.max": "Máxima media (°C)",
@@ -109,7 +109,7 @@ export default {
     + `En cambio, la lluvia del día más lluvioso de cada año ${rx1day}, `
     + `y la racha seca más larga de cada año ${spell}.`,
   "an.ch2.note": "La lluvia es la variable menos precisa del reanálisis: depende de tormentas de pocos kilómetros que el modelo no resuelve, "
-    + "y la estación del aeropuerto casi no tiene meses completos para comprobarla. Las tendencias de este capítulo son indicativas.",
+    + "y es donde menos coincide con lo medido en los aeropuertos (capítulo 7). Las tendencias de este capítulo son indicativas.",
   "an.ch2.normalRain": "Lluvia normal",
   "an.ch2.range": "Rango",
   "an.ch2.tipNormal": ({ a, b }) => `normal (${a}–${b} mm)`,
@@ -206,43 +206,51 @@ export default {
 
   // ---------------------------------------------------------------- 7. validation
   "an.ch7.title": "¿Qué tan confiables son estos datos?",
-  "an.ch7.cm.title": "Temperatura media: reanálisis y estación, año por año",
-  "an.ch7.cm.sub": "Anomalía anual respecto del promedio de cada fuente, usando solo los días en que ambas tienen dato.",
-  "an.ch7.cx.title": "Temperatura máxima: reanálisis y estación",
-  "an.ch7.cx.sub": "Lo mismo para la máxima, donde las dos fuentes difieren más.",
+  "an.ch7.c1.title": "El reanálisis y el termómetro de Viru Viru, año por año",
+  "an.ch7.c1.sub": "Cuánto se apartó cada año del promedio de su propia fuente, usando solo los días en que ambas tienen dato.",
+  "an.ch7.c2.title": "Máxima: cuánto se aparta cada aeropuerto del reanálisis",
+  "an.ch7.c2.sub": "Diferencia anual entre el termómetro y ERA5. Una línea que se queda cerca de cero indica que los dos cuentan lo mismo.",
+  "an.ch7.c2.average": ({ year }) => `Promedio de El Trompillo antes y desde ${year}`,
   "an.ch7.era5": "ERA5 (este portal)",
-  "an.ch7.station": ({ name }) => `Estación ${name}`,
-  "an.ch7.p1": ({ km, source, nMax, nMin }) =>
-    `Para comprobarlo se comparó el reanálisis con el registro de la estación del aeropuerto El Trompillo, a ${km} km del punto del portal `
-    + `(${source}). Solo se usan los días en que ambos tienen dato: ${nMax} días de temperatura máxima y media, y ${nMin} de mínima.`,
-  "an.ch7.p2": ({ rMean, rMin, rMax, minNil, minBias, maxBias, maxLower }) =>
-    `Día a día, el reanálisis sigue muy de cerca al termómetro real: la correlación es de ${rMean} para la media, ${rMin} para la mínima y ${rMax} para la máxima. `
-    + `Las mínimas coinciden casi exactamente (diferencia media ${minNil ? "prácticamente nula" : `de ${minBias} °C`}), `
-    + `pero las máximas del reanálisis son ${maxBias} °C ${maxLower ? "más bajas" : "más altas"} en promedio. `
-    + "Es lo esperable de un modelo que promedia una celda de varios kilómetros, con campo alrededor, frente a un termómetro en medio de una ciudad que se calienta de día.",
-  "an.ch7.p3": ({ meanEra, meanSt, agree, minEra, minSt, maxEra, maxSt, overstated }) =>
-    `Lo más importante es si las tendencias coinciden. Para la temperatura media, sí: ${meanEra} °C por década en el reanálisis y `
-    + `${meanSt} °C en la estación${agree ? ", prácticamente lo mismo" : ""}. `
-    + `Para la mínima, ${minEra} y ${minSt} °C. `
-    + `Para la máxima, no: el reanálisis sube ${maxEra} °C por década y la estación ${maxSt}. `
-    + (overstated ? "Por eso este análisis se apoya en la temperatura media y en las noches, y trata con cautela las cifras de máximas." : ""),
-  "an.ch7.note": ({ months }) => "Por el sesgo de las máximas, todos los umbrales de calor y frío del portal son relativos a cada fecha (percentiles) "
-    + "y no valores fijos como \"35 °C\". "
-    + `La lluvia no se pudo validar: en GHCN-Daily la estación solo tiene ${months} meses con lluvia registrada casi todos los días.`,
-  "an.ch7.stationShort": "Estación",
-  "an.ch7.tipStation": ({ n }) => `estación (${n} días)`,
-  "an.ch7.footNote": "estación: NOAA GHCN-Daily vía Meteostat",
-  "an.ch7.col.meanEra": "Media ERA5",
-  "an.ch7.col.meanSt": "Media estación",
-  "an.ch7.col.maxEra": "Máxima ERA5",
-  "an.ch7.col.maxSt": "Máxima estación",
-  "an.ch7.col.days": "Días",
+  "an.ch7.viru": "Termómetro de Viru Viru",
+  "an.ch7.t_mean": "Media",
+  "an.ch7.t_max": "Máxima",
+  "an.ch7.t_min": "Mínima",
+  "an.ch7.p1": ({ readings, km, since, nViru, nTrompillo }) =>
+    `Para comprobarlo se comparó el reanálisis con ${readings} lecturas de los termómetros de los dos aeropuertos, del archivo público de NOAA. `
+    + `Viru Viru, ${km} km al norte, mide las 24 horas desde ${since} y es la referencia principal. `
+    + "El Trompillo, dentro de la ciudad, cierra de noche, así que solo sirve para la máxima. "
+    + `Se usan solo los días en que ambas fuentes tienen dato: para la máxima, ${nViru} en Viru Viru y ${nTrompillo} en El Trompillo.`,
+  "an.ch7.p2": ({ rMean, rMin, rMax, maxBias, maxLower, minBias, minHigher }) =>
+    `Día a día, el reanálisis sigue muy de cerca al termómetro de Viru Viru: la correlación es de ${rMean} para la media, ${rMin} para la mínima y ${rMax} para la máxima. `
+    + `En promedio, sus máximas son ${maxBias} °C ${maxLower ? "más bajas" : "más altas"} y sus mínimas ${minBias} °C ${minHigher ? "más altas" : "más bajas"}. `
+    + "Es lo esperable de un modelo que promedia una celda de varios kilómetros, frente a un termómetro que mide en un punto.",
+  "an.ch7.p3": ({ mean, max, min, agree }) =>
+    `Lo más importante es si coinciden los cambios a largo plazo${agree ? ", y coinciden" : ""}. Desde los años ochenta, la media subió ${mean.era} °C por década en el reanálisis `
+    + `y ${mean.st} °C en el termómetro; la máxima, ${max.era} y ${max.st} °C, y la mínima, ${min.era} y ${min.st} °C.`,
+  "an.ch7.p4": ({ era, st, year, jump, lower, between, before, after }) =>
+    `El Trompillo cuenta algo distinto: su máxima sube ${st} °C por década, y la del reanálisis en esos mismos días, ${era}. `
+    + `Pero la diferencia no crece de a poco, aparece de golpe alrededor de ${year}. Desde entonces ese termómetro marca ${jump} °C ${lower ? "menos" : "más"} que antes `
+    + `en comparación con ERA5, y el salto también aparece al compararlo solo con Viru Viru, sin ERA5 de por medio (${between} °C). `
+    + `Antes y después del salto, por separado, su máxima sube ${before.st} y ${after.st} °C por década, no muy lejos de ERA5 (${before.era} y ${after.era}). `
+    + "Un salto así suele venir de un cambio de instrumento, de lugar o de forma de medir, no del clima. No se encontró un registro público que diga cuál fue.",
+  "an.ch7.rain": ({ months, r, less }) =>
+    `La lluvia coincide menos. En los ${months} meses en que Viru Viru la informó casi todos los días, la correlación mensual es de ${r} y ERA5 da un ${less} % menos de agua. `
+    + "La propia NOAA pide usar con cautela esos datos de lluvia. Y como el reanálisis suaviza las máximas, los umbrales de calor y frío del portal son relativos a cada fecha "
+    + "(percentiles) y no valores fijos como \"35 °C\".",
+  "an.ch7.correction": "Corrección, diciembre de 2026: este capítulo usaba solo El Trompillo y concluía que ERA5 exagera el calentamiento de las máximas. "
+    + "Al sumar Viru Viru se vio que la diferencia viene de esa estación, no de ERA5.",
+  "an.ch7.tip": ({ n }) => `Viru Viru (${n} días)`,
+  "an.ch7.tipGap": ({ name }) => `${name} respecto de ERA5`,
+  "an.ch7.source": "termómetros: NOAA GHCNh, lecturas horarias",
+  "an.ch7.col.era": ({ kind }) => `${kind} ERA5`,
+  "an.ch7.col.viru": ({ kind }) => `${kind} Viru Viru`,
 
   // ---------------------------------------------------------------- summary
   "an.sum.kicker": "Para cerrar",
   "an.sum.title": "En resumen",
   "an.sum.warming": ({ warming, total, from, to, confirmed, warm0, warm1 }) => (warming
-    ? `Santa Cruz se calentó ${total} °C entre ${from} y ${to}${confirmed ? ", y el termómetro del aeropuerto lo confirma" : ""}. `
+    ? `Santa Cruz se calentó ${total} °C entre ${from} y ${to}${confirmed ? ", al mismo ritmo que midió el termómetro del aeropuerto Viru Viru" : ""}. `
     : "La temperatura media no muestra un calentamiento claro en el período. ")
     + `Las noches cálidas pasaron de ${warm0} a ${warm1} por año.`,
   "an.sum.rain": ({ total, trend }) => `Llueve ${total} mm en un año normal, casi dos tercios entre noviembre y marzo. La lluvia anual ${trend}.`,

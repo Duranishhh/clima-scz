@@ -73,14 +73,14 @@ export default {
   "an.ch1.p2": ({ tx, tn }) => `Daily highs ${tx} and daily lows ${tn}. `,
   "an.ch1.seasons": ({ dryFaster, dry, wet }) => `Daily highs are warming faster in the ${dryFaster ? "dry season (May–September)" : "rainy season (November–March)"}: `
     + `${dry} °C per decade in the dry season against ${wet} °C in the rainy season. `,
-  "an.ch1.txCaution": "A word of caution about the highs: the airport thermometer shows them rising much more slowly than the reanalysis does (chapter 7). "
-    + "The mean and the lows, on the other hand, match what the station measured.",
-  "an.ch1.p3": ({ base, first, last, warm0, warm1, cold0, cold1, hot0, hot1, overstated }) =>
+  "an.ch1.txCheck": ({ from, agree }) => (agree
+    ? `The thermometer at Viru Viru airport has measured the same rise in daily highs since ${from} (chapter 7).`
+    : "A word of caution about the highs: the thermometer at Viru Viru airport shows a different rate of change (chapter 7)."),
+  "an.ch1.p3": ({ base, first, last, warm0, warm1, cold0, cold1, hot0, hot1 }) =>
     `The change shows most clearly in the extremes. A "warm night" (TN90p) is one whose minimum falls in the top 10% of what was normal for that date in ${base}. `
     + `In ${first} there were ${warm0} a year; in ${last}, ${warm1}. `
     + `Cold nights dropped from ${cold0} to ${cold1} a year. `
-    + `By the same rule, very hot days went from ${hot0} to ${hot1} a year`
-    + (overstated ? ", although, given what chapter 7 shows, that figure probably overstates the real change." : "."),
+    + `By the same rule, very hot days went from ${hot0} to ${hot1} a year.`,
   "an.ch1.meanTemp": "Mean temperature",
   "an.ch1.col.mean": "Mean (°C)",
   "an.ch1.col.max": "Mean maximum (°C)",
@@ -110,7 +110,7 @@ export default {
     + `Yet the rain on each year's wettest day ${rx1day}, `
     + `and each year's longest dry spell ${spell}.`,
   "an.ch2.note": "Rain is the least precise variable in the reanalysis: it depends on storms a few kilometres across that the model cannot resolve, "
-    + "and the airport station has hardly any complete months to check it against. The trends in this chapter are indicative.",
+    + "and it is where it agrees least with what the airports measured (chapter 7). The trends in this chapter are indicative.",
   "an.ch2.normalRain": "Normal rain",
   "an.ch2.range": "Range",
   "an.ch2.tipNormal": ({ a, b }) => `normal (${a}–${b} mm)`,
@@ -208,44 +208,51 @@ export default {
 
   // ---------------------------------------------------------------- 7. validation
   "an.ch7.title": "How reliable are these data?",
-  "an.ch7.cm.title": "Mean temperature: reanalysis and station, year by year",
-  "an.ch7.cm.sub": "Annual anomaly from each source's own average, using only the days on which both have data.",
-  "an.ch7.cx.title": "Maximum temperature: reanalysis and station",
-  "an.ch7.cx.sub": "The same for the maximum, where the two sources differ most.",
+  "an.ch7.c1.title": "The reanalysis and the Viru Viru thermometer, year by year",
+  "an.ch7.c1.sub": "How far each year was from its own source's average, using only the days on which both have data.",
+  "an.ch7.c2.title": "Maximum: how far each airport is from the reanalysis",
+  "an.ch7.c2.sub": "Yearly difference between the thermometer and ERA5. A line that stays near zero means both tell the same story.",
+  "an.ch7.c2.average": ({ year }) => `El Trompillo average before and since ${year}`,
   "an.ch7.era5": "ERA5 (this portal)",
-  "an.ch7.station": ({ name }) => `${name} station`,
-  "an.ch7.p1": ({ km, source, nMax, nMin }) =>
-    `To find out, the reanalysis was compared with the record of the weather station at El Trompillo airport, ${km} km from the portal's grid point `
-    + `(${source.replace(" vía ", " via ")}). Only the days on which both have data are used: ${nMax} days of maximum and mean temperature, and ${nMin} of minimum.`,
-  "an.ch7.p2": ({ rMean, rMin, rMax, minNil, minBias, maxBias, maxLower }) =>
-    `Day by day, the reanalysis follows the real thermometer very closely: the correlation is ${rMean} for the mean, ${rMin} for the minimum and ${rMax} for the maximum. `
-    + `The lows agree almost exactly (mean difference ${minNil ? "practically zero" : `of ${minBias} °C`}), `
-    + `but the reanalysis highs are ${maxBias} °C ${maxLower ? "lower" : "higher"} on average. `
-    + "That is what you would expect from a model that averages over a cell several kilometres wide, with countryside around it, "
-    + "compared with a thermometer in the middle of a city that heats up during the day.",
-  "an.ch7.p3": ({ meanEra, meanSt, agree, minEra, minSt, maxEra, maxSt, overstated }) =>
-    `What matters most is whether the trends agree. For mean temperature, they do: ${meanEra} °C per decade in the reanalysis and `
-    + `${meanSt} °C at the station${agree ? ", practically the same" : ""}. `
-    + `For the minimum, ${minEra} and ${minSt} °C. `
-    + `For the maximum, they do not: the reanalysis shows ${maxEra} °C per decade and the station ${maxSt}. `
-    + (overstated ? "That is why this analysis leans on mean temperature and on the nights, and treats the figures for daily highs with caution." : ""),
-  "an.ch7.note": ({ months }) => "Because of the bias in the daily highs, every heat and cold threshold on this portal is relative to each date (percentiles) "
-    + "rather than a fixed value such as \"35 °C\". "
-    + `Rain could not be validated: in GHCN-Daily the station has only ${months} months with rain recorded on almost every day.`,
-  "an.ch7.stationShort": "Station",
-  "an.ch7.tipStation": ({ n }) => `station (${n} days)`,
-  "an.ch7.footNote": "station: NOAA GHCN-Daily via Meteostat",
-  "an.ch7.col.meanEra": "ERA5 mean",
-  "an.ch7.col.meanSt": "Station mean",
-  "an.ch7.col.maxEra": "ERA5 maximum",
-  "an.ch7.col.maxSt": "Station maximum",
-  "an.ch7.col.days": "Days",
+  "an.ch7.viru": "Viru Viru thermometer",
+  "an.ch7.t_mean": "Mean",
+  "an.ch7.t_max": "Maximum",
+  "an.ch7.t_min": "Minimum",
+  "an.ch7.p1": ({ readings, km, since, nViru, nTrompillo }) =>
+    `To find out, the reanalysis was compared with ${readings} thermometer readings from the city's two airports, taken from NOAA's public archive. `
+    + `Viru Viru, ${km} km to the north, has measured around the clock since ${since} and is the main reference. `
+    + "El Trompillo, inside the city, closes at night, so it is only useful for the maximum. "
+    + `Only the days on which both sources have data are used: for the maximum, ${nViru} at Viru Viru and ${nTrompillo} at El Trompillo.`,
+  "an.ch7.p2": ({ rMean, rMin, rMax, maxBias, maxLower, minBias, minHigher }) =>
+    `Day by day, the reanalysis follows the Viru Viru thermometer very closely: the correlation is ${rMean} for the mean, ${rMin} for the minimum and ${rMax} for the maximum. `
+    + `On average its highs are ${maxBias} °C ${maxLower ? "lower" : "higher"} and its lows ${minBias} °C ${minHigher ? "higher" : "lower"}. `
+    + "That is what you would expect from a model that averages over a cell several kilometres wide, compared with a thermometer that measures at one point.",
+  "an.ch7.p3": ({ mean, max, min, agree }) =>
+    `What matters most is whether the long-term changes agree${agree ? ", and they do" : ""}. Since the 1980s the mean has risen by ${mean.era} °C per decade in the reanalysis `
+    + `and by ${mean.st} °C on the thermometer; the maximum, by ${max.era} and ${max.st} °C; and the minimum, by ${min.era} and ${min.st} °C.`,
+  "an.ch7.p4": ({ era, st, year, jump, lower, between, before, after }) =>
+    `El Trompillo tells a different story: its maximum rises by ${st} °C per decade, against ${era} in the reanalysis on the same days. `
+    + `But the gap does not grow little by little, it appears all at once around ${year}. Since then that thermometer has read ${jump} °C ${lower ? "less" : "more"} than before `
+    + `relative to ERA5, and the step also shows up when it is compared with Viru Viru alone, with no ERA5 involved (${between} °C). `
+    + `Taken separately, before and after the step its maximum rises by ${before.st} and ${after.st} °C per decade, not far from ERA5 (${before.era} and ${after.era}). `
+    + "A step like this usually comes from a change of instrument, site or measuring practice, not from the climate. No public record was found that says which one it was.",
+  "an.ch7.rain": ({ months, r, less }) =>
+    `Rain agrees less well. In the ${months} months when Viru Viru reported it on almost every day, the monthly correlation is ${r} and ERA5 gives ${less}% less water. `
+    + "NOAA itself asks for caution with those rain data. And because the reanalysis smooths out the highs, the portal's heat and cold thresholds are relative to each date "
+    + "(percentiles) rather than fixed values such as \"35 °C\".",
+  "an.ch7.correction": "Correction, December 2026: this chapter used only El Trompillo and concluded that ERA5 exaggerates the warming of daily highs. "
+    + "Adding Viru Viru showed that the difference comes from that station, not from ERA5.",
+  "an.ch7.tip": ({ n }) => `Viru Viru (${n} days)`,
+  "an.ch7.tipGap": ({ name }) => `${name} relative to ERA5`,
+  "an.ch7.source": "thermometers: NOAA GHCNh, hourly readings",
+  "an.ch7.col.era": ({ kind }) => `${kind}, ERA5`,
+  "an.ch7.col.viru": ({ kind }) => `${kind}, Viru Viru`,
 
   // ---------------------------------------------------------------- summary
   "an.sum.kicker": "Wrapping up",
   "an.sum.title": "In summary",
   "an.sum.warming": ({ warming, total, from, to, confirmed, warm0, warm1 }) => (warming
-    ? `Santa Cruz warmed by ${total} °C between ${from} and ${to}${confirmed ? ", and the airport thermometer confirms it" : ""}. `
+    ? `Santa Cruz warmed by ${total} °C between ${from} and ${to}${confirmed ? ", at the same pace the Viru Viru airport thermometer recorded" : ""}. `
     : "Mean temperature shows no clear warming over the period. ")
     + `Warm nights went from ${warm0} to ${warm1} a year.`,
   "an.sum.rain": ({ total, trend }) => `A normal year brings ${total} mm of rain, almost two thirds of it between November and March. Annual rainfall ${trend}.`,

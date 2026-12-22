@@ -12,7 +12,7 @@ import {
 import { DIRS, MONTHS, MONTHS_LONG, fmtDayMonth, fmtInt, fmtLongDate, fmtNum, fmtSigned, listJoin, loadJSON } from "../data.js";
 import { passage } from "../figures.js";
 import { t as tr } from "../i18n.js";
-import { el } from "../ui.js";
+import { el, segmented } from "../ui.js";
 
 const N = fmtNum;
 const pval = (p) => tr("an.pval", { p: N(p, 3), small: p < 0.001 });
@@ -83,11 +83,10 @@ export async function render(root, meta) {
   const [y0, y1] = a.years;
   const base = `${a.baseline[0]}–${a.baseline[1]}`;
   const W = a.warming, R = a.rain, S = a.surazos, V = a.wind, U = a.sun, L = a.soil;
-  const val = a.validation?.variables;
   const tm = W.trend.t_mean, tx = W.trend.t_max, tn = W.trend.t_min;
   const ex = W.extremes;
-  // the station check decides how much weight the max-temperature trend can carry
-  const txOverstated = val && val.t_max.trend.era5_trend.per_decade - val.t_max.trend.station_trend.per_decade > 0.15;
+  const airports = a.validation?.stations; // what the airport thermometers say (analysis/validation.py)
+  const vv = airports?.viru_viru.variables;
   const surazoSeason = peakMonths(S.by_month);
   const art = el("article", { class: "article" });
   root.append(art);
@@ -128,10 +127,9 @@ export async function render(root, meta) {
       passage({ right: "ventilador", left: "buho" }, p(tr("an.ch1.p2", { tx: trendText(tx, "°C", "rise"), tn: trendText(tn, "°C", "rise") }),
         Number.isFinite(dryWarm) && Number.isFinite(wetWarm) && Math.abs(dryWarm - wetWarm) >= 0.05
           ? tr("an.ch1.seasons", { dryFaster: dryWarm > wetWarm, dry: fmtSigned(dryWarm, 2), wet: fmtSigned(wetWarm, 2) }) : "",
-        txOverstated ? tr("an.ch1.txCaution") : ""),
+        vv ? tr("an.ch1.txCheck", { from: vv.t_max.trend.year[0], agree: agree(vv.t_max) }) : ""),
       p(tr("an.ch1.p3", { base, first: ex.first_label, last: ex.last_label, warm0: N(ex.first_decade.tn90p, 0), warm1: N(ex.last_decade.tn90p, 0),
-        cold0: N(ex.first_decade.tn10p, 0), cold1: N(ex.last_decade.tn10p, 0), hot0: N(ex.first_decade.tx90p, 0), hot1: N(ex.last_decade.tx90p, 0),
-        overstated: Boolean(txOverstated) })),
+        cold0: N(ex.first_decade.tn10p, 0), cold1: N(ex.last_decade.tn10p, 0), hot0: N(ex.first_decade.tx90p, 0), hot1: N(ex.last_decade.tx90p, 0) })),
       c2.card)));
     draws.push(() => {
       const ch = createChart(c1.node);
@@ -356,43 +354,81 @@ export async function render(root, meta) {
   }
 
   // ================================================================ 7. validation
-  if (val) {
-    const st = a.validation.station;
-    const vx = val.t_max, vn = val.t_min, vm = val.t_mean;
-    const agree = (v) => Math.abs(v.trend.era5_trend.per_decade - v.trend.station_trend.per_decade) < 0.1;
-    const sources = () => [legendLine(t.series[0], tr("an.ch7.era5")), legendLine(t.series[1], tr("an.ch7.station", { name: st.name }))];
-    const cm = chartCard(tr("an.ch7.cm.title"), tr("an.ch7.cm.sub"), 260, sources());
-    const cx = chartCard(tr("an.ch7.cx.title"), tr("an.ch7.cx.sub"), 260, sources());
+  if (airports) {
+    const et = airports.el_trompillo.variables.t_max;
+    const [ERA5, VIRU, TROMPILLO] = t.series; // each source keeps its colour in both charts
+    const perDecade = ({ era5_trend: era, station_trend: st }) => ({ era: N(era.per_decade, 2), st: N(st.per_decade, 2) });
+    const span = (y0, y1) => Array.from({ length: y1 - y0 + 1 }, (_, k) => y0 + k);
+    /** A yearly series over all the years of the chart, with a gap where the airport reported too little. */
+    const over = (yrs, year, values) => yrs.map((y) => values[year.indexOf(y)] ?? null);
+    const c1 = chartCard(tr("an.ch7.c1.title"), tr("an.ch7.c1.sub"), 260, [legendLine(ERA5, tr("an.ch7.era5")), legendLine(VIRU, tr("an.ch7.viru"))]);
+    const c2 = chartCard(tr("an.ch7.c2.title"), tr("an.ch7.c2.sub"), 260, [legendLine(VIRU, "Viru Viru"), legendLine(TROMPILLO, "El Trompillo"),
+      ...(et.break.significant ? [legendLine(t.text2, tr("an.ch7.c2.average", { year: et.break.year }), true)] : [])]);
     art.append(chapter("validacion", tr("an.chapter", { n: 7 }), tr("an.ch7.title"),
-      passage({ left: "satelite" }, p(tr("an.ch7.p1", { km: N(st.distance_km, 1), source: st.source, nMax: fmtInt(vx.n_days), nMin: fmtInt(vn.n_days) })),
-      p(tr("an.ch7.p2", { rMean: N(vm.r, 2), rMin: N(vn.r, 2), rMax: N(vx.r, 2), minNil: Math.abs(vn.bias) < 0.05, minBias: fmtSigned(vn.bias, 1),
-        maxBias: N(Math.abs(vx.bias), 1), maxLower: vx.bias < 0 })),
-      cm.card),
-      passage({ right: "antena", left: "lupa" }, p(tr("an.ch7.p3", { meanEra: fmtSigned(vm.trend.era5_trend.per_decade, 2), meanSt: fmtSigned(vm.trend.station_trend.per_decade, 2), agree: agree(vm),
-        minEra: fmtSigned(vn.trend.era5_trend.per_decade, 2), minSt: fmtSigned(vn.trend.station_trend.per_decade, 2),
-        maxEra: fmtSigned(vx.trend.era5_trend.per_decade, 2), maxSt: fmtSigned(vx.trend.station_trend.per_decade, 2), overstated: Boolean(txOverstated) })),
-      cx.card,
-      el("p", { class: "note" }, tr("an.ch7.note", { months: val.p_sum.n_months })))));
-    const drawPair = (node, v) => {
-      const ch = createChart(node);
+      passage({ left: "satelite" }, p(tr("an.ch7.p1", { readings: fmtInt(airports.viru_viru.readings + airports.el_trompillo.readings),
+        km: N(airports.viru_viru.distance_km, 0), since: airports.viru_viru.first.slice(0, 4), nViru: fmtInt(vv.t_max.n_days), nTrompillo: fmtInt(et.n_days) })),
+      p(tr("an.ch7.p2", { rMean: N(vv.t_mean.r, 2), rMin: N(vv.t_min.r, 2), rMax: N(vv.t_max.r, 2),
+        maxBias: N(Math.abs(vv.t_max.bias), 1), maxLower: vv.t_max.bias < 0, minBias: N(Math.abs(vv.t_min.bias), 1), minHigher: vv.t_min.bias > 0 })),
+      p(tr("an.ch7.p3", { mean: perDecade(vv.t_mean.trend), max: perDecade(vv.t_max.trend), min: perDecade(vv.t_min.trend), agree: ["t_mean", "t_max", "t_min"].every((k) => agree(vv[k])) })),
+      c1.card),
+      passage({ right: "antena", left: "lupa" },
+        et.break.significant && et.segments ? p(tr("an.ch7.p4", { ...perDecade(et.trend), year: et.break.year, jump: N(Math.abs(et.break.jump), 1), lower: et.break.jump < 0,
+          between: N(Math.abs(a.validation.between_airports.t_max.break.jump), 1),
+          before: perDecade(et.segments[0]), after: perDecade(et.segments[1]) })) : null,
+        c2.card,
+        p(tr("an.ch7.rain", { months: airports.viru_viru.rain.n_months, r: N(airports.viru_viru.rain.r_monthly, 2),
+          less: N(100 * (1 - airports.viru_viru.rain.ratio), 0) })),
+        el("p", { class: "note" }, tr("an.ch7.correction")))));
+
+    // ---- Viru Viru and the reanalysis, one variable at a time
+    const KINDS = ["t_mean", "t_max", "t_min"];
+    const years1 = span(Math.min(...KINDS.map((k) => vv[k].trend.year[0])), Math.max(...KINDS.map((k) => vv[k].trend.year.at(-1))));
+    const drawPair = (kind) => {
+      const { trend } = vv[kind];
+      const ch = window.echarts.getInstanceByDom(c1.node) || createChart(c1.node);
+      const days = over(years1, trend.year, trend.n_days);
       const o = baseOption(t);
-      const vt = v.trend;
-      o.xAxis = categoryAxis(t, vt.year.map(String));
+      o.xAxis = categoryAxis(t, years1.map(String));
       o.yAxis = valueAxis(t, { axisLabel: { color: t.text2, fontSize: 11, formatter: "{value} °C" } });
-      o.series = [lineSeries("ERA5", vt.era5, t.series[0], { showSymbol: true, symbolSize: 6 }),
-        lineSeries(tr("an.ch7.stationShort"), vt.station, t.series[1], { showSymbol: true, symbolSize: 6 })];
-      o.tooltip.formatter = axisTooltip({ res: "year", rows: (list) => list.map((q) => ({ color: t.series[q.seriesIndex], value: `${fmtSigned(q.value, 2)} °C`,
-        label: q.seriesIndex === 0 ? "ERA5" : tr("an.ch7.tipStation", { n: vt.n_days[q.dataIndex] }) })) });
-      ch.setOption(o);
+      o.series = [lineSeries("ERA5", over(years1, trend.year, trend.era5), ERA5, { showSymbol: true, symbolSize: 6 }),
+        lineSeries("Viru Viru", over(years1, trend.year, trend.station), VIRU, { showSymbol: true, symbolSize: 6 })];
+      o.tooltip.formatter = axisTooltip({ res: "year", rows: (list) => list.filter((q) => q.value != null).map((q) => ({ color: t.series[q.seriesIndex],
+        value: `${fmtSigned(q.value, 2)} °C`, label: q.seriesIndex === 0 ? "ERA5" : tr("an.ch7.tip", { n: days[q.dataIndex] }) })) });
+      ch.setOption(o, true);
     };
+    c1.card.insertBefore(el("div", { class: "controls" }, segmented(tr("ctl.variable"), KINDS.map((k) => ({ value: k, label: tr(`an.ch7.${k}`) })), "t_mean", drawPair)),
+      c1.card.querySelector(".legend"));
+
+    // ---- each airport minus the reanalysis: a line that stays near zero agrees, a step is the thermometer's doing
+    const gap = (v) => v.trend.station.map((x, k) => +(x - v.trend.era5[k]).toFixed(2));
+    const years2 = span(et.trend.year[0], Math.max(et.trend.year.at(-1), vv.t_max.trend.year.at(-1)));
+    const drawGaps = () => {
+      const o = baseOption(t);
+      o.xAxis = categoryAxis(t, years2.map(String), { axisLine: { onZero: true, lineStyle: { color: t.axis } }, axisLabel: { color: t.text2, fontSize: 11, hideOverlap: true } });
+      o.yAxis = valueAxis(t, { axisLabel: { color: t.text2, fontSize: 11, formatter: "{value} °C" } });
+      o.series = [lineSeries("Viru Viru", over(years2, vv.t_max.trend.year, gap(vv.t_max)), VIRU, { showSymbol: true, symbolSize: 6 }),
+        lineSeries("El Trompillo", over(years2, et.trend.year, gap(et)), TROMPILLO, { showSymbol: true, symbolSize: 6 })];
+      if (et.break.significant) {
+        for (const [y0, y1, v] of [[years2[0], et.break.year - 1, et.break.before], [et.break.year, years2.at(-1), et.break.after]]) {
+          o.series.push({ name: tr("trend"), type: "line", data: years2.map((y) => (y >= y0 && y <= y1 ? v : null)), symbol: "none", silent: true,
+            lineStyle: { color: t.text2, type: [6, 4], width: 1.5 }, z: 5 });
+        }
+      }
+      o.tooltip.formatter = axisTooltip({ res: "year", rows: (list) => list.filter((q) => q.value != null && !isTrend(q)).map((q) => ({
+        color: q.seriesIndex === 0 ? VIRU : TROMPILLO, value: `${fmtSigned(q.value, 2)} °C`, label: tr("an.ch7.tipGap", { name: q.seriesName }) })) });
+      createChart(c2.node).setOption(o);
+    };
+
     draws.push(() => {
-      drawPair(cm.node, vm);
-      drawPair(cx.node, vx);
-      cx.card.append(chartFooter({ note: tr("an.ch7.footNote"),
-        onTable: () => tableView([tr("col.year"), tr("an.ch7.col.meanEra"), tr("an.ch7.col.meanSt"), tr("an.ch7.col.maxEra"), tr("an.ch7.col.maxSt"),
-          tr("an.ch7.col.days")],
-        vx.trend.year.map((y, k) => [String(y), fmtSigned(vm.trend.era5[k], 2), fmtSigned(vm.trend.station[k], 2), fmtSigned(vx.trend.era5[k], 2),
-          fmtSigned(vx.trend.station[k], 2), String(vx.trend.n_days[k])])) }));
+      drawPair("t_mean");
+      drawGaps();
+      const cell = (yrs, year, values, k) => { const v = over(yrs, year, values)[k]; return v == null ? "" : fmtSigned(v, 2); };
+      c1.card.append(chartFooter({ note: tr("an.ch7.source"),
+        onTable: () => tableView([tr("col.year"), ...KINDS.flatMap((k) => [tr("an.ch7.col.era", { kind: tr(`an.ch7.${k}`) }), tr("an.ch7.col.viru", { kind: tr(`an.ch7.${k}`) })])],
+          years1.map((y, i) => [String(y), ...KINDS.flatMap((k) => [cell(years1, vv[k].trend.year, vv[k].trend.era5, i), cell(years1, vv[k].trend.year, vv[k].trend.station, i)])])) }));
+      c2.card.append(chartFooter({ note: tr("an.ch7.source"),
+        onTable: () => tableView([tr("col.year"), "Viru Viru (°C)", "El Trompillo (°C)"],
+          years2.map((y, i) => [String(y), cell(years2, vv.t_max.trend.year, gap(vv.t_max), i), cell(years2, et.trend.year, gap(et), i)])) }));
     });
   }
 
@@ -400,7 +436,7 @@ export async function render(root, meta) {
   art.append(chapter("resumen", tr("an.sum.kicker"), tr("an.sum.title"),
     passage({ right: "lector", left: "jaguar" }, el("ul", { class: "prose" },
       el("li", {}, tr("an.sum.warming", { warming: tm.significant && tm.per_decade > 0, total: N(tm.total, 1), from: tm.from, to: tm.to,
-        confirmed: Boolean(val && agree(val.t_mean)), warm0: N(ex.first_decade.tn90p, 0), warm1: N(ex.last_decade.tn90p, 0) })),
+        confirmed: Boolean(vv && agree(vv.t_mean)), warm0: N(ex.first_decade.tn90p, 0), warm1: N(ex.last_decade.tn90p, 0) })),
       el("li", {}, tr("an.sum.rain", { total: N(R.normal_total, 0), trend: trendText(R.trend, "mm", "grow", 0) })),
       el("li", {}, tr("an.sum.water", { trend: trendText(L.trend.et0, "mm", "grow", 0),
         drying: Boolean(L.trend.sm_dry_season?.significant && L.trend.sm_dry_season.per_decade < 0) })),

@@ -60,10 +60,10 @@ export default {
   "dt.limits.title": "Limitations",
   "dt.limits.cell": "The reanalysis describes a cell 9 to 28 km across, not an exact point. It smooths out local extremes: on very hot days the real maximum "
     + "in the city is usually higher than the model's. That is why this portal's heat thresholds are relative (percentiles for each date) rather than fixed.",
-  "dt.limits.stationBefore": "Absolute values can differ from those of a particular station, such as the airport's. Day-to-day changes, seasonality "
+  "dt.limits.stationBefore": "Absolute values can differ from those of a particular thermometer, such as an airport's. Day-to-day changes, seasonality "
     + "and trends are much more reliable than the exact value for a single day. The validation chapter in ",
   "dt.limits.stationLink": "Analysis",
-  "dt.limits.stationAfter": " measures this against the station.",
+  "dt.limits.stationAfter": " measures that difference with the thermometers of the two airports.",
   "dt.limits.urban": "The urban heat island (the city being warmer than the countryside) and smoke from land-clearing fires are not well represented in ERA5.",
   "dt.limits.revised": "ECMWF may revise the most recent days, which is why the update always re-reads the last two weeks.",
 
