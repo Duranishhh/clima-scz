@@ -513,7 +513,9 @@ input[type="number"] { width: 120px; }
 .forecast strong { display: block; color: var(--text); font: 500 1.05rem/1.2 var(--font-display); letter-spacing: -0.03em; }
 @media (max-width: 520px) { .now-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
-/* KPI tiles with a small chart of their own */
+/* KPI tiles with a small chart of their own: five in a row, three and two on a tablet, one and two pairs on a phone */
+.tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--gap); }
+@media (max-width: 1180px) { .tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); } .tiles > * { grid-column: span 2; } .tiles > :nth-child(n + 4) { grid-column: span 3; } }
 .card.tile { min-height: 142px; display: flex; flex-direction: column; overflow: hidden; }
 .tile .tile-label { color: var(--text-2); font-size: 0.88rem; margin: 2px 0 0; }
 .tile .tile-value { font: 500 2.2rem/1.05 var(--font-display); letter-spacing: -0.045em; }
@@ -907,8 +909,10 @@ body { --veil: #b9c3d2; }
 @media (min-width: 1000px) { [data-page="explorar"] .controls > .control { flex-direction: row; align-items: center; gap: 8px; } }
 @media (max-width: 620px) {
   .home-card .card-words { flex-basis: 200px; }
-  /* the four headline figures, two by two */
-  .card.tile { grid-column: span 6; min-height: 128px; padding: 10px 11px; }
+  /* the headline figures: the warming across, the others two by two */
+  .tiles > * { grid-column: span 3; }
+  .tiles > :first-child { grid-column: 1 / -1; }
+  .card.tile { min-height: 128px; padding: 10px 11px; }
   .tile .tile-value { font-size: 1.5rem; }
   .tile-icon { width: 36px; height: 36px; top: 3px; right: 3px; }
 }

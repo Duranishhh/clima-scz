@@ -33,7 +33,7 @@ export async function render(root, meta) {
   // ---------------------------------------------------------------- skeleton
   // One bento grid: every block is created now, at its final size.
   const nowCard = el("section", { class: "card now-card", "aria-live": "polite", "aria-busy": "true" });
-  const tiles = Array.from({ length: 4 }, () => el("div", { class: "card tile tile-skeleton span-3" }));
+  const tiles = Array.from({ length: 5 }, () => el("div", { class: "card tile tile-skeleton" }));
   const curve = section("home.curve", "span-12", "thermometer", "--s2");
   const stripes = section("home.stripes", "span-12", "horizon", "--s6");
   const print = section("home.print", "span-12", "sunrise", "--s7");
@@ -48,7 +48,7 @@ export async function render(root, meta) {
         linkedinButton()),
       el("div", { class: "card map-card" }, cityMap(), mapInfo())),
     nowCard,
-    ...tiles,
+    el("div", { class: "tiles span-12" }, ...tiles),
     curve.node, stripes.node, print.node, wind.node, rose.node));
 
   fillNow(nowCard);
@@ -320,13 +320,16 @@ function minibars(values, colors) {
 async function fillTiles(tiles, meta) {
   const a = await loadJSON("analysis.json");
   const t = tokens();
-  const w = a.warming, r = a.rain, ex = w.extremes, trend = w.trend.t_mean, hottest = w.hottest_years[0];
+  const w = a.warming, r = a.rain, hot = a.hot_days, ex = w.extremes, trend = w.trend.t_mean, hottest = w.hottest_years[0];
   const anom = w.annual.t_mean.map((v) => v - w.baseline_mean.t_mean);
   const lim = Math.max(...anom.map(Math.abs));
   const divColor = (x) => t.div[Math.max(0, Math.min(6, Math.round(3 + (x / lim) * 3)))];
   const specs = [
     { icon: "thermometer-warmer", color: t.series[1], kicker: tr("tiles.warming"), num: trend.total, fmt: (x) => `${fmtSigned(x, 1)} °C`, label: tr("tiles.since", { y: trend.from }),
       note: tr("tiles.warmingNote", { pd: fmtSigned(trend.per_decade, 2) }), viz: sparkline(w.annual.t_mean, t.series[1], "spark-temp") },
+    // the only one that was measured: a fixed limit makes no sense with ERA5's cooler highs
+    { icon: "thermometer", color: t.series[5], kicker: tr("tiles.hotDays", { limit: hot.limit }), num: hot.last.mean, fmt: (x) => fmtNum(x, 0), label: tr("tiles.hotDaysLabel"),
+      note: tr("tiles.hotDaysNote", { a: hot.last.from, b: hot.last.to, n: fmtNum(hot.first.mean, 0), c: hot.first.from, d: hot.first.to }), viz: minibars(hot.days, t.series[5]) },
     { icon: "clear-day", color: t.series[5], kicker: tr("tiles.record"), num: hottest.year, from: hottest.year - 40, fmt: (x) => String(Math.round(x)), label: tr("tiles.hottest"),
       note: tr("tiles.hottestNote", { mean: fmtNum(hottest.t_mean, 1), anom: fmtSigned(hottest.anom, 1) }), viz: minibars(anom, anom.map(divColor)) },
     { icon: "raindrops", color: t.series[0], kicker: tr("tiles.rain"), num: r.normal_total, fmt: (x) => `${fmtNum(x, 0)} mm`, label: tr("tiles.normalYear"),
