@@ -28,6 +28,8 @@ const RANGES = [
 const TYPES = ["l", "a", "b", "p", "s"].map((value) => ({ value, get label() { return tr(`ex.type.${value}`); } }));
 // What a first visit shows: three variables everyone knows, in readable detail.
 const DEFAULTS = { vars: "t_mean,p_sum,ws_mean", res: "week", range: "10y" };
+// What the thermometer and the gauge of Viru Viru measured, for the variables of ERA5 that have a counterpart.
+const MEASURED = { t_max: "vv_t_max", t_min: "vv_t_min", t_mean: "vv_t_mean", rh_mean: "vv_rh_mean", p_sum: "vv_p_sum" };
 // Internal name of the normal-range band series (never shown: the legend is HTML).
 const BAND = "normal-band";
 const AXIS_GAP = { wide: 58, narrow: 32 }; // room for each y axis; on a phone the plot matters more
@@ -53,6 +55,7 @@ export async function render(root, meta) {
   // ---------------------------------------------------------------- toolbar
   const chips = el("div", { class: "chips explore-chips", "aria-live": "polite" });
   const addBtn = el("button", { type: "button", class: "btn add-var", "aria-expanded": "false" }, tr("ex.addVar"));
+  const compareBtn = el("button", { type: "button", class: "btn compare-var", title: tr("ex.compareTitle") }, el("i", { class: "key-dot" }), el("span"));
   const picker = buildPicker(meta, state, () => { refreshChips(); update(); });
   const editor = el("div", { class: "popover var-editor", role: "dialog", hidden: true });
   addBtn.addEventListener("click", () => {
@@ -60,6 +63,23 @@ export async function render(root, meta) {
     picker.node.hidden = !open;
     addBtn.setAttribute("aria-expanded", String(open));
     if (open) { closeEditor(); picker.focus(); }
+  });
+  /** One click puts what was measured on top of the model, or takes it off. */
+  const counterparts = () => state.vars.map((sv) => MEASURED[sv.id]).filter(Boolean);
+  const compared = () => counterparts().every((id) => state.vars.some((sv) => sv.id === id));
+  compareBtn.addEventListener("click", () => {
+    const ids = counterparts();
+    if (compared()) state.vars = state.vars.filter((sv) => !ids.includes(sv.id));
+    else {
+      for (const id of ids.filter((x) => !state.vars.some((sv) => sv.id === x))) {
+        if (state.vars.length >= MAX_VARS) break;
+        const v = meta.byId[id];
+        // amounts as points, so that they are not mistaken for the model's bars
+        state.vars.push({ id, type: v.resample === "sum" ? "p" : defaultType(v), color: defaultColor(v, new Set(state.vars.map((sv) => sv.color))) });
+      }
+    }
+    if (state.editing && !state.vars.some((sv) => sv.id === state.editing)) closeEditor();
+    picker.refresh(); refreshChips(); update();
   });
   picker.onClose = () => { picker.node.hidden = true; addBtn.setAttribute("aria-expanded", "false"); addBtn.focus(); };
 
@@ -80,7 +100,7 @@ export async function render(root, meta) {
     bandCtl);
 
   const toolbar = el("section", { class: "card explore-toolbar" },
-    el("div", { class: "explore-vars" }, el("span", { class: "label" }, tr("ex.vars")), chips, addBtn), picker.node, editor, controls);
+    el("div", { class: "explore-vars" }, el("span", { class: "label" }, tr("ex.vars")), chips, addBtn, compareBtn), picker.node, editor, controls);
   root.append(toolbar);
   // Both panels float over the chart: a click outside or Escape closes them.
   const outside = (e) => {
@@ -124,6 +144,10 @@ export async function render(root, meta) {
       chips.append(el("span", { class: `chip${state.editing === sv.id ? " is-editing" : ""}` },
         swatchKey(sv.type, t.series[sv.color]), v.name, v.unit ? el("span", { class: "unit" }, v.unit) : null, gear, rm));
     }
+    compareBtn.hidden = !counterparts().length;
+    compareBtn.disabled = !compared() && state.vars.length >= MAX_VARS; // no room for one more
+    compareBtn.setAttribute("aria-pressed", String(compared()));
+    compareBtn.lastChild.textContent = tr(compared() ? "ex.compareOff" : "ex.compare");
   }
 
   function closeEditor(backToChip = false) {

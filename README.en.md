@@ -43,7 +43,7 @@ The figures for each topic are recomputed with every update and live in the port
 | Section | What it is for |
 |---|---|
 | **Inicio** (home) | A map of the city showing where the data comes from, the weather measured right now at the airports plus the forecast, key figures, the historical curve of any variable, climate stripes, a day-by-day fingerprint and the wind |
-| **Explorar** (explore) | ERA5's 57 variables and the 10 measured at the airports, on a single chart: several at once, each drawn your way (line, area, bars, points, steps), daily/weekly/monthly/yearly, as values or anomalies |
+| **Explorar** (explore) | ERA5's 57 variables and the 10 measured at the airports, on a single chart: several at once, each drawn your way (line, area, bars, points, steps), daily/weekly/monthly/yearly, as values or anomalies. A button puts what the airport measured on top of what the model says |
 | **Laboratorio** (lab) | Compare years, correlation matrix, scatter, distribution, thresholds and streaks, calendar, daily cycle and wind rose |
 | **Tu día** | The weather on any date since 1979 (a birthday, say): how it compares with the same date in every year, what the airports read hour by hour, whether there was smoke, rain or a storm, whether a cold surge arrived, how much the climate has changed since, and a card to download or share |
 | **Análisis** (analysis) | Eight chapters: warming, rain, cold surges, wind, sun, soil, a comparison with what was measured, and the smoke noted at the airports |

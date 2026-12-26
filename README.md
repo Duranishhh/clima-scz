@@ -43,7 +43,7 @@ Las cifras de cada tema se recalculan solas con cada actualización y están en 
 | Sección | Para qué |
 |---|---|
 | **Inicio** | Un mapa de la ciudad que muestra de dónde vienen los datos, el tiempo medido ahora en los aeropuertos y el pronóstico, las cifras clave, la curva histórica de cualquier variable, las barras del clima, la huella de cada día y el viento |
-| **Explorar** | Las 57 variables de ERA5 y las 10 medidas en los aeropuertos, en un solo gráfico: varias a la vez, cada una dibujada como quieras (línea, área, barras, puntos, escalones), diaria, semanal, mensual o anual, como valores o como anomalías |
+| **Explorar** | Las 57 variables de ERA5 y las 10 medidas en los aeropuertos, en un solo gráfico: varias a la vez, cada una dibujada como quieras (línea, área, barras, puntos, escalones), diaria, semanal, mensual o anual, como valores o como anomalías. Un botón superpone lo medido en el aeropuerto a lo que dice el modelo |
 | **Laboratorio** | Comparar años, matriz de correlación, dispersión, distribución, umbrales y rachas, calendario, ciclo diario y rosa de vientos |
 | **Tu día** | El tiempo que hizo en cualquier fecha desde 1979 (un cumpleaños, por ejemplo): cómo se compara con la misma fecha de cada año, qué marcaron los aeropuertos hora por hora, si hubo humo, lluvia o tormenta, si entró un surazo, cuánto cambió el clima desde entonces y una tarjeta para descargar o compartir |
 | **Análisis** | Ocho capítulos: calentamiento, lluvia, surazos, viento, sol, suelo, una comparación con lo medido y el humo que anotan los aeropuertos |
