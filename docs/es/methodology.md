@@ -79,6 +79,16 @@ Una GitHub Action está programada cada día a las 00:07 de Santa Cruz. GitHub s
 
 El portal es un sitio estático, sin servidor. Cada variable es un archivo JSON con un valor por día (la fecha se deduce de la posición), de unos 25 KB comprimido. El navegador descarga solo las variables que muestra un gráfico y las guarda en memoria. Los agregados semanales, mensuales y anuales, las climatologías, las correlaciones y los umbrales se calculan en el navegador.
 
+En la página Datos se puede descargar todo. `pipeline.build_web` genera cada archivo con la misma actualización:
+
+| Archivo | Qué trae |
+|---|---|
+| `clima_scz_completo.csv` | Un día por fila: las variables de ERA5 y, en columnas aparte, lo medido en los aeropuertos (`vv_`, Viru Viru; `et_`, El Trompillo). Las dos fuentes nunca se mezclan en una misma columna |
+| `clima_scz_diario.csv` | Solo ERA5 |
+| `clima_scz_aeropuertos.csv` | Solo lo medido cada día |
+| `clima_scz_aeropuertos_horario.zip` | Las lecturas de los dos aeropuertos hora por hora, en un solo CSV |
+| `clima_scz_columnas.csv` | Qué es cada columna, su unidad y su fuente |
+
 ## 7. Métodos del análisis
 
 - **Años completos.** Las estadísticas anuales solo usan años con todos sus días.

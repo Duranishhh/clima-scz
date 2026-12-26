@@ -47,7 +47,7 @@ The figures for each topic are recomputed with every update and live in the port
 | **Laboratorio** (lab) | Compare years, correlation matrix, scatter, distribution, thresholds and streaks, calendar, daily cycle and wind rose |
 | **Tu día** | The weather on any date since 1979 (a birthday, say): how it compares with the same date in every year, what the airports read hour by hour, whether there was smoke, rain or a storm, whether a cold surge arrived, how much the climate has changed since, and a card to download or share |
 | **Análisis** (analysis) | Eight chapters: warming, rain, cold surges, wind, sun, soil, a comparison with what was measured, and the smoke noted at the airports |
-| **Datos** (data) | Sources, decisions, limitations, a calendar of the days with and without measurements, how each variable is computed, and the full CSV download |
+| **Datos** (data) | Sources, decisions, limitations, a calendar of the days with and without measurements, how each variable is computed, and the downloads: everything in one CSV, each source on its own, or the airports hour by hour |
 
 <p align="center">
   <a href="https://duranishhh.github.io/clima-scz/#/tu-dia?d=2004-11-05">

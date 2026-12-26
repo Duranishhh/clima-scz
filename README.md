@@ -47,7 +47,7 @@ Las cifras de cada tema se recalculan solas con cada actualización y están en 
 | **Laboratorio** | Comparar años, matriz de correlación, dispersión, distribución, umbrales y rachas, calendario, ciclo diario y rosa de vientos |
 | **Tu día** | El tiempo que hizo en cualquier fecha desde 1979 (un cumpleaños, por ejemplo): cómo se compara con la misma fecha de cada año, qué marcaron los aeropuertos hora por hora, si hubo humo, lluvia o tormenta, si entró un surazo, cuánto cambió el clima desde entonces y una tarjeta para descargar o compartir |
 | **Análisis** | Ocho capítulos: calentamiento, lluvia, surazos, viento, sol, suelo, una comparación con lo medido y el humo que anotan los aeropuertos |
-| **Datos** | Fuentes, decisiones, limitaciones, un calendario de los días con y sin mediciones, cómo se calcula cada variable y descarga completa en CSV |
+| **Datos** | Fuentes, decisiones, limitaciones, un calendario de los días con y sin mediciones, cómo se calcula cada variable y las descargas: todo junto en un CSV, cada fuente por separado o los aeropuertos hora por hora |
 
 <p align="center">
   <a href="https://duranishhh.github.io/clima-scz/#/tu-dia?d=2004-11-05">

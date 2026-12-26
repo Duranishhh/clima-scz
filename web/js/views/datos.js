@@ -160,14 +160,16 @@ export async function render(root, meta, { entering }) {
     el("ul", {}, ...["snow", "rain", "code", "tilted", "empty"].map((k) =>
       el("li", {}, el("strong", {}, tr(`dt.out.${k}`)), tr(`dt.out.${k}Why`))))));
 
+  const file = (name, text) => el("li", {}, el("a", { href: siteUrl(`data/${name}`), download: "" }, name), text);
   doc.append(topic("raindrops", tr("dt.dl.title"),
-    el("a", { class: "btn btn-primary", href: siteUrl("data/clima_scz_diario.csv"), download: "" }, icon("download", { size: 16 }), tr("dt.dl.button")),
+    el("a", { class: "btn btn-primary", href: siteUrl("data/clima_scz_completo.csv"), download: "" }, icon("download", { size: 16 }), tr("dt.dl.button")),
     el("ul", {},
-      el("li", {}, el("a", { href: siteUrl("data/clima_scz_diario.csv"), download: "" }, "clima_scz_diario.csv"),
-        tr("dt.dl.csv", { n: meta.variables.length, rows: fmtInt(ti.n) })),
-      el("li", {}, el("a", { href: siteUrl("data/clima_scz_aeropuertos.csv"), download: "" }, "clima_scz_aeropuertos.csv"), tr("dt.dl.airports")),
-      el("li", {}, tr("dt.dl.hourlyBefore"), el("a", { href: "https://github.com/Duranishhh/clima-scz/tree/main/data/airports", rel: "noopener" }, tr("dt.dl.hourlyLink")),
-        tr("dt.dl.hourlyMid"), el("a", { href: "https://github.com/Duranishhh/clima-scz/blob/main/data/ine_santa_cruz.csv", rel: "noopener" }, "ine_santa_cruz.csv"), tr("dt.dl.hourlyAfter")),
+      file("clima_scz_completo.csv", tr("dt.dl.all", { n: meta.variables.length, rows: fmtInt(ti.n) })),
+      file("clima_scz_diario.csv", tr("dt.dl.csv", { n: meta.variables.length })),
+      file("clima_scz_aeropuertos.csv", tr("dt.dl.airports")),
+      file("clima_scz_aeropuertos_horario.zip", tr("dt.dl.hourly", { n: fmtInt(coverage.readings) })),
+      file("clima_scz_columnas.csv", tr("dt.dl.columns")),
+      el("li", {}, tr("dt.dl.gaugeBefore"), el("a", { href: "https://github.com/Duranishhh/clima-scz/blob/main/data/ine_santa_cruz.csv", rel: "noopener" }, "ine_santa_cruz.csv"), tr("dt.dl.gaugeAfter")),
       el("li", {}, tr("dt.dl.chartsBefore"), el("em", {}, tr("foot.csv")), tr("dt.dl.chartsAfter")),
       el("li", {}, tr("dt.dl.codeBefore"),
         el("a", { href: "https://github.com/Duranishhh/clima-scz", rel: "noopener" }, "GitHub"), tr("dt.dl.codeAfter")))));

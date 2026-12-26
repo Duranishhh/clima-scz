@@ -240,6 +240,35 @@ MEASURED = [
              "Lluvia del pluviómetro de El Trompillo, de las 8 de la mañana de ese día a las 8 del siguiente." + _GAP, "sum"),
 ]
 
+# Columns of the measured values in the files to download, for each airport: some
+# are not a variable of the portal. Unit, then name and text in both languages.
+MEASURED_COLUMNS = {
+    "hours": ("h", "Horas con lectura", "Cuántas horas de ese día tienen lectura.",
+              "Hours with a reading", "How many hours of that day have a reading."),
+    "t_max": ("°C", "Máxima medida", "La lectura horaria más alta del día.",
+              "Measured maximum", "The day's highest hourly reading."),
+    "t_min": ("°C", "Mínima medida", "La lectura horaria más baja del día.",
+              "Measured minimum", "The day's lowest hourly reading."),
+    "t_mean": ("°C", "Media medida", "Promedio de las lecturas, si hay al menos 20 de las 24.",
+               "Measured mean", "Average of the readings, if there are at least 20 of the 24."),
+    "rh_mean": ("%", "Humedad relativa medida", "Promedio de las lecturas, si hay al menos 20 de las 24.",
+                "Measured relative humidity", "Average of the readings, if there are at least 20 of the 24."),
+    "vpd_mean": ("kPa", "Déficit de presión de vapor medio", "Calculado con la temperatura y la humedad medidas.",
+                 "Mean vapour pressure deficit", "Computed from the measured temperature and humidity."),
+    "smoke": ("h", "Horas de humo denso", "Horas en que el observador anotó humo con visibilidad de 5 km o menos.",
+              "Hours of dense smoke", "Hours in which the observer noted smoke with visibility of 5 km or less."),
+    "fog": ("h", "Horas de niebla", "Horas en que el observador anotó niebla.",
+            "Hours of fog", "Hours in which the observer noted fog."),
+    "storm": ("h", "Horas de tormenta", "Horas en que el observador anotó una tormenta eléctrica.",
+              "Hours of storm", "Hours in which the observer noted a thunderstorm."),
+    "vis": ("km", "Visibilidad más baja", "La menor del día. 10 significa 10 km o más.",
+            "Lowest visibility", "The day's lowest. 10 means 10 km or more."),
+    "gust": ("km/h", "Ráfaga más fuerte", "La mayor del día. En blanco si no se informó ninguna.",
+             "Strongest gust", "The day's strongest. Blank if none was reported."),
+    "p_sum": ("mm", "Lluvia medida", "De las 8 de la mañana de ese día a las 8 del siguiente. En blanco donde la cantidad no llegó al archivo.",
+              "Measured rain", "From 8 a.m. of that day to 8 a.m. of the next. Blank where the amount did not reach the archive."),
+}
+
 # --------------------------------------------------------------------------
 # English (served at /clima-scz/en/). Kept next to the Spanish catalog so a new
 # variable gets both; build_web falls back to Spanish if one is missing.
