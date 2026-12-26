@@ -579,6 +579,9 @@ input[type="number"] { width: 120px; }
 .day-facts dd { margin: 0 0 1px; font: 500 1.35rem/1.2 var(--font-display); letter-spacing: -0.03em; }
 .day-facts p { margin: 0; color: var(--text-2); font-size: 0.8rem; line-height: 1.35; }
 .day-facts p + p { margin-top: 2px; }
+.day-facts .day-read { color: var(--text); font-weight: 500; }
+.day-read .key-dot { margin-right: 6px; vertical-align: 0.06em; }
+.day-note { margin: 6px 0 0; color: var(--text-2); font-size: 0.8rem; line-height: 1.4; }
 .share-card, .day-card { display: flex; flex-direction: column; }
 /* hour by hour at the airports: the chart and, beside it, the figures */
 .air-body { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 8px 22px; align-items: center; }

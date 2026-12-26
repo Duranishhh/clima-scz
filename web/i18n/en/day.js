@@ -25,6 +25,8 @@ export default {
 
   "day.f.tmax": "High", "day.f.tmin": "Low", "day.f.rain": "Rain",
   "day.f.wind": "Wind", "day.f.rh": "Humidity", "day.f.sun": "Sunshine",
+  "day.read": ({ name, value }) => `Measured at ${name}: ${value} °C`,
+  "day.note": "The large numbers are the model's estimate for the city. What was measured is what the airport's thermometer read.",
   "day.vsNormal": ({ diff, unit }) => `${diff} ${unit} vs. normal`,
   "day.normalIs": ({ value }) => `Normal: ${value}`,
   "day.gusts": ({ v }) => `gusts of ${v} km/h`,
@@ -52,7 +54,9 @@ export default {
   "day.card.year": ({ y }) => `${y}`,
   "day.card.stripes": ({ a, b }) => `The climate of Santa Cruz, ${a}–${b}`,
   "day.card.since": ({ x }) => `It has warmed ${x} °C since then`,
+  "day.card.read": ({ name, max, min }) => `Measured at ${name}: high ${max}°${min ? `, low ${min}°` : ""}`,
   "day.card.data": "Data: Open-Meteo.com · ERA5 (Copernicus)",
+  "day.card.dataRead": "Data: Open-Meteo.com · ERA5 (Copernicus) · NOAA",
   "day.file": ({ d }) => `clima-scz-${d}.png`,
 
   // hour by hour at the airports

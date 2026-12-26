@@ -14,6 +14,9 @@ import { dailyClimatology } from "../stats.js";
 import { datePicker, el, readQuery, segmented, writeQuery } from "../ui.js";
 
 const VARS = ["t_max", "t_min", "t_mean", "p_sum", "ws_mean", "wg_max", "wd_dom", "rh_mean", "sun_hours", "pmsl_mean"];
+// What the airports' thermometers read. El Trompillo closes at night, so only its highs say something.
+const MEASURED = ["vv_t_max", "vv_t_min", "et_t_max"];
+const AIRPORTS = { vv: { name: "Viru Viru", color: "var(--s2)", slot: 1 }, et: { name: "El Trompillo", color: "var(--s3)", slot: 2 } };
 const DAY = 86400000;
 // Years needed before "it has warmed X °C since then" is worth saying (a trend over fewer is noise).
 const MIN_YEARS_FOR_TREND = 10;
@@ -46,10 +49,11 @@ export async function render(root, meta) {
   const summary = el("p", { class: "day-summary" });
   const surazo = el("p", { class: "day-surazo", hidden: true });
   const facts = el("dl", { class: "day-facts" });
+  const factsNote = el("p", { class: "day-note", hidden: true }, tr("day.note"));
   const yearLegend = el("div", { class: "legend" });
   const yearChart = el("div", { class: "chart day-year-chart" });
   const dayCard = el("section", { class: "card day-card span-7", "aria-live": "polite" },
-    el("div", { class: "day-top" }, el("div", {}, weekday, dateH), picker), summary, surazo, facts,
+    el("div", { class: "day-top" }, el("div", {}, weekday, dateH), picker), summary, surazo, facts, factsNote,
     el("div", { class: "day-year", dataset: { chartHost: "" } }, el("p", { class: "day-year-title" }, tr("day.yearChart")), yearLegend, yearChart));
 
   const canvas = el("canvas", { class: "day-canvas", width: CARD.w, height: CARD.h, role: "img" });
@@ -81,8 +85,9 @@ export async function render(root, meta) {
       el("p", {}, tr("day.lead", { first: fmtLongDate(ti.ms[0]) }))),
     el("div", { class: "bento" }, dayCard, shareCard, air.node, yearsCard, sinceCard));
 
-  const [cols, analysis] = await Promise.all([loadVars(VARS), loadJSON("analysis.json")]);
-  const data = Object.fromEntries(VARS.map((id, k) => [id, cols[k]]));
+  const ids = [...VARS, ...MEASURED];
+  const [cols, analysis] = await Promise.all([loadVars(ids), loadJSON("analysis.json")]);
+  const data = Object.fromEntries(ids.map((id, k) => [id, cols[k]]));
   const clim = Object.fromEntries(["t_max", "t_min", "t_mean", "p_sum", "ws_mean", "rh_mean", "sun_hours"]
     .map((id) => [id, dailyClimatology(data[id], meta.baseline)]));
   const annual = analysis.warming.annual;
@@ -150,6 +155,15 @@ export async function render(root, meta) {
     return "";
   }
 
+  /**
+   * What a thermometer read that day: Viru Viru's or, for the high, El Trompillo's
+   * when Viru Viru has none (before July 1984, mostly). Null where nobody measured.
+   */
+  function measuredAt(i) {
+    const read = (airport, id) => (Number.isNaN(data[id][i]) ? null : { ...AIRPORTS[airport], value: data[id][i] });
+    return { max: read("vv", "vv_t_max") ?? read("et", "et_t_max"), min: read("vv", "vv_t_min") };
+  }
+
   function dayStats() {
     const ms = Date.parse(state.d + "T00:00:00Z");
     const i = Math.round((ms - ti.t0) / DAY);
@@ -165,7 +179,7 @@ export async function render(root, meta) {
     const dir = Number.isNaN(v("wd_dom")) || v("ws_mean") < 2 ? "" : tr("day.dirs8")[Math.round(v("wd_dom") / 45) % 8];
     const rainyYears = occ.filter((o) => data.p_sum[o.i] >= 1).length;
     return { ms, i, doy, occ, temp, rain, dir, year: ti.year[i], rainyYears,
-      rTmax: rank("t_max", i, occ), rTmin: rank("t_min", i, occ), rRain: rank("p_sum", i, occ), surazo: surazoAt(i) };
+      rTmax: rank("t_max", i, occ), rTmin: rank("t_min", i, occ), rRain: rank("p_sum", i, occ), surazo: surazoAt(i), measured: measuredAt(i) };
   }
 
   function update() {
@@ -180,8 +194,8 @@ export async function render(root, meta) {
     const anomaly = (id, unit, dec = 1) => tr("day.vsNormal", { diff: fmtSigned(v(id) - n(id), dec), unit });
     const top = (r) => r.k <= r.n / 2;
     const rows = [
-      [tr("day.f.tmax"), `${fmtNum(v("t_max"), 1)} °C`, anomaly("t_max", "°C"), tr("day.rank.tmax", { ...s.rTmax, top: top(s.rTmax) })],
-      [tr("day.f.tmin"), `${fmtNum(v("t_min"), 1)} °C`, anomaly("t_min", "°C"), tr("day.rank.tmin", { ...s.rTmin, top: top(s.rTmin) })],
+      [tr("day.f.tmax"), `${fmtNum(v("t_max"), 1)} °C`, anomaly("t_max", "°C"), tr("day.rank.tmax", { ...s.rTmax, top: top(s.rTmax) }), s.measured.max],
+      [tr("day.f.tmin"), `${fmtNum(v("t_min"), 1)} °C`, anomaly("t_min", "°C"), tr("day.rank.tmin", { ...s.rTmin, top: top(s.rTmin) }), s.measured.min],
       [tr("day.f.rain"), `${fmtNum(v("p_sum"), 1)} mm`,
         v("p_sum") >= 1 ? tr("day.rank.rain", s.rRain) : tr("day.rainFreq", { k: s.rainyYears, n: s.occ.length }), ""],
       [tr("day.f.wind"), tr("day.windFrom", { v: fmtNum(v("ws_mean"), 0), dir: compass(v("wd_dom")) }),
@@ -189,8 +203,10 @@ export async function render(root, meta) {
       [tr("day.f.rh"), `${fmtNum(v("rh_mean"), 0)} %`, anomaly("rh_mean", "%", 0), ""],
       [tr("day.f.sun"), tr("day.sunHours", { v: fmtNum(v("sun_hours"), 1) }), anomaly("sun_hours", "h"), ""],
     ];
-    facts.replaceChildren(...rows.map(([k, val, a, b]) => el("div", {},
-      el("dt", {}, k), el("dd", {}, val), el("p", {}, a), b ? el("p", {}, b) : null)));
+    facts.replaceChildren(...rows.map(([k, val, a, b, read]) => el("div", {},
+      el("dt", {}, k), el("dd", {}, val), el("p", {}, a), b ? el("p", {}, b) : null,
+      read ? el("p", { class: "day-read" }, el("i", { class: "key-dot", style: `background:${read.color}` }), tr("day.read", { name: read.name, value: reading(read.value) })) : null)));
+    factsNote.hidden = !s.measured.max && !s.measured.min;
     yearsTitle.textContent = tr("day.years.title", { date: fmtDayMonth(s.ms) });
     sinceTitle.textContent = tr("day.since.title", { y: s.year });
     drawYear(s);
@@ -352,6 +368,13 @@ export async function render(root, meta) {
       ctx.fillStyle = C.text; ctx.font = `500 ${value.length > 6 ? 56 : 80}px ${display}`; ctx.fillText(value, x, y + 88, colW - 20);
     });
     y += 88;
+    const { max, min } = s.measured;
+    if (max) {
+      y += 62; ctx.fillStyle = t.series[max.slot];
+      ctx.beginPath(); ctx.arc(X + 8, y - 10, 8, 0, 2 * Math.PI); ctx.fill();
+      ctx.fillStyle = C.text; ctx.font = `400 32px ${ui}`;
+      ctx.fillText(tr("day.card.read", { name: max.name, max: reading(max.value), min: min?.name === max.name ? reading(min.value) : "" }), X + 28, y, inner - 28);
+    }
     if (s.surazo) {
       y += 56; ctx.fillStyle = C.amber; ctx.font = `600 28px ${ui}`;
       for (const line of wrap(ctx, s.surazo, inner).slice(0, 2)) { ctx.fillText(line, X, y); y += 38; }
@@ -381,12 +404,15 @@ export async function render(root, meta) {
     ctx.font = `600 26px ${ui}`; ctx.fillStyle = C.link;
     ctx.fillText("duranishhh.github.io/clima-scz", X, C.h - X + 6);
     ctx.font = `400 22px ${ui}`; ctx.fillStyle = C.text2; ctx.textAlign = "right";
-    ctx.fillText(tr("day.card.data"), W - X, C.h - X + 6);
+    ctx.fillText(tr(max ? "day.card.dataRead" : "day.card.data"), W - X, C.h - X + 6);
     ctx.textAlign = "left";
   }
 
   update();
 }
+
+/** The reports of the airports round to whole degrees, except some: 25, 41,3. */
+const reading = (x) => fmtNum(x, Number.isInteger(x) ? 0 : 1);
 
 /** Split text into lines that fit maxWidth with the context's current font. */
 function wrap(ctx, text, maxWidth) {
