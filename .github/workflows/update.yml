@@ -7,7 +7,10 @@ name: Actualizar datos y publicar
 
 on:
   schedule:
-    - cron: "30 11 * * *"   # 07:30 in Santa Cruz (UTC-4)
+    # 00:07 in Santa Cruz (UTC-4). GitHub starts scheduled jobs hours late (4.5 to
+    # 9 in December 2026), so it leaves at midnight to be done in the morning.
+    # Open-Meteo has the new day since about 20:20 of the evening before.
+    - cron: "7 4 * * *"
   workflow_dispatch:
   push:
     branches: [main]

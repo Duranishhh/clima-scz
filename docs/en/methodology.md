@@ -68,7 +68,7 @@ If anything fails, the update stops and nothing is published. **Extreme values a
 
 ## 5. Daily update
 
-A GitHub Action runs every day at 07:30 Santa Cruz time:
+A GitHub Action is scheduled every day at 00:07 Santa Cruz time. GitHub usually starts scheduled jobs several hours late, so the new data is ready in the morning:
 
 1. `pipeline.update` re-downloads the last 14 days (about 4 API calls), aggregates the complete days and merges them into `data/daily.csv`. Re-reading two weeks picks up the revisions that ECMWF publishes.
 2. If there are new days, it commits `data/daily.csv`.

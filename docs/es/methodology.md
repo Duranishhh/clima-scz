@@ -68,7 +68,7 @@ Si algo falla, la actualización se detiene y no se publica nada. **Nunca se eli
 
 ## 5. Actualización diaria
 
-Una GitHub Action corre cada día a las 07:30 de Santa Cruz:
+Una GitHub Action está programada cada día a las 00:07 de Santa Cruz. GitHub suele demorar varias horas las tareas programadas, así que los datos nuevos quedan listos por la mañana:
 
 1. `pipeline.update` vuelve a descargar los últimos 14 días (unas 4 llamadas a la API), agrega los días completos y los integra en `data/daily.csv`. Releer dos semanas recoge las revisiones que publica el ECMWF.
 2. Si hay días nuevos, hace commit de `data/daily.csv`.
