@@ -1,0 +1,32 @@
+{
+  "title": "Clima SCZ: datos y código del clima de Santa Cruz de la Sierra, Bolivia (1979–2026)",
+  "upload_type": "software",
+  "description": "Código y datos de Clima SCZ, un portal abierto sobre el clima de Santa Cruz de la Sierra, Bolivia, desde 1979: 57 variables diarias de ERA5/ERA5-Land obtenidas por Open-Meteo, las lecturas horarias de los aeropuertos Viru Viru y El Trompillo (NOAA GHCNh) y el análisis del artículo que lo acompaña. Licencias: código, MIT; datos derivados de ERA5, CC BY 4.0; lecturas de NOAA, dominio público; data/ine_santa_cruz.csv, del Instituto Nacional de Estadística, se puede republicar nombrando la fuente, sin fines comerciales.",
+  "version": "1.0.0",
+  "language": "spa",
+  "license": "MIT",
+  "access_right": "open",
+  "creators": [
+    {
+      "name": "Durán Cuenca, Leonardo",
+      "affiliation": "Investigador independiente",
+      "orcid": "0009-0001-1608-5788"
+    }
+  ],
+  "keywords": [
+    "clima",
+    "Santa Cruz de la Sierra",
+    "Bolivia",
+    "ERA5",
+    "reanálisis",
+    "cambio climático",
+    "climate"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://duranishhh.github.io/clima-scz/",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    }
+  ]
+}

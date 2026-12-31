@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "Si usas estos datos o este código, cítalos así. / If you use this data or code, please cite it as below."
+title: "Clima SCZ: datos y código del clima de Santa Cruz de la Sierra, Bolivia (1979–2026)"
+type: software
+version: 1.0.0
+license: MIT
+repository-code: "https://github.com/Duranishhh/clima-scz"
+url: "https://duranishhh.github.io/clima-scz/"
+authors:
+  - family-names: "Durán Cuenca"
+    given-names: "Leonardo"
+    orcid: "https://orcid.org/0009-0001-1608-5788"
