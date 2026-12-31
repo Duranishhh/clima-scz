@@ -4,6 +4,7 @@
 // The sentences live in the catalogs (i18n/*/analysis.js) as functions, so each
 // language owns its grammar; this file only picks and formats the figures.
 
+import { LINKS } from "../config.js";
 import { weatherIcon } from "../weather-icons.js";
 import { applyCompass } from "../compass.js";
 import {
@@ -98,7 +99,7 @@ export async function render(root, meta) {
   // ---------------------------------------------------------------- intro
   art.append(el("div", { class: "page-head", style: "max-width:none" },
     el("h1", {}, tr("an.title")),
-    el("p", {}, tr("an.lead", { years: y1 - y0 + 1, y0, y1 }))),
+    el("p", {}, tr("an.lead", { years: y1 - y0 + 1, y0, y1 }), " ", tr("an.article.before"), el("a", { href: LINKS.article, rel: "noopener" }, tr("an.article.link")), ".")),
   el("div", { class: "findings" },
     finding("thermometer-warmer", `${fmtSigned(tm.total, 1)} °C`, tr("an.find.temp", { a: tm.from, b: tm.to })),
     finding("starry-night", `${N(ex.first_decade.tn90p, 0)} → ${N(ex.last_decade.tn90p, 0)}`, tr("an.find.nights", { a: ex.first_label, b: ex.last_label })),

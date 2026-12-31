@@ -138,6 +138,16 @@ python -m http.server -d web     # abrir http://localhost:8000
 
 Para el día a día basta con `python -m pipeline.update`.
 
+## El artículo y cómo citar
+
+El estudio completo está publicado como preprint, sin revisión por pares todavía:
+
+> Durán Cuenca, L. (2026). *Calentamiento concentrado al final de la estación seca en Santa Cruz de la Sierra, Bolivia (1979–2025): el reanálisis ERA5 contrastado con estaciones, pluviómetros y MERRA-2*. Zenodo. https://doi.org/10.5281/zenodo.25820072
+
+Para citar los datos o el código:
+
+> Durán Cuenca, L. (2026). *Clima SCZ: datos y código del clima de Santa Cruz de la Sierra, Bolivia (1979–2026)* (versión 1.0.0). Zenodo. https://doi.org/10.5281/zenodo.25819798
+
 ## Fuentes y licencia
 
 Datos meteorológicos de [Open-Meteo.com](https://open-meteo.com/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), a partir del reanálisis ERA5 y ERA5-Land del [Copernicus Climate Change Service](https://climate.copernicus.eu/). Los valores horarios se agregaron a escala diaria. Las lecturas de los aeropuertos Viru Viru y El Trompillo son del archivo [GHCNh](https://www.ncei.noaa.gov/products/global-historical-climatology-network-hourly) de NOAA (dominio público). La lluvia y la temperatura oficiales de cada mes: Fuente: Instituto Nacional de Estadística, con datos del SENAMHI; no se pueden usar con fines comerciales sin permiso del INE. El tiempo actual de la página de inicio son los reportes METAR de los aeropuertos El Trompillo y Viru Viru, vía la [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/) (Universidad Estatal de Iowa), y el pronóstico viene de la API de pronóstico de Open-Meteo. El mapa de la ciudad usa datos de © [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL). Tipografías Unbounded, Bricolage Grotesque, Instrument Serif y UnifrakturCook, esta última solo para las letras de las rosas de los vientos (SIL Open Font License, incluidas en `web/fonts`), íconos de [Lucide](https://lucide.dev) (ISC) e íconos animados del tiempo de [Meteocons](https://github.com/basmilius/weather-icons), de Bas Milius (MIT, licencia en `web/assets/weather`). Los animales del fondo son animaciones de [LottieFiles](https://lottiefiles.com) (Lottie Simple License, en `web/assets/wildlife`): la paraba y el tucán de Summer kc y el picaflor de Ridwan Ridun. También son de LottieFiles las figuras de la sección Análisis; sus autores están en [`web/assets/figures/LICENSE.txt`](web/assets/figures/LICENSE.txt), y las mueve [lottie-web](https://github.com/airbnb/lottie-web) (MIT). Los gráficos usan [Apache ECharts](https://echarts.apache.org) (Apache 2.0).

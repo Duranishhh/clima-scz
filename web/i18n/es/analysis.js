@@ -37,6 +37,8 @@ export default {
 
   // ---------------------------------------------------------------- intro
   "an.title": "Qué dicen los datos",
+  "an.article.before": "El estudio completo, con sus métodos y referencias, está en ",
+  "an.article.link": "este artículo",
   "an.lead": ({ years, y0, y1 }) => `Un recorrido por ${years} años del clima de Santa Cruz de la Sierra (${y0}–${y1}), con los datos de este portal. `
     + "Cada cifra se recalcula sola cuando llegan datos nuevos. Las tendencias se estiman con la pendiente de Theil-Sen y la prueba de Mann-Kendall; "
     + "se llaman \"significativas\" cuando p < 0,05.",

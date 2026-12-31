@@ -138,6 +138,16 @@ python -m http.server -d web     # open http://localhost:8000
 
 Day to day, `python -m pipeline.update` is enough.
 
+## The article and how to cite
+
+The full study is published as a preprint, in Spanish and not peer-reviewed yet:
+
+> Durán Cuenca, L. (2026). *Calentamiento concentrado al final de la estación seca en Santa Cruz de la Sierra, Bolivia (1979–2025): el reanálisis ERA5 contrastado con estaciones, pluviómetros y MERRA-2*. Zenodo. https://doi.org/10.5281/zenodo.25820072
+
+To cite the data or the code:
+
+> Durán Cuenca, L. (2026). *Clima SCZ: datos y código del clima de Santa Cruz de la Sierra, Bolivia (1979–2026)* (version 1.0.0). Zenodo. https://doi.org/10.5281/zenodo.25819798
+
 ## Sources and licence
 
 Weather data by [Open-Meteo.com](https://open-meteo.com/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), from the ERA5 and ERA5-Land reanalyses of the [Copernicus Climate Change Service](https://climate.copernicus.eu/). Hourly values were aggregated to daily. The readings of the Viru Viru and El Trompillo airports come from NOAA's [GHCNh](https://www.ncei.noaa.gov/products/global-historical-climatology-network-hourly) archive (public domain). Official monthly rain and temperature: Fuente: Instituto Nacional de Estadística, with data from SENAMHI; commercial use needs INE's permission. The current weather on the home page comes from the METAR reports of the El Trompillo and Viru Viru airports, via the [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/) (Iowa State University), and the forecast from Open-Meteo's forecast API. The city map uses data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL). Typefaces Unbounded, Bricolage Grotesque, Instrument Serif and, only for the letters on the compasses, UnifrakturCook (SIL Open Font License, bundled in `web/fonts`), icons by [Lucide](https://lucide.dev) (ISC) and animated weather icons from [Meteocons](https://github.com/basmilius/weather-icons) by Bas Milius (MIT, licence in `web/assets/weather`). The animals in the background are animations from [LottieFiles](https://lottiefiles.com) (Lottie Simple License, in `web/assets/wildlife`): the macaw and the toucan by Summer kc and the hummingbird by Ridwan Ridun. The figures of the Análisis section are from LottieFiles too; their authors are in [`web/assets/figures/LICENSE.txt`](web/assets/figures/LICENSE.txt), and [lottie-web](https://github.com/airbnb/lottie-web) (MIT) moves them. The charts use [Apache ECharts](https://echarts.apache.org) (Apache 2.0).

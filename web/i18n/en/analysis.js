@@ -39,6 +39,8 @@ export default {
 
   // ---------------------------------------------------------------- intro
   "an.title": "What the data tell us",
+  "an.article.before": "The full study, with its methods and references, is in ",
+  "an.article.link": "this article (in Spanish)",
   "an.lead": ({ years, y0, y1 }) => `A journey through ${years} years of climate in Santa Cruz de la Sierra (${y0}–${y1}), using the data on this portal. `
     + "Every figure is recalculated automatically as new data come in. Trends are estimated with the Theil–Sen slope and checked with the Mann–Kendall test; "
     + "a trend is called \"statistically significant\" when p < 0.05.",
