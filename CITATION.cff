@@ -3,6 +3,7 @@ message: "Si usas estos datos o este código, cítalos así. / If you use this d
 title: "Clima SCZ: datos y código del clima de Santa Cruz de la Sierra, Bolivia (1979–2026)"
 type: software
 version: 1.0.0
+doi: 10.5281/zenodo.25819798
 license: MIT
 repository-code: "https://github.com/Duranishhh/clima-scz"
 url: "https://duranishhh.github.io/clima-scz/"

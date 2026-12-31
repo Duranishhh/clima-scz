@@ -5,6 +5,7 @@
 [![Actualizar datos y publicar](https://github.com/Duranishhh/clima-scz/actions/workflows/update.yml/badge.svg)](https://github.com/Duranishhh/clima-scz/actions/workflows/update.yml)
 [![Datos: CC BY 4.0](https://img.shields.io/badge/datos-CC%20BY%204.0-blue)](https://creativecommons.org/licenses/by/4.0/)
 [![Código: MIT](https://img.shields.io/badge/c%C3%B3digo-MIT-lightgrey)](LICENSE)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25819797.svg)](https://doi.org/10.5281/zenodo.25819797)
 
 **Portal: https://duranishhh.github.io/clima-scz/**
 

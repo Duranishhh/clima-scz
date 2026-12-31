@@ -3,7 +3,7 @@ The manuscript: text, tables and figures, with every number taken from paper/res
 
     python -m paper.build      # -> paper/output/manuscrito.html and manuscrito.pdf
 
-ZENODO is filled in once the release with the data and the code has its DOI.
+ZENODO is the archived release with the data and the code it was made with (v1.0.0).
 """
 
 import json
@@ -21,7 +21,7 @@ AUTHOR = "Leonardo Durán Cuenca"
 ORCID = "0009-0001-1608-5788"
 AFFIL = "Investigador independiente, Santa Cruz de la Sierra, Bolivia"
 EMAIL = "leonardodurancuenca@gmail.com"
-ZENODO = "[DOI de Zenodo, se asigna al publicar la versión 1.0]"
+ZENODO = "https://doi.org/10.5281/zenodo.25819798"
 
 
 # ------------------------------------------------------------------ number formatting (Spanish)
@@ -364,7 +364,7 @@ def body():
 
     back = f"""
 <h2>Disponibilidad de datos y código</h2>
-<p>Los datos diarios de ERA5/ERA5-Land, las lecturas horarias de los dos aeropuertos (GHCNh, dominio público), la serie mensual oficial (fuente: Instituto Nacional de Estadística) y el código del procesamiento, del análisis, de las figuras y de este manuscrito están en https://github.com/Duranishhh/clima-scz (licencia MIT para el código y CC BY 4.0 para los datos derivados de ERA5; los del INE pueden republicarse nombrando la fuente, sin fines comerciales), archivados en Zenodo con el DOI {ZENODO}. El portal público está en https://duranishhh.github.io/clima-scz/. Los datos del CPC, del GPCC, de NASA POWER, de GHCN-Daily y el ONI son de acceso libre en sus fuentes y el código los descarga automáticamente; no se redistribuyen.</p>
+<p>Los datos diarios de ERA5/ERA5-Land, las lecturas horarias de los dos aeropuertos (GHCNh, dominio público), la serie mensual oficial (fuente: Instituto Nacional de Estadística) y el código del procesamiento, del análisis, de las figuras y de este manuscrito están en https://github.com/Duranishhh/clima-scz (licencia MIT para el código y CC BY 4.0 para los datos derivados de ERA5; los del INE pueden republicarse nombrando la fuente, sin fines comerciales), archivados en Zenodo (versión 1.0.0, {ZENODO}). El portal público está en https://duranishhh.github.io/clima-scz/. Los datos del CPC, del GPCC, de NASA POWER, de GHCN-Daily y el ONI son de acceso libre en sus fuentes y el código los descarga automáticamente; no se redistribuyen.</p>
 <h2>Contribución del autor</h2>
 <p>{AUTHOR}: conceptualización, curación de datos, análisis formal, investigación, metodología, software, visualización y redacción (borrador original, revisión y edición), con la asistencia que se describe en la declaración siguiente.</p>
 <h2>Declaración sobre el uso de inteligencia artificial</h2>
