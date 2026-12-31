@@ -114,6 +114,7 @@ analysis/            el análisis del portal
   compute.py         cifras del análisis (corre cada día)
   validation.py      comparación con lo medido (estudio aparte)
   figures.py         figuras estáticas, imagen para redes y carrusel (no se versionan)
+paper/               el artículo: descarga de las fuentes de comparación, análisis, figuras y manuscrito
 data/                daily.csv, climatologías horarias, lecturas de los aeropuertos y serie del INE (versionados)
 web/                 el portal: HTML, CSS y JavaScript sin dependencias de build
   i18n/es, i18n/en   todos los textos del portal, por sección, en español y en inglés

@@ -114,6 +114,7 @@ analysis/            the portal's analysis
   compute.py         analysis figures (runs daily)
   validation.py      comparison with what was measured (separate study)
   figures.py         static figures, social image and carousel (not versioned)
+paper/               the article: download of the sources it compares, analysis, figures and manuscript
 data/                daily.csv, hourly climatologies, airport readings and INE's series (versioned)
 web/                 the portal: HTML, CSS and JavaScript with no build step
   i18n/es, i18n/en   every portal text, by section, in Spanish and English
